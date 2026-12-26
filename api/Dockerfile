@@ -6,7 +6,7 @@ FROM dunglas/frankenphp:1.13.6-php8.4-bookworm AS base
 
 # gd : redimensionnement des photos (JPEG, PNG, WebP). exif : sens des photos de téléphone
 # (sans elle, elles arrivent couchées). redis : cache du calendrier et verrous.
-RUN install-php-extensions pdo_pgsql intl redis zip gd exif opcache apcu
+RUN install-php-extensions pdo_pgsql intl redis-6.3.0 zip gd exif opcache apcu
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
