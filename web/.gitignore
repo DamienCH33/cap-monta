@@ -43,3 +43,6 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
+
+# Fabriqué par scripts/build-email-logo.mjs avant chaque build
+/public/email/

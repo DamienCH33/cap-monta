@@ -18,8 +18,8 @@ import {
 import { StaySuggestion } from '../../core/models/stay-suggestion';
 import { isReversed } from '../../core/models/stay-dates';
 import { AccommodationService } from '../../core/services/accommodation';
+import { LastSearch } from '../../core/services/last-search';
 import { SeoService } from '../../core/services/seo';
-import { currentLang } from '../../core/i18n/lang';
 import { AccommodationCard } from '../../shared/accommodation-card/accommodation-card';
 
 import { SearchBar } from '../../shared/search-bar/search-bar';
@@ -31,14 +31,19 @@ import { StayAlertForm } from '../../shared/stay-alert-form/stay-alert-form';
 
 @Component({
   selector: 'cm-search',
-  imports: [SearchBar, AccommodationCard, FilterSheet, RouterLink, DatePipe, Pagination, StayAlertForm],
+  imports: [
+    SearchBar,
+    AccommodationCard,
+    FilterSheet,
+    RouterLink,
+    DatePipe,
+    Pagination,
+    StayAlertForm,
+  ],
   templateUrl: './search.html',
   styleUrl: './search.scss',
 })
 export class Search implements OnInit {
-  /** L'espace propriétaire n'existe qu'en français : ailleurs, lien simple vers /proprietaire. */
-  readonly french = 'fr' === currentLang();
-
   readonly removeFilterLabel = $localize`:@@search.remove-filter:Retirer le filtre `;
 
   private readonly route = inject(ActivatedRoute);
@@ -46,6 +51,7 @@ export class Search implements OnInit {
   private readonly router = inject(Router);
   private readonly seo = inject(SeoService);
   private readonly districtApi = inject(DistrictService);
+  private readonly lastSearch = inject(LastSearch);
 
   readonly criteria = signal<SearchCriteria>({});
   readonly results = signal<Accommodation[]>([]);
@@ -71,6 +77,10 @@ export class Search implements OnInit {
   });
   readonly sortOptions = SORT_OPTIONS;
   readonly districts = signal<District[]>([]);
+  /** Les quartiers où il y a quelque chose à louer, en liens sous les résultats. */
+  readonly openDistricts = computed(() =>
+    this.districts().filter((district) => district.accommodationCount > 0),
+  );
   readonly total = signal(0);
   readonly page = signal(1);
   readonly totalPages = signal(1);
@@ -91,6 +101,7 @@ export class Search implements OnInit {
     this.route.queryParamMap
       .pipe(
         tap((params) => {
+          this.lastSearch.remember(this.route.snapshot.queryParams);
           this.guests.set(guestsFromQuery(params));
           this.filters.set(filtersFromQuery(params));
         }),

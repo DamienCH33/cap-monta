@@ -110,16 +110,25 @@ export class SeoService {
   }
 
   private setCanonical(url: string): void {
-    this.document.head
-      .querySelector<HTMLLinkElement>('link[rel="canonical"]')
-      ?.setAttribute('href', url);
+    // Créée ici et pas dans index.html : les pages rendues dans le navigateur (connexion,
+    // inscription…) partaient sinon du serveur avec l'accueil pour adresse canonique.
+    // « ! » et pas « null === » : le DOM du rendu serveur répond undefined quand rien n'est trouvé.
+    let link = this.document.head.querySelector('link[rel="canonical"]');
+
+    if (!link) {
+      link = this.document.createElement('link');
+      link.setAttribute('rel', 'canonical');
+      this.document.head.appendChild(link);
+    }
+
+    link.setAttribute('href', url);
   }
 
   /** Données structurées de la page, à appeler après apply(). */
   setJsonLd(data: unknown): void {
     const script = this.document.head.querySelector(`#${SeoService.JSON_LD_ID}`);
 
-    if (null !== script) {
+    if (script) {
       script.textContent = JSON.stringify(data);
     }
   }
@@ -127,7 +136,7 @@ export class SeoService {
   private clearJsonLd(): void {
     const script = this.document.head.querySelector(`#${SeoService.JSON_LD_ID}`);
 
-    if (null !== script) {
+    if (script) {
       script.textContent = '';
     }
   }

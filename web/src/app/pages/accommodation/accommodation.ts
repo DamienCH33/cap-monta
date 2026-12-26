@@ -11,8 +11,10 @@ import {
   typeLabel,
 } from '../../core/models/accommodation';
 import { amenityLabel } from '../../core/models/search-filters';
+import { byProximity } from '../../core/models/district-summary';
 import { Availability, BusyPeriod } from '../../core/models/availability';
 import { AccommodationService } from '../../core/services/accommodation';
+import { LastSearch } from '../../core/services/last-search';
 import { HttpStatus } from '../../core/services/http-status';
 import { SeoService } from '../../core/services/seo';
 import { Calendar } from '../../shared/calendar/calendar';
@@ -139,7 +141,33 @@ export class AccommodationPage implements OnInit {
     });
   }
 
-  readonly cameFromSearch = computed(() => Object.keys(this.searchParams()).length > 0);
+  /** « Retour aux résultats » retrouve les filtres ; après un rechargement, dates et voyageurs. */
+  private readonly lastSearch = inject(LastSearch).params;
+  readonly backParams = computed(() => this.lastSearch ?? this.searchParams());
+  readonly cameFromSearch = computed(
+    () => null !== this.lastSearch || Object.keys(this.searchParams()).length > 0,
+  );
+
+  /** « Mobil-home 6 personnes, 3 chambres » : deux fiches d'un même quartier se distinguent. */
+  heading(logement: Accommodation): string {
+    const type = typeLabel(logement.type);
+    const people = $localize`:@@seo.fiche.people:${logement.maxCapacity}:count: personnes`;
+
+    return $localize`:@@fiche.heading:${type}:type: ${people}:people:${this.rooms(logement)}:rooms:`;
+  }
+
+  /** « , 3 chambres », ou rien pour un logement sans chambre séparée. */
+  private rooms(logement: Accommodation): string {
+    if (logement.bedrooms < 1) {
+      return '';
+    }
+
+    return `, ${
+      1 === logement.bedrooms
+        ? $localize`:@@seo.fiche.bedroom.one:${logement.bedrooms}:count: chambre`
+        : $localize`:@@seo.fiche.bedroom.other:${logement.bedrooms}:count: chambres`
+    }`;
+  }
 
   /** « Mobil-home Europa » : le début du texte alternatif de chaque photo. */
   photoLabel(logement: Accommodation): string {
@@ -225,7 +253,12 @@ export class AccommodationPage implements OnInit {
       })
       .pipe(catchError(() => of([] as Accommodation[])))
       .subscribe((found) =>
-        this.others.set(found.filter((other) => other.slug !== logement.slug).slice(0, 3)),
+        this.others.set(
+          byProximity(
+            found.filter((other) => other.slug !== logement.slug),
+            { districtSlug: logement.districtSlug, area: logement.districtArea },
+          ).slice(0, 3),
+        ),
       );
   }
 
@@ -254,7 +287,7 @@ export class AccommodationPage implements OnInit {
       ? ' ' +
         $localize`:@@seo.fiche.price:À partir de ${euros(logement.priceFrom)}:price: la semaine.`
       : '';
-    const name = $localize`:@@seo.fiche.title:${type}:type: ${logement.maxCapacity}:count: pers. à ${place}:place:`;
+    const name = $localize`:@@seo.fiche.title:${type}:type: ${logement.maxCapacity}:count: pers.${this.rooms(logement)}:rooms: à ${place}:place:`;
 
     this.seo.apply({
       title: name,

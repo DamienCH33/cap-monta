@@ -15,7 +15,7 @@
         Retour à mes logements
       </a>
     } @else if (cameFromSearch()) {
-      <a class="back" routerLink="/recherche" [queryParams]="searchParams()">
+      <a class="back" routerLink="/recherche" [queryParams]="backParams()">
         <cm-icon name="arrow-left" />
         <ng-container i18n="@@fiche.back-results">Retour aux résultats</ng-container>
       </a>
@@ -48,25 +48,25 @@
         <cm-favorite-button [slug]="logement.slug" [labelled]="true" />
       </div>
       <h1 class="head__title">
-        {{ typeLabel(logement.type) }}
+        {{ heading(logement) }}
         @if (logement.district) {
           · {{ logement.district }}
         }
       </h1>
 
       <p class="head__facts">
-        <ng-container i18n="@@count.bedrooms">{logement.bedrooms, plural,
-          =0 {0 chambre}
-          =1 {1 chambre}
-          other {{{ logement.bedrooms }} chambres}
-        }</ng-container>
-        ·
-        <ng-container i18n="@@count.people-short">{{ logement.maxCapacity }} pers.</ng-container>
         @if (logement.surface) {
-          · {{ logement.surface }} m²
+          {{ logement.surface }} m² ·
         }
-        ·
         {{ resortName(logement) }} · {{ resortKind(logement) }}
+        @if (logement.districtSlug) {
+          ·
+          <a class="head__district" [routerLink]="['/quartier', logement.districtSlug]"
+            ><ng-container i18n="@@fiche.district"
+              >Quartier {{ logement.district }}</ng-container
+            ></a
+          >
+        }
       </p>
     </header>
 

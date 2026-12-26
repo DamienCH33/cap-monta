@@ -1,8 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { Component, input, computed } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, inject, input } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
+
 import { DISTRICT_AREAS, DistrictArea } from '../../core/models/district';
 import { FavoriteButton } from '../favorite-button/favorite-button';
+import { stayParams } from '../../core/models/stay-query';
 import { euros } from '../../core/models/stay-terms';
 import { Icon } from '../icon/icon';
 import { IconName } from '../icon/icons';
@@ -19,6 +23,11 @@ export class AccommodationCard {
   readonly euros = euros;
   readonly freeSuffix = $localize`:@@card.week-free: : libre`;
   readonly takenSuffix = $localize`:@@card.week-taken: : indisponible`;
+
+  /** Dates et voyageurs suivent jusqu'à la fiche ; les filtres de la recherche, non. */
+  readonly stay = toSignal(inject(ActivatedRoute).queryParams.pipe(map(stayParams)), {
+    initialValue: {},
+  });
 
   readonly accommodation = input.required<Accommodation>();
   readonly area = computed(() => {

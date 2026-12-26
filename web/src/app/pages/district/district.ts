@@ -4,7 +4,9 @@ import { catchError, combineLatest, map, of, switchMap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { Accommodation } from '../../core/models/accommodation';
-import { District, DISTRICT_AREAS } from '../../core/models/district';
+import { District, DISTRICT_AREAS, DistrictArea } from '../../core/models/district';
+import { DISTRICT_TEXTS } from '../../core/models/district-texts';
+import { byProximity, districtFacts } from '../../core/models/district-summary';
 import { AccommodationService } from '../../core/services/accommodation';
 import { DistrictService } from '../../core/services/district';
 import { SeoService } from '../../core/services/seo';
@@ -29,6 +31,21 @@ const HIGHLIGHTS: Record<string, string> = {
   "Près de l'accueil": $localize`:@@district.highlight.reception:Près de l'accueil`,
   'Zone des mobil-homes': $localize`:@@district.highlight.mobile-homes:Zone des mobil-homes`,
 };
+
+/** « Au cœur du domaine » dans une phrase ; l'allemand garde ses majuscules (Im Herzen des Geländes). */
+function inSentence(label: string): string {
+  return 'de' === currentLang() ? label : label.toLowerCase();
+}
+
+/** Les trois zones du plan du CHM, avec les mots de l'accueil. */
+const AREA_TEXTS: Record<DistrictArea, string> = {
+  dunes: $localize`:@@district.area-text.dunes:Côté océan : les dunes et la plage sont à pied.`,
+  central: $localize`:@@district.area-text.central:Au cœur du CHM, près des commerces, des piscines et des thermes.`,
+  roadside: $localize`:@@district.area-text.roadside:Du côté de l'avenue, au calme sous les pins.`,
+};
+
+/** En dessous, la page propose aussi des logements d'autres quartiers. */
+const FEW_LISTINGS = 3;
 
 @Component({
   selector: 'cm-district',
@@ -57,6 +74,29 @@ export class DistrictPage implements OnInit {
   readonly total = signal(0);
   readonly page = signal(1);
   readonly totalPages = signal(1);
+
+  /** Le portrait du quartier d'après ses annonces, seulement quand la page les a toutes. */
+  readonly facts = computed(() => (1 === this.totalPages() ? districtFacts(this.results()) : []));
+
+  /** Le texte du quartier, sinon celui de sa zone. Rien si un texte a été écrit en base (intro). */
+  readonly presentation = computed(() => {
+    const district = this.district();
+
+    if (null === district || district.intro) {
+      return null;
+    }
+
+    return DISTRICT_TEXTS[district.slug] ?? (district.area ? AREA_TEXTS[district.area] : null);
+  });
+
+  readonly elsewhereTitle = computed(() =>
+    'euronat' === this.district()?.resort
+      ? $localize`:@@district.elsewhere-euronat:D'autres logements à Euronat`
+      : $localize`:@@district.elsewhere-chm:D'autres logements au CHM Montalivet`,
+  );
+
+  /** Peu ou pas de logement ici : ceux de la même zone, puis du même domaine. */
+  readonly elsewhere = signal<Accommodation[]>([]);
 
   private readonly allDistricts = signal<District[]>([]);
 
@@ -98,9 +138,8 @@ export class DistrictPage implements OnInit {
     if (null === zone) {
       return $localize`:@@district.others:Autres quartiers du domaine`;
     }
-    const label = 'de' === currentLang() ? zone.label : zone.label.toLowerCase();
 
-    return $localize`:@@district.others-in:Autres quartiers ${label}:zone:`;
+    return $localize`:@@district.others-in:Autres quartiers ${inSentence(zone.label)}:zone:`;
   });
 
   ngOnInit(): void {
@@ -163,7 +202,28 @@ export class DistrictPage implements OnInit {
         this.page.set(result.found.page);
         this.totalPages.set(result.found.totalPages);
         this.applySeo(result.district, result.found.total);
+        this.loadElsewhere(result.district, result.found.total);
       });
+  }
+
+  private loadElsewhere(district: District, total: number): void {
+    this.elsewhere.set([]);
+
+    if (total >= FEW_LISTINGS) {
+      return;
+    }
+
+    this.accommodations
+      .search({ resort: district.resort })
+      .pipe(catchError(() => of([] as Accommodation[])))
+      .subscribe((found) =>
+        this.elsewhere.set(
+          byProximity(
+            found.filter((home) => home.districtSlug !== district.slug),
+            { districtSlug: null, area: district.area },
+          ).slice(0, 3),
+        ),
+      );
   }
 
   private applySeo(district: District, total: number): void {
@@ -176,7 +236,7 @@ export class DistrictPage implements OnInit {
 
     this.seo.apply({
       title: $localize`:@@seo.district.title:Location dans le quartier ${district.name}:name: — ${resort}:resort:`,
-      description: $localize`:@@seo.district.description:${count}:count: à louer dans le quartier ${district.name}:name: (${resort}:resort:)${area ? `, ${area.label.toLowerCase()}` : ''}:area:. Calendriers tenus à jour par les propriétaires, réponse sous 48 h.`,
+      description: $localize`:@@seo.district.description:${count}:count: à louer dans le quartier ${district.name}:name: (${resort}:resort:)${area ? `, ${inSentence(area.label)}` : ''}:area:. Calendriers tenus à jour par les propriétaires, réponse sous 48 h.`,
       path: `/quartier/${district.slug}`,
       // Un quartier sans logement n'a rien à proposer à Google : page pauvre, qui fait baisser
       // l'estime du site entier (« Explorée, actuellement non indexée »). Indexée dès la 1re annonce.
