@@ -9,7 +9,7 @@ publique (`/confidentialite`) doit dire la même chose que ce registre.
 | Responsable du traitement | Damien Chauveau EI (micro-entreprise, SIRET 131 233 488 00017), éditeur du site |
 | Contact | contact@damienchauveau-dev.fr |
 | Délégué à la protection des données | aucun (non obligatoire) |
-| Dernière mise à jour | 25 octobre 2026 |
+| Dernière mise à jour | 25 décembre 2026 |
 
 ## Prestataires (sous-traitants)
 
@@ -28,7 +28,7 @@ publique (`/confidentialite`) doit dire la même chose que ce registre.
 | Base légale | Exécution du service demandé (art. 6.1.b) |
 | Personnes concernées | Voyageurs |
 | Données | Nom, email, téléphone, message, dates, nombre de voyageurs (adultes, enfants, bébés, animaux : de simples nombres), prix estimé, langue de la page d'envoi (pour écrire au voyageur dans sa langue) |
-| Destinataires | Le propriétaire du logement (coordonnées seulement après acceptation) ; Railway ; Brevo (courriels) |
+| Destinataires | Le propriétaire du logement (coordonnées seulement après acceptation) ; l'éditeur, par email à chaque demande, sans le nom, l'email, le téléphone ni le message du voyageur (logement, dates, nombre de voyageurs, prix), pour relancer le propriétaire ; Railway ; Brevo (courriels) |
 | Durée | 1 an après la fin du séjour ; 6 mois après l'envoi si refusée, expirée ou retirée. Ensuite anonymisée : nom, email, téléphone et message effacés, dates et montants gardés sans lien avec une personne (`app:privacy:purge`, toutes les heures) |
 | Sécurité | Lien de suivi par jeton aléatoire distinct de l'identifiant, stocké haché (SHA-256) : la base ne permet pas de reconstituer les liens ; limiteur de débit ; une demande identique ne peut être envoyée deux fois |
 
@@ -110,6 +110,14 @@ publique (`/confidentialite`) doit dire la même chose que ce registre.
 | Lieu | Ordinateur de l'éditeur, dossier `backups/` du dépôt (exclu de Git) |
 | Durée | Les 12 dernières sauvegardes hebdomadaires (environ 3 mois), les plus anciennes supprimées automatiquement par `make backup-prod` |
 | Sécurité | Transfert par `railway ssh`, jamais par Internet en clair ; **disque de l'ordinateur à chiffrer** ; ne jamais copier une sauvegarde ailleurs (clé USB, cloud) |
+
+## Bilan hebdomadaire de l'éditeur
+
+Chaque lundi, `app:stats:weekly` envoie à l'éditeur des comptages tirés de la base (demandes par
+statut, comptes, logements, alertes, semaine par semaine) et la liste des annonces dont le
+calendrier n'a pas été confirmé depuis un mois, avec l'email de leur propriétaire pour le
+relancer. Aucune donnée de voyageur. Pas de nouveau traitement : ce sont les données des
+traitements 1, 2 et 5, lues par l'éditeur.
 
 ## Droits des personnes
 

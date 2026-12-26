@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Service\Moderation;
 
 use App\Entity\Accommodation;
+use App\Entity\BookingRequest;
 use App\Entity\ListingReport;
 use App\Enum\ReportReason;
 use App\I18n\Locales;
 use App\I18n\Translator;
 use App\Service\Mail\MailComposer;
+use App\Service\Mail\MailFormat;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
 
@@ -79,6 +81,43 @@ final readonly class ModerationMailer
 
                 Si elle pose problème :
                 php bin/console app:accommodation:suspend {$accommodation->getSlug()} --reason="…"
+                TXT,
+        ));
+    }
+
+    /**
+     * To the editor, each time a guest sends a request: which listing, which stay, who has to
+     * answer and by when, to remind the owner if he does not. Nothing about the guest: no
+     * name, address, phone or message (they are for the owner).
+     */
+    public function bookingReceived(BookingRequest $request): void
+    {
+        $accommodation = $request->getAccommodation();
+        $owner = $accommodation->getOwner();
+        $name = trim((string) preg_replace('/\s+/u', ' ', $owner->getDisplayName()));
+        $guests = $request->getAdults() + $request->getChildren() + $request->getInfants();
+        $price = null === $request->price() ? 'à convenir' : MailFormat::euros($request->price(), Locales::SOURCE);
+        $from = MailFormat::date($request->getStartDate(), Locales::SOURCE);
+        $to = MailFormat::date($request->getEndDate(), Locales::SOURCE);
+        $until = MailFormat::dateTime($request->getExpiresAt(), Locales::SOURCE);
+
+        $this->mailer->send($this->composer->compose(
+            $this->moderationEmail,
+            'Nouvelle demande : '.$accommodation->title().' — Cap Monta',
+            <<<TXT
+                Un vacancier vient d'envoyer une demande de réservation.
+
+                Logement : {$accommodation->title()}
+                Séjour : du {$from} au {$to}
+                Nuits : {$request->nights()}
+                Voyageurs : {$guests}
+                Prix : {$price}
+                Propriétaire : {$name} ({$owner->getEmail()})
+                Réponse avant : {$until}
+
+                {$this->frontUrl}/logement/{$accommodation->getSlug()}
+
+                Le propriétaire a reçu la demande et un rappel lui part au bout de 24 heures.
                 TXT,
         ));
     }

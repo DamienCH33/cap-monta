@@ -26,10 +26,11 @@ final class MessageCatalogueTest extends TestCase
     private const array LOCALES = ['en', 'nl', 'de'];
 
     /**
-     * Not a message sent to a client: CLI, fixtures, emails (emails.<langue>.php), the import's
+     * Not a message sent to a client: CLI, fixtures, emails (emails.<langue>.php), the editor's
+     * report (Service/Stats, in French), the import's
      * evaluation, the JSON schema given to the model.
      */
-    private const string SKIPPED = '#/(?:Command|DataFixtures|Story|Factory|Service/Mail|Service/Moderation|Service/ListingImport/Evaluation)/|(?:Mailer|ListingImportSchema)\.php$#';
+    private const string SKIPPED = '#/(?:Command|DataFixtures|Story|Factory|Service/Mail|Service/Moderation|Service/Stats|Service/ListingImport/Evaluation)/|(?:Mailer|ListingImportSchema)\.php$#';
 
     /** A PHP string literal, single or double quoted, possibly passed through sprintf(). */
     private const string LITERAL = '(?:\\\\?sprintf\(\s*)?(\'(?:[^\'\\\\]|\\\\.)*\'|"(?:[^"\\\\]|\\\\.)*")';

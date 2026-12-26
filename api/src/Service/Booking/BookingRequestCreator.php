@@ -10,6 +10,7 @@ use App\I18n\Translator;
 use App\Message\ExpireBookingRequest;
 use App\Message\RemindOwnerOfBookingRequest;
 use App\Repository\BookingRequestRepository;
+use App\Service\Moderation\ModerationMailer;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
@@ -30,6 +31,7 @@ final class BookingRequestCreator
         private readonly BookingMailer $mailer,
         private readonly BookingRequestRepository $requests,
         private readonly Translator $translator,
+        private readonly ModerationMailer $editor,
     ) {
     }
 
@@ -82,6 +84,7 @@ final class BookingRequestCreator
         );
         $this->bus->dispatch(new ExpireBookingRequest($id), [DelayStamp::delayUntil($request->getExpiresAt())]);
         $this->mailer->received($request);
+        $this->editor->bookingReceived($request);
 
         return $request;
     }
