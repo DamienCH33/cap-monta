@@ -44,6 +44,8 @@ final readonly class MailComposer
     /** "Séjour : …" in French, "Stay: …" elsewhere: the label ends with a letter, the space before the colon is optional. */
     private const FACT = '#^([\p{L} ]{1,19}\p{L}) ?: (.+)$#u';
     private const SIGNATURE = 'Cap Monta';
+    /** The editor's public address, as in the legal notice: the emails leave from a no-reply one. */
+    private const CONTACT = 'contact@damienchauveau-dev.fr';
 
     /** A line at least this long was wrapped by hand: the next one continues the sentence. */
     private const WRAPPED = 60;
@@ -66,6 +68,7 @@ final readonly class MailComposer
     public function compose(string $to, string $subject, string $text, string $locale = Locales::SOURCE): Email
     {
         $locale = Locales::normalize($locale);
+        $site = rtrim($this->frontUrl, '/');
 
         return (new Email())
             ->from($this->from)
@@ -74,9 +77,16 @@ final readonly class MailComposer
             ->text($text)
             ->html($this->twig->render('emails/layout.html.twig', [
                 'subject' => $subject,
+                // The subject is the title of the email; the header already says who writes.
+                'title' => (string) preg_replace('/ — '.self::SIGNATURE.'$/u', '', $subject),
+                'home' => $site.Locales::pathPrefix($locale),
+                'logo' => $site.'/email/logo.png',
+                'domain' => parse_url($site, \PHP_URL_HOST),
+                'contact' => self::CONTACT,
                 'blocks' => $this->blocks($text, $locale),
                 'locale' => $locale,
                 'texts' => [
+                    'owners' => $this->translator->trans('Propriétaires', [], $locale),
                     'tagline' => $this->translator->trans('Locations entre particuliers · CHM Montalivet et Euronat', [], $locale),
                     'pitch' => $this->translator->trans('Cap Monta — sans commission, sans paiement en ligne.', [], $locale),
                     'support' => $this->translator->trans('Le site vit des dons de ses utilisateurs : %link%.', [], $locale),
@@ -199,7 +209,7 @@ final readonly class MailComposer
         $html = htmlspecialchars($line, \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
         $site = preg_quote(htmlspecialchars(rtrim($this->frontUrl, '/'), \ENT_QUOTES | \ENT_HTML5, 'UTF-8'), '#');
 
-        return (string) preg_replace('#'.$site.'(?:/[^\s<]*)?#', '<a href="$0" style="color:#185fa5">$0</a>', $html);
+        return (string) preg_replace('#'.$site.'(?:/[^\s<]*)?#', '<a href="$0" style="color:#1d6f97">$0</a>', $html);
     }
 
     private static function label(string $url): string

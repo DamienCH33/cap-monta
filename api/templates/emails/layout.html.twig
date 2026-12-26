@@ -1,5 +1,23 @@
 {# Mise en page de tous les emails : tableaux et styles en ligne, seuls compris partout (Gmail, Outlook).
+   Bandeau océan avec le sujet en titre, carte blanche qui le chevauche, signature. Le chevauchement
+   est une ligne à part (haut de la carte sur fond bleu) : les marges négatives sont retirées par Gmail.
+   Outlook ignore les dégradés et les angles ronds : il garde les couleurs pleines (bgcolor).
    Les textes fixes (texts) viennent des catalogues, traduits par MailComposer : du texte sûr, sans HTML. #}
+{% set sans = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" %}
+{% set serif = "Newsreader,Georgia,'Times New Roman',serif" %}
+{% set last = blocks|last %}
+{# Un bouton qui conclut le message sort de la carte, comme sur le modèle. #}
+{% set closing = last and last.type == 'button' ? last : null %}
+{% set content = closing ? blocks|slice(0, blocks|length - 1) : blocks %}
+{% macro button(block, primary) %}
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 22px;">
+    <tr>
+        <td {% if primary %}bgcolor="#0f3b55"{% endif %} style="border-radius:999px;{{ primary ? 'background:#0f3b55;' : '' }}">
+            <a href="{{ block.url }}" style="display:inline-block;padding:{{ primary ? '14px 26px' : '12px 24px' }};border:1px solid {{ primary ? '#0f3b55' : '#a9bac3' }};border-radius:999px;color:{{ primary ? '#ffffff' : '#0f3b55' }};font-size:16px;font-weight:700;text-decoration:none;">{{ block.text }}</a>
+        </td>
+    </tr>
+</table>
+{% endmacro %}
 <!DOCTYPE html>
 <html lang="{{ locale }}">
 <head>
@@ -8,50 +26,81 @@
     <meta name="color-scheme" content="light">
     <title>{{ subject }}</title>
 </head>
-<body style="margin:0;padding:0;background:#eef3f7;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1a1a18;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f7;">
+<body style="margin:0;padding:0;background:#f3f6f6;font-family:{{ sans|raw }};color:#14232c;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f3f6f6" style="background:#f3f6f6;">
     <tr>
-        <td align="center" style="padding:24px 12px;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
+        <td align="center">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;">
                 <tr>
-                    <td style="padding:18px 28px;background:#185fa5;border-radius:10px 10px 0 0;color:#ffffff;font-size:18px;font-weight:600;letter-spacing:0.2px;">
-                        Cap Monta
-                        <span style="display:block;margin-top:2px;font-size:12px;font-weight:400;color:#cfe3f5;">{{ texts.tagline|raw }}</span>
+                    <td bgcolor="#0f3b55" style="padding:20px 24px 36px;background-color:#0f3b55;background-image:linear-gradient(180deg,#0f3b55,#1d6f97);color:#ffffff;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                            <tr>
+                                <td style="vertical-align:middle;">
+                                    <a href="{{ home }}" style="color:#ffffff;text-decoration:none;font-family:{{ serif|raw }};font-size:24px;"><img src="{{ logo }}" width="40" height="40" alt="" style="display:inline-block;margin-right:10px;border:0;vertical-align:middle;">Cap Monta</a>
+                                </td>
+                                <td align="right" style="vertical-align:middle;">
+                                    <a href="{{ home }}/proprietaire" style="color:#ffffff;font-size:14px;text-decoration:none;">{{ texts.owners|raw }}</a>
+                                </td>
+                            </tr>
+                        </table>
+                        <p style="margin:38px 0 0;font-size:12px;font-weight:700;letter-spacing:0.4px;text-transform:uppercase;color:#ffffff;">{{ texts.tagline|raw }}</p>
+                        <h1 style="margin:12px 0 0;font-family:{{ serif|raw }};font-size:34px;line-height:1.15;font-weight:400;color:#ffffff;">{{ title }}</h1>
                     </td>
                 </tr>
                 <tr>
-                    <td style="padding:28px;background:#ffffff;border-radius:0 0 10px 10px;font-size:15px;line-height:1.55;">
-                        {% for block in blocks %}
-                            {% if block.type == 'paragraph' %}
-                                <p style="margin:0 0 16px;">{{ block.html|raw }}</p>
-                            {% elseif block.type == 'button' %}
-                                <table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 20px;">
-                                    <tr>
-                                        <td style="border-radius:999px;background:#185fa5;">
-                                            <a href="{{ block.url }}" style="display:inline-block;padding:11px 22px;color:#ffffff;font-weight:600;text-decoration:none;border-radius:999px;">{{ block.text }}</a>
-                                        </td>
-                                    </tr>
-                                </table>
-                            {% elseif block.type == 'facts' %}
-                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;background:#e6f1fb;border-radius:8px;">
-                                    {% for row in block.rows %}
-                                        <tr>
-                                            <td style="padding:{{ loop.first ? '12px' : '4px' }} 14px {{ loop.last ? '12px' : '4px' }};width:90px;font-size:13px;color:#5f5e5a;vertical-align:top;">{{ row[0] }}</td>
-                                            <td style="padding:{{ loop.first ? '12px' : '4px' }} 14px {{ loop.last ? '12px' : '4px' }} 0;font-weight:600;color:#042c53;">{{ row[1] }}</td>
-                                        </tr>
+                    <td bgcolor="#1d6f97" style="padding:0 24px;background:#1d6f97;font-size:0;line-height:0;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                            <tr><td height="28" bgcolor="#ffffff" style="height:28px;background:#ffffff;border-radius:18px 18px 0 0;">&nbsp;</td></tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:0 24px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                            <tr>
+                                <td bgcolor="#ffffff" style="padding:4px 28px 16px;background:#ffffff;border:1px solid #dbe3e7;border-top:0;border-radius:0 0 18px 18px;font-size:16px;line-height:1.65;">
+                                    {% set buttons = 0 %}
+                                    {% for block in content %}
+                                        {% if block.type == 'paragraph' %}
+                                            <p style="margin:0 0 16px;{{ loop.first ? 'font-size:18px;' : '' }}">{{ block.html|raw }}</p>
+                                        {% elseif block.type == 'button' %}
+                                            {{ _self.button(block, 0 == buttons) }}
+                                            {% set buttons = buttons + 1 %}
+                                        {% elseif block.type == 'facts' %}
+                                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;border-top:1px solid #dbe3e7;">
+                                                {% for row in block.rows %}
+                                                    <tr>
+                                                        <td style="padding:10px 14px 10px 0;width:100px;border-bottom:1px solid #dbe3e7;font-size:14px;color:#4b5b63;vertical-align:top;">{{ row[0] }}</td>
+                                                        <td style="padding:10px 0;border-bottom:1px solid #dbe3e7;font-weight:600;">{{ row[1] }}</td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </table>
+                                        {% elseif block.type == 'quote' %}
+                                            <p style="margin:0 0 20px;padding:12px 16px;border-left:3px solid #1d6f97;background:#f3f6f6;font-style:italic;white-space:pre-line;">{{ block.text }}</p>
+                                        {% endif %}
                                     {% endfor %}
-                                </table>
-                            {% elseif block.type == 'quote' %}
-                                <p style="margin:0 0 20px;padding:10px 14px;border-left:3px solid #0f6e56;background:#e1f5ee;color:#04342c;font-style:italic;white-space:pre-line;">{{ block.text }}</p>
-                            {% endif %}
-                        {% endfor %}
+                                </td>
+                            </tr>
+                        </table>
                     </td>
                 </tr>
                 <tr>
-                    <td style="padding:16px 28px;font-size:12px;line-height:1.5;color:#5f5e5a;text-align:center;">
-                        {{ texts.pitch|raw }}<br>
-                        {% if support_url %}{{ texts.support|replace({'%link%': '<a href="' ~ support_url|e ~ '" style="color:#185fa5;">' ~ texts.support_link ~ '</a>'})|raw }}<br>{% endif %}
-                        {{ texts.notice|raw }}
+                    <td style="padding:28px 24px 32px;font-size:14px;line-height:1.7;color:#4b5b63;">
+                        {% if closing %}{{ _self.button(closing, 0 == buttons) }}{% endif %}
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #dbe3e7;">
+                            <tr>
+                                <td style="padding-top:16px;">
+                                    <strong style="font-size:17px;color:#14232c;">Damien Chauveau</strong><br>
+                                    {{ texts.pitch|raw }}<br>
+                                    <a href="mailto:{{ contact }}" style="color:#4b5b63;text-decoration:none;">{{ contact }}</a><br>
+                                    <a href="{{ home }}" style="color:#1d6f97;font-weight:700;text-decoration:none;">{{ domain }}</a>
+                                    <p style="margin:14px 0 0;font-size:12px;">
+                                        {% if support_url %}{{ texts.support|replace({'%link%': '<a href="' ~ support_url|e ~ '" style="color:#1d6f97;">' ~ texts.support_link ~ '</a>'})|raw }}<br>{% endif %}
+                                        {{ texts.notice|raw }}
+                                    </p>
+                                </td>
+                            </tr>
+                        </table>
                     </td>
                 </tr>
             </table>
