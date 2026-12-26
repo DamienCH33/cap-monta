@@ -32,7 +32,7 @@
         <a
           class="card__link"
           [routerLink]="['/logement', accommodation().slug]"
-          queryParamsHandling="preserve"
+          [queryParams]="stay()"
           >{{ typeLabel(accommodation().type) }}
           @if (accommodation().district) {
             · {{ accommodation().district }}
@@ -40,11 +40,15 @@
         </a>
       </h2>
       <p class="card__facts">
-        <ng-container i18n="@@count.bedrooms"
-          >{accommodation().bedrooms, plural, =0 {0 chambre} =1 {1 chambre} other {{{ accommodation().bedrooms }} chambres}}</ng-container
-        >
+        <ng-container i18n="@@count.bedrooms">{accommodation().bedrooms, plural,
+          =0 {0 chambre}
+          =1 {1 chambre}
+          other {{{ accommodation().bedrooms }} chambres}
+        }</ng-container>
         ·
-        <ng-container i18n="@@count.people-short">{{ accommodation().maxCapacity }} pers.</ng-container>
+        <ng-container i18n="@@count.people-short"
+          >{{ accommodation().maxCapacity }} pers.</ng-container
+        >
         @if (accommodation().surface) {
           · {{ accommodation().surface }} m²
         }

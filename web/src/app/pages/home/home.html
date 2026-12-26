@@ -213,13 +213,9 @@
         </li>
       </ol>
       <!-- Pas connecté : la garde envoie sur la connexion et revient ici ensuite. -->
-      @if (french) {
-        <a class="owner__button" routerLink="/mon-espace/importer">Publier gratuitement</a>
-      } @else {
-        <a class="owner__button" href="/mon-espace/importer" hreflang="fr" i18n="@@home.owner-cta"
-          >Publier gratuitement (en français)</a
-        >
-      }
+      <a class="owner__button" routerLink="/mon-espace/importer" i18n="@@home.owner-cta"
+        >Publier gratuitement</a
+      >
     </div>
   </div>
 </section>

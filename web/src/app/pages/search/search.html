@@ -163,13 +163,7 @@
             <ng-container i18n="@@search.owners"
               >Vous louez un logement au CHM ou à Euronat ?</ng-container
             >
-            @if (french) {
-              <a routerLink="/proprietaire">Publiez-le gratuitement</a>
-            } @else {
-              <a href="/proprietaire" hreflang="fr" i18n="@@search.owners-link"
-                >Publiez-le gratuitement</a
-              >
-            }
+            <a routerLink="/proprietaire" i18n="@@search.owners-link">Publiez-le gratuitement</a>
           </p>
         }
       </div>
@@ -189,6 +183,24 @@
         <ng-container i18n="@@legend.taken">indisponible</ng-container></span
       >
     </div>
+  }
+
+  @if (openDistricts().length > 0) {
+    <nav class="by-district" aria-labelledby="by-district-title">
+      <h2 id="by-district-title" class="by-district__title" i18n="@@search.by-district">
+        Logements par quartier
+      </h2>
+      <ul class="by-district__list">
+        @for (district of openDistricts(); track district.slug) {
+          <li>
+            <a class="by-district__link" [routerLink]="['/quartier', district.slug]"
+              >{{ 'euronat' === district.resort ? 'Euronat · ' : '' }}{{ district.name }} ·
+              {{ district.accommodationCount }}</a
+            >
+          </li>
+        }
+      </ul>
+    </nav>
   }
 
   @if (sheetOpen()) {

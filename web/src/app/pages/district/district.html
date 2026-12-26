@@ -33,6 +33,10 @@
           Louer dans le quartier {{ quartier.name }}
         </h1>
 
+        @if (areaText(); as text) {
+          <p class="district__intro">{{ text }}</p>
+        }
+
         @if (quartier.intro) {
           <p class="district__intro" lang="fr">{{ quartier.intro }}</p>
         }
@@ -68,7 +72,11 @@
       @if (quartier.priceMin && quartier.priceMax) {
         <div class="stat stat--wide">
           <span class="stat__value">
-            {{ euros(quartier.priceMin) }} – {{ euros(quartier.priceMax) }}
+            @if (quartier.priceMin === quartier.priceMax) {
+              {{ euros(quartier.priceMin) }}
+            } @else {
+              {{ euros(quartier.priceMin) }} – {{ euros(quartier.priceMax) }}
+            }
           </span>
           <span class="stat__label" i18n="@@district.per-week">par semaine</span>
         </div>
@@ -90,15 +98,43 @@
       }
     </div>
 
+    @if (facts().length > 0) {
+      <section class="facts" aria-labelledby="facts-title">
+        <h2 id="facts-title" class="neighbours__title" i18n="@@district.facts-title">
+          Ce qu'on loue dans le quartier {{ quartier.name }}
+        </h2>
+        <dl class="facts__list">
+          @for (fact of facts(); track fact.label) {
+            <div class="facts__row">
+              <dt>{{ fact.label }}</dt>
+              <dd>{{ fact.value }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+    }
+
     <cm-pagination [page]="page()" [totalPages]="totalPages()" />
 
     <a
       class="district__cta"
       routerLink="/recherche"
       [queryParams]="{ quartier: quartier.slug }"
+      rel="nofollow"
       i18n="@@district.search-here"
       >Chercher ici sur vos dates</a
     >
+
+    @if (elsewhere().length > 0) {
+      <section class="neighbours" aria-labelledby="elsewhere-title">
+        <h2 id="elsewhere-title" class="neighbours__title">{{ elsewhereTitle() }}</h2>
+        <div class="results results--more">
+          @for (home of elsewhere(); track home.slug) {
+            <cm-accommodation-card [accommodation]="home" />
+          }
+        </div>
+      </section>
+    }
 
     @if (neighbours().length > 0) {
       <section class="neighbours">

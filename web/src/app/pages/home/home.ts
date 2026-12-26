@@ -11,7 +11,7 @@ import { Icon } from '../../shared/icon/icon';
 import { SitePhoto } from '../../shared/site-photo/site-photo';
 import { SITE_PHOTOS } from '../../core/site-photos';
 import { SitePhotoSlot } from '../../core/models/site-photo';
-import { currentLang, currentLangOption } from '../../core/i18n/lang';
+import { currentLangOption } from '../../core/i18n/lang';
 import { SeoService } from '../../core/services/seo';
 import { environment } from '../../../environments/environment';
 
@@ -91,7 +91,6 @@ export class Home implements OnInit {
   private readonly seo = inject(SeoService);
 
   readonly heroPhoto = SITE_PHOTOS.hero ?? null;
-  readonly french = 'fr' === currentLang();
   readonly ownerPhoto = SITE_PHOTOS.owner ?? null;
 
   readonly highlights = signal<Accommodation[]>([]);
