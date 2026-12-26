@@ -288,7 +288,7 @@ final class BookingRequestApiTest extends ApiTestCase
         ]);
 
         self::assertResponseStatusCodeSame(201);
-        self::assertEmailCount(2);
+        self::assertEmailCount(3);
 
         $toOwner = self::getMailerMessage(0);
         self::assertNotNull($toOwner);
@@ -301,6 +301,17 @@ final class BookingRequestApiTest extends ApiTestCase
         self::assertNotNull($toGuest);
         self::assertEmailAddressContains($toGuest, 'To', 'damien@example.com');
         self::assertEmailTextBodyContains($toGuest, '/demande/');
+
+        // The editor is told too, to remind the owner if needed: the stay, never the guest.
+        $toEditor = self::getMailerMessage(2);
+        self::assertInstanceOf(\Symfony\Component\Mime\Email::class, $toEditor);
+        self::assertEmailAddressContains($toEditor, 'To', 'moderation@example.com');
+        self::assertSame('Nouvelle demande : Mobil-home · Test district — Cap Monta', $toEditor->getSubject());
+        self::assertEmailTextBodyContains($toEditor, 'Séjour : du jeudi 1 juillet 2027 au jeudi 8 juillet 2027');
+        self::assertEmailTextBodyContains($toEditor, 'Propriétaire : ');
+        foreach (['damien@example.com', '06 12 34 56 78', 'Damien Chauveau'] as $private) {
+            self::assertEmailTextBodyNotContains($toEditor, $private);
+        }
 
         $transport = self::getContainer()->get('messenger.transport.async');
         \assert($transport instanceof \Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport);
@@ -497,7 +508,7 @@ final class BookingRequestApiTest extends ApiTestCase
         ], language: 'de-DE,de;q=0.9');
 
         self::assertResponseStatusCodeSame(201);
-        self::assertEmailCount(2);
+        self::assertEmailCount(3);
 
         $toGuest = self::getMailerMessage(1);
         self::assertInstanceOf(\Symfony\Component\Mime\Email::class, $toGuest);
