@@ -49,6 +49,9 @@ final class OwnerProfileApiTest extends WebTestCase
 
         $this->send('POST', '/api/owner/me/password', ['currentPassword' => self::PASSWORD, 'newPassword' => 'nouveau-mot-de-passe']);
         self::assertResponseStatusCodeSame(401);
+
+        $this->send('POST', '/api/owner/me/terms', ['termsAccepted' => true]);
+        self::assertResponseStatusCodeSame(401);
     }
 
     public function testTheOwnerUpdatesHisNameAndPhone(): void
@@ -64,6 +67,30 @@ final class OwnerProfileApiTest extends WebTestCase
         // An empty phone removes it.
         $this->send('PATCH', '/api/owner/me', ['displayName' => 'Alice Martin', 'phone' => '']);
         self::assertNull($this->json()['phone']);
+    }
+
+    public function testAnOwnerRegisteredBeforeTheTermsAcceptsThemAndChoosesForHisPhotos(): void
+    {
+        $this->client->loginUser($this->alice, 'main');
+        $this->client->request('GET', '/api/owner/me');
+        self::assertFalse($this->json()['termsAccepted']);
+        self::assertFalse($this->json()['socialPhotos']);
+
+        $this->send('POST', '/api/owner/me/terms', ['termsAccepted' => false, 'socialPhotos' => true]);
+        self::assertResponseStatusCodeSame(422);
+
+        $this->send('POST', '/api/owner/me/terms', ['termsAccepted' => true, 'socialPhotos' => false]);
+        self::assertResponseIsSuccessful();
+        self::assertTrue($this->json()['termsAccepted']);
+        self::assertFalse($this->json()['socialPhotos']);
+
+        // He changes his mind in his profile; saving the rest leaves his choice alone.
+        $this->send('PATCH', '/api/owner/me', ['displayName' => 'Alice', 'socialPhotos' => true]);
+        self::assertTrue($this->json()['socialPhotos']);
+        $this->send('PATCH', '/api/owner/me', ['displayName' => 'Alice M.']);
+        self::assertTrue($this->json()['socialPhotos']);
+        $this->send('PATCH', '/api/owner/me', ['displayName' => 'Alice M.', 'socialPhotos' => false]);
+        self::assertFalse($this->json()['socialPhotos']);
     }
 
     public function testAnInvalidProfileIsRefusedWithTheFieldToFix(): void

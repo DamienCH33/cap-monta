@@ -20,6 +20,10 @@ return [
     'Créer un compte' => 'Account aanmaken',
     'Mettre à jour mon calendrier' => 'Mijn kalender bijwerken',
     'Voir mes demandes' => 'Mijn aanvragen bekijken',
+    'Rien n’a changé' => 'Er is niets veranderd',
+    'Arrêter ce rappel' => 'Deze herinnering stoppen',
+    'Ouvrir mon espace' => 'Mijn account openen',
+    'Lire les conditions générales' => 'De algemene voorwaarden lezen',
     'Suivre ma demande' => 'Mijn aanvraag volgen',
     'Voir les logements' => 'Accommodaties bekijken',
     'Soutenir Cap Monta' => 'Cap Monta steunen',
@@ -123,4 +127,19 @@ return [
     '%count% personne' => '%count% persoon',
     '%count% personnes' => '%count% personen',
     'Domaine : %resort%' => 'Domein: %resort%',
+
+    // Algemene voorwaarden (aan de eigenaar)
+    'Nos conditions générales changent — Cap Monta' => 'Onze algemene voorwaarden veranderen — Cap Monta',
+    'Les conditions générales de Cap Monta ont changé.' => 'De algemene voorwaarden van Cap Monta zijn gewijzigd.',
+    "Avec votre accord, et seulement avec lui, Cap Monta pourra montrer vos photos\nd'annonce sur ses comptes Instagram, Facebook, TikTok et YouTube, pour promouvoir\nvotre logement. Sans votre accord, vos photos restent sur le site, comme aujourd'hui." => 'Met uw toestemming, en alleen dan, kan Cap Monta de foto\'s van uw advertentie tonen op zijn accounts op Instagram, Facebook, TikTok en YouTube, om uw accommodatie te promoten. Zonder uw toestemming blijven uw foto\'s op de site, zoals nu.',
+    "Ouvrez votre espace pour accepter les nouvelles conditions et faire votre choix\npour les photos. Vos annonces en ligne le restent dans tous les cas ; il faudra\navoir accepté pour en publier une nouvelle." => 'Open uw account om de nieuwe voorwaarden te accepteren en uw keuze voor de foto\'s te maken. Uw gepubliceerde advertenties blijven hoe dan ook online; om een nieuwe te publiceren moet u de voorwaarden hebben geaccepteerd.',
+    'Vous pouvez changer d’avis à tout moment dans « Mon profil ».' => 'U kunt uw keuze op elk moment wijzigen onder “Mijn profiel”.',
+
+    // Maandelijkse kalenderherinnering (aan de eigenaar)
+    "Ces annonces n'affichent plus le badge « Calendrier à jour » : leur calendrier\nn'a pas été vérifié depuis plus de 30 jours." => 'Deze advertenties tonen het label “Kalender actueel” niet meer: de kalenders zijn al meer dan 30 dagen niet gecontroleerd.',
+    "Votre annonce n'affiche plus le badge « Calendrier à jour » : son calendrier\nn'a pas été vérifié depuis plus de 30 jours." => 'Uw advertentie toont het label “Kalender actueel” niet meer: de kalender is al meer dan 30 dagen niet gecontroleerd.',
+    'Votre calendrier est-il à jour ?' => 'Is uw kalender up-to-date?',
+    'Rien n\'a changé ? Confirmez-le en un clic, sans vous connecter :' => 'Is er niets veranderd? Bevestig het met één klik, zonder in te loggen:',
+    'Des dates ont été louées ou libérées ? Mettez votre calendrier à jour :' => 'Zijn er data verhuurd of vrijgekomen? Werk uw kalender bij:',
+    'Vous ne voulez plus de ce rappel mensuel ? Arrêtez-le ici :' => 'Wilt u deze maandelijkse herinnering niet meer? Stop die hier:',
 ];

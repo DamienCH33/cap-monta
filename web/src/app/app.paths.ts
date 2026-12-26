@@ -26,6 +26,8 @@ export const APP_PATHS: readonly string[] = [
   'demande/:token',
   'alerte/:token',
   'alerte/:token/activer',
+  'calendrier-a-jour/:token',
+  'calendrier-a-jour/:token/arreter',
   'mon-espace/logements/:slug/calendrier',
   'mon-espace/logements',
   'inscription',

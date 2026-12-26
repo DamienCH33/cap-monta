@@ -27,6 +27,10 @@
 
   <div class="container layout">
     <div class="layout__main">
+      @if (!me.termsAccepted) {
+        <cm-terms-notice />
+      }
+
       @if (!me.verified) {
         <div class="auth__notice auth__notice--warn verify" role="status">
           <p i18n="@@owner.home.verify-notice">

@@ -17,6 +17,7 @@ import { SeoService } from '../../core/services/seo';
 import { FirstListing } from '../../shared/first-listing/first-listing';
 import { Icon } from '../../shared/icon/icon';
 import { CalendarList } from './calendar-list/calendar-list';
+import { TermsNotice } from './terms-notice/terms-notice';
 
 interface Stat {
   status: AccommodationStatus;
@@ -28,7 +29,7 @@ interface Stat {
 
 @Component({
   selector: 'cm-owner-home',
-  imports: [RouterLink, FirstListing, Icon, CalendarList],
+  imports: [RouterLink, FirstListing, Icon, CalendarList, TermsNotice],
   templateUrl: './owner-home.html',
   styleUrl: './owner-home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

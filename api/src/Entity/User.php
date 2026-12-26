@@ -41,6 +41,28 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 20, nullable: true, enumType: HeardFrom::class)]
     private ?HeardFrom $heardFrom = null;
 
+    /** Quand et quelle version des CGU il a acceptée (App\Reference\TermsOfUse) : la preuve de l'accord. */
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $termsAcceptedAt = null;
+
+    #[ORM\Column(length: 10, nullable: true)]
+    private ?string $termsVersion = null;
+
+    /** La dernière version des CGU annoncée par email (app:terms:notify). */
+    #[ORM\Column(length: 10, nullable: true)]
+    private ?string $termsNoticeVersion = null;
+
+    /** Accord séparé et facultatif : ses photos sur les réseaux de Cap Monta. Null = non. */
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $socialPhotosAllowedAt = null;
+
+    /** Rappel mensuel « votre calendrier est-il à jour ? » : dernier envoi, et arrêt demandé. */
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $calendarRemindedAt = null;
+
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $calendarRemindersStoppedAt = null;
+
     /** @var list<string> */
     #[ORM\Column(type: Types::JSON)]
     private array $roles = ['ROLE_OWNER'];
@@ -133,6 +155,77 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setHeardFrom(?HeardFrom $heardFrom): void
     {
         $this->heardFrom = $heardFrom;
+    }
+
+    public function acceptTerms(string $version, \DateTimeImmutable $at): void
+    {
+        // The first acceptance of a version is the proof: a second click does not move its date.
+        if ($version === $this->termsVersion) {
+            return;
+        }
+
+        $this->termsVersion = $version;
+        $this->termsAcceptedAt = $at;
+    }
+
+    public function hasAcceptedTerms(string $version): bool
+    {
+        return null !== $this->termsAcceptedAt && $version === $this->termsVersion;
+    }
+
+    public function getTermsAcceptedAt(): ?\DateTimeImmutable
+    {
+        return $this->termsAcceptedAt;
+    }
+
+    public function getTermsVersion(): ?string
+    {
+        return $this->termsVersion;
+    }
+
+    public function markToldAboutTerms(string $version): void
+    {
+        $this->termsNoticeVersion = $version;
+    }
+
+    public function getTermsNoticeVersion(): ?string
+    {
+        return $this->termsNoticeVersion;
+    }
+
+    public function allowSocialPhotos(bool $allowed, \DateTimeImmutable $at): void
+    {
+        $this->socialPhotosAllowedAt = $allowed ? ($this->socialPhotosAllowedAt ?? $at) : null;
+    }
+
+    public function allowsSocialPhotos(): bool
+    {
+        return null !== $this->socialPhotosAllowedAt;
+    }
+
+    public function getSocialPhotosAllowedAt(): ?\DateTimeImmutable
+    {
+        return $this->socialPhotosAllowedAt;
+    }
+
+    public function markCalendarReminded(\DateTimeImmutable $at): void
+    {
+        $this->calendarRemindedAt = $at;
+    }
+
+    public function getCalendarRemindedAt(): ?\DateTimeImmutable
+    {
+        return $this->calendarRemindedAt;
+    }
+
+    public function stopCalendarReminders(\DateTimeImmutable $at): void
+    {
+        $this->calendarRemindersStoppedAt ??= $at;
+    }
+
+    public function getCalendarRemindersStoppedAt(): ?\DateTimeImmutable
+    {
+        return $this->calendarRemindersStoppedAt;
     }
 
     public function isVerified(): bool

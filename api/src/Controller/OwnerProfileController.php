@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Dto\AcceptTermsRequest;
 use App\Dto\ChangePasswordRequest;
 use App\Dto\DeleteAccountRequest;
 use App\Dto\OwnerProfile;
 use App\Dto\UpdateOwnerProfileRequest;
 use App\Entity\User;
 use App\Http\ApiProblem;
+use App\Reference\TermsOfUse;
 use App\Service\Account\AccountDeleter;
 use App\Service\Account\AccountDeletionRefused;
 use App\Service\Account\AccountMailer;
 use App\Service\Http\FloodGuard;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -41,6 +44,7 @@ final class OwnerProfileController
         private readonly AccountDeleter $deleter,
         private readonly TokenStorageInterface $tokens,
         private readonly AccountMailer $accountMailer,
+        private readonly ClockInterface $clock,
     ) {
     }
 
@@ -56,6 +60,23 @@ final class OwnerProfileController
         $user->setDisplayName(trim($payload->displayName));
         $phone = null === $payload->phone ? null : trim($payload->phone);
         $user->setPhone('' === $phone ? null : $phone);
+        if (null !== $payload->socialPhotos) {
+            $user->allowSocialPhotos($payload->socialPhotos, $this->clock->now());
+        }
+        $this->em->flush();
+
+        return new JsonResponse(OwnerProfile::of($user));
+    }
+
+    /**
+     * The current terms, accepted by an owner registered before them. Until then his listings
+     * stay online as they are, but he cannot put a new one online.
+     */
+    #[Route('/api/owner/me/terms', name: 'api_owner_me_terms', methods: ['POST'])]
+    public function acceptTerms(#[CurrentUser] User $user, #[MapRequestPayload] AcceptTermsRequest $payload): JsonResponse
+    {
+        $user->acceptTerms(TermsOfUse::VERSION, $this->clock->now());
+        $user->allowSocialPhotos($payload->socialPhotos, $this->clock->now());
         $this->em->flush();
 
         return new JsonResponse(OwnerProfile::of($user));

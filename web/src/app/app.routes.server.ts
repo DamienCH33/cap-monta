@@ -13,6 +13,8 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'demande/**', renderMode: RenderMode.Client },
   // Lien privé d'une alerte « Prévenez-moi » : même règle.
   { path: 'alerte/**', renderMode: RenderMode.Client },
+  // Liens du rappel de calendrier : même règle.
+  { path: 'calendrier-a-jour/**', renderMode: RenderMode.Client },
   // Liste lue dans le navigateur (demandes retenues sur cet appareil) : rien à rendre côté serveur.
   { path: 'mes-demandes', renderMode: RenderMode.Client },
   { path: 'favoris', renderMode: RenderMode.Client },

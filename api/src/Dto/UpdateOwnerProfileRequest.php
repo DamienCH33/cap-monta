@@ -33,6 +33,9 @@ final class UpdateOwnerProfileRequest
             message: 'Numéro attendu : 06 12 34 56 78, ou au format international (+32 470 12 34 56).',
         )]
         public ?string $phone = null,
+
+        /** Ses photos sur les réseaux de Cap Monta ; null : ne change pas son choix. */
+        public ?bool $socialPhotos = null,
     ) {
     }
 }

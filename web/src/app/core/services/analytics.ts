@@ -20,7 +20,7 @@ declare global {
  *
  * Le script (index.html) ne compte rien tout seul (data-auto-track="false") : c'est ce
  * service qui envoie chaque page vue, avec une adresse nettoyée. Les liens personnels (suivi
- * d'une demande /demande/<jeton>, alerte /alerte/<clé>) et les paramètres (?token=…, dates,
+ * d'une demande /demande/<jeton>, alerte /alerte/<clé>, rappel /calendrier-a-jour/<clé>) et les paramètres (?token=…, dates,
  * voyageurs) ne sortent jamais du site. Ne compte qu'en ligne : data-domains écarte localhost.
  */
 @Injectable({ providedIn: 'root' })
@@ -48,13 +48,14 @@ export class Analytics {
     }
   }
 
-  /** « /en/demande/3fa9…?x=1#y » → « /en/demande/:lien », de même pour /alerte/<clé>. */
+  /** « /en/demande/3fa9…?x=1#y » → « /en/demande/:lien », de même pour les autres liens signés. */
   static cleanPath(url: string): string {
     const path = url.split(/[?#]/)[0] || '/';
 
     return path
       .replace(/\/demande\/[^/]+/, '/demande/:lien')
-      .replace(/\/alerte\/[^/]+/, '/alerte/:lien');
+      .replace(/\/alerte\/[^/]+/, '/alerte/:lien')
+      .replace(/\/calendrier-a-jour\/[^/]+/, '/calendrier-a-jour/:lien');
   }
 
   private page(path: string): void {

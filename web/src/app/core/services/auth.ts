@@ -84,9 +84,24 @@ export class AuthService {
   }
 
   /** Nom affiché et téléphone : la session garde la version renvoyée par l'API. */
-  updateProfile(payload: { displayName: string; phone: string }): Observable<Owner> {
+  updateProfile(payload: {
+    displayName: string;
+    phone: string;
+    socialPhotos: boolean;
+  }): Observable<Owner> {
     return this.http
       .patch<Owner>(`${this.api}/owner/me`, payload, { withCredentials: true })
+      .pipe(tap((owner) => this.remember(owner)));
+  }
+
+  /** Les conditions générales ont changé depuis l'inscription ; les photos sont un choix à part. */
+  acceptTerms(socialPhotos: boolean): Observable<Owner> {
+    return this.http
+      .post<Owner>(
+        `${this.api}/owner/me/terms`,
+        { termsAccepted: true, socialPhotos },
+        { withCredentials: true },
+      )
       .pipe(tap((owner) => this.remember(owner)));
   }
 
@@ -137,6 +152,8 @@ export class AuthService {
     displayName: string;
     password: string;
     heardFrom?: string | null;
+    termsAccepted: boolean;
+    socialPhotos: boolean;
   }): Observable<void> {
     return this.http
       .post<void>(`${this.api}/register`, payload, { withCredentials: true })

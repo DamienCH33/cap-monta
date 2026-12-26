@@ -93,6 +93,34 @@
           >
         </label>
 
+        <div class="auth__field">
+          <label class="auth__check">
+            <input
+              type="checkbox"
+              formControlName="termsAccepted"
+              required
+              [attr.aria-invalid]="showError('termsAccepted')"
+            />
+            <span i18n="@@owner.entry.terms-accept"
+              >J'accepte les
+              <a routerLink="/conditions-generales" target="_blank">conditions générales</a>.</span
+            >
+          </label>
+          @if (showError('termsAccepted')) {
+            <span class="auth__error" role="alert" i18n="@@owner.entry.terms-required"
+              >Acceptez les conditions générales pour créer votre compte.</span
+            >
+          }
+        </div>
+
+        <label class="auth__check">
+          <input type="checkbox" formControlName="socialPhotos" />
+          <span i18n="@@owner.terms.social-photos"
+            >J'autorise Cap Monta à utiliser mes photos d'annonce sur Instagram, Facebook, TikTok et
+            YouTube pour promouvoir mon logement (facultatif).</span
+          >
+        </label>
+
         <button type="submit" class="auth__submit" [disabled]="submitting()">
           @if (submitting()) {
             <ng-container i18n="@@owner.entry.register-submitting">Création…</ng-container>
@@ -105,8 +133,7 @@
   </div>
 
   <p class="auth__switch">
-    <ng-container i18n="@@owner.entry.register-has-account"
-      >Vous avez déjà un compte ?</ng-container
+    <ng-container i18n="@@owner.entry.register-has-account">Vous avez déjà un compte ?</ng-container
     >&ngsp;
     <a routerLink="/connexion" i18n="@@owner.entry.login-submit">Se connecter</a>
   </p>

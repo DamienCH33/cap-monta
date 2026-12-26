@@ -34,7 +34,7 @@ Tous depuis le même dépôt GitHub, région **EU West (Amsterdam)**. Railway a 
 | `web` | `/web` | Healthcheck `/robots.txt`, restart On Failure ×5, variable `PORT=4000` | `cap-monta.up.railway.app`, port 4000 |
 | `api` | `/api` | Pre-deploy `sh -c 'php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration && php bin/console app:districts:sync'`, healthcheck `/api/health`, restart On Failure ×5, variable `PORT=8080` | **non** |
 | `worker` | `/api` | Start `php bin/console messenger:consume async --time-limit=3600 --memory-limit=200M -vv`, restart Always, pas de healthcheck | non |
-| `cron` | `/api` | Start `sh -c 'php bin/console app:booking-requests:expire && php bin/console app:privacy:purge && php bin/console cache:pool:prune'`, Cron Schedule `17 * * * *`, restart Never | non |
+| `cron` | `/api` | Start `sh -c 'php bin/console app:booking-requests:expire && php bin/console app:stay-alerts:notify && php bin/console app:calendars:remind && php bin/console app:privacy:purge && php bin/console cache:pool:prune && php bin/console app:stats:weekly'`, Cron Schedule `17 * * * *`, restart Never | non |
 | `Postgres` | modèle PostgreSQL de Railway | — | non |
 | `Redis` | modèle Redis de Railway | — | non |
 
@@ -160,4 +160,4 @@ Si le test 4 renvoie six 200 : `TRUSTED_PROXIES` est trop large. Si tous les vis
 - **Emails en échec** : `php bin/console messenger:failed:show` (shell Railway sur `worker`). Purgés après 30 jours.
 - **Retour arrière** : Railway → service → *Deployments* → le déploiement précédent → *Redeploy*. Une migration déjà passée ne se défait pas toute seule : `php bin/console doctrine:migrations:migrate prev` (toutes les migrations savent redescendre, testé le 25/09).
 - **Si Redis tombe** : le site continue (calendrier relu en base, réservations protégées par la contrainte d'exclusion). Testé le 25/09.
-- **Tâche horaire** (`cron`) : expiration des demandes, purge RGPD, nettoyage des compteurs des limiteurs.
+- **Tâche horaire** (`cron`) : expiration des demandes, alertes « Prévenez-moi », rappel mensuel des calendriers, purge RGPD, nettoyage des compteurs des limiteurs, bilan du lundi. Changement des CGU : `app:terms:notify`, à lancer une fois à la main après avoir changé `TermsOfUse::VERSION`.

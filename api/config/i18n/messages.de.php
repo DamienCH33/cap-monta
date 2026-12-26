@@ -189,6 +189,11 @@ return [
     'Ce séjour est trop long pour une alerte.' => 'Dieser Aufenthalt ist für eine Benachrichtigung zu lang.',
     'Choisissez une réponse dans la liste.' => 'Wählen Sie eine Antwort aus der Liste.',
 
+    // AGB (AcceptTermsRequest, RegistrationRequest, ChangeAccommodationStatusProcessor)
+    'Acceptez les conditions générales pour continuer.' => 'Stimmen Sie den AGB zu, um fortzufahren.',
+    'Acceptez les conditions générales pour créer votre compte.' => 'Stimmen Sie den AGB zu, um Ihr Konto zu erstellen.',
+    'Nos conditions générales ont changé : acceptez-les depuis « Mon espace », puis publiez votre annonce.' => 'Unsere AGB haben sich geändert: Stimmen Sie ihnen unter „Mein Bereich“ zu und veröffentlichen Sie dann Ihr Inserat.',
+
     // Viertel von Euronat: die Merkmale, die /api/districts liefert
     'Côté plage' => 'Strandseite',
     'Accès direct à la plage Nord' => 'Direkter Zugang zum Nordstrand',

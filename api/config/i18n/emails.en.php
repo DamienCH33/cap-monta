@@ -19,6 +19,10 @@ return [
     'Créer un compte' => 'Create an account',
     'Mettre à jour mon calendrier' => 'Update my calendar',
     'Voir mes demandes' => 'View my requests',
+    'Rien n’a changé' => 'Nothing has changed',
+    'Arrêter ce rappel' => 'Stop this reminder',
+    'Ouvrir mon espace' => 'Open my account',
+    'Lire les conditions générales' => 'Read the terms of use',
     'Suivre ma demande' => 'Track my request',
     'Voir les logements' => 'See the homes',
     'Soutenir Cap Monta' => 'Support Cap Monta',
@@ -122,4 +126,19 @@ return [
     '%count% personne' => '%count% person',
     '%count% personnes' => '%count% people',
     'Domaine : %resort%' => 'Resort: %resort%',
+
+    // Terms of use (to the owner)
+    'Nos conditions générales changent — Cap Monta' => 'Our terms of use are changing — Cap Monta',
+    'Les conditions générales de Cap Monta ont changé.' => 'The Cap Monta terms of use have changed.',
+    "Avec votre accord, et seulement avec lui, Cap Monta pourra montrer vos photos\nd'annonce sur ses comptes Instagram, Facebook, TikTok et YouTube, pour promouvoir\nvotre logement. Sans votre accord, vos photos restent sur le site, comme aujourd'hui." => 'With your agreement, and only then, Cap Monta may show your listing photos on its Instagram, Facebook, TikTok and YouTube accounts, to promote your home. Without your agreement, your photos stay on the site, as they do today.',
+    "Ouvrez votre espace pour accepter les nouvelles conditions et faire votre choix\npour les photos. Vos annonces en ligne le restent dans tous les cas ; il faudra\navoir accepté pour en publier une nouvelle." => 'Open your account to accept the new terms and make your choice about the photos. Your published listings stay online either way; you will need to accept before publishing a new one.',
+    'Vous pouvez changer d’avis à tout moment dans « Mon profil ».' => 'You can change your mind at any time under “My profile”.',
+
+    // Monthly calendar reminder (to the owner)
+    "Ces annonces n'affichent plus le badge « Calendrier à jour » : leur calendrier\nn'a pas été vérifié depuis plus de 30 jours." => 'These listings no longer show the “Calendar up to date” badge: their calendars have not been checked for more than 30 days.',
+    "Votre annonce n'affiche plus le badge « Calendrier à jour » : son calendrier\nn'a pas été vérifié depuis plus de 30 jours." => 'Your listing no longer shows the “Calendar up to date” badge: its calendar has not been checked for more than 30 days.',
+    'Votre calendrier est-il à jour ?' => 'Is your calendar up to date?',
+    'Rien n\'a changé ? Confirmez-le en un clic, sans vous connecter :' => 'Nothing has changed? Confirm it in one click, without logging in:',
+    'Des dates ont été louées ou libérées ? Mettez votre calendrier à jour :' => 'Have dates been booked or freed up? Update your calendar:',
+    'Vous ne voulez plus de ce rappel mensuel ? Arrêtez-le ici :' => 'No longer want this monthly reminder? Stop it here:',
 ];

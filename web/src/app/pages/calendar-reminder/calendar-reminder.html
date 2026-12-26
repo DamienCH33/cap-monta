@@ -1,0 +1,68 @@
+<div class="container reminder">
+  @if (expired()) {
+    <h1 class="reminder__title" i18n="@@reminder.expired-title">Ce lien n'est plus valable</h1>
+    <section class="reminder__box">
+      <p i18n="@@reminder.expired">
+        Il date de plus de 30 jours, ou il est incomplet. Connectez-vous pour vérifier votre
+        calendrier.
+      </p>
+      <a class="button" routerLink="/mon-espace" i18n="@@reminder.open-space">Ouvrir mon espace</a>
+    </section>
+  } @else if (stopped()) {
+    <h1 class="reminder__title" i18n="@@reminder.stopped-title">Rappel arrêté</h1>
+    <section class="reminder__box" role="status">
+      <p i18n="@@reminder.stopped">
+        Vous ne recevrez plus ce rappel. Vos annonces et vos autres emails ne changent pas.
+      </p>
+    </section>
+  } @else if (stopping) {
+    <h1 class="reminder__title" i18n="@@reminder.stop-title">Arrêter le rappel mensuel</h1>
+    <section class="reminder__box">
+      <p i18n="@@reminder.stop-text">
+        Nous vous écrivons une fois par mois au plus, seulement quand un calendrier n'a pas été
+        vérifié depuis 30 jours.
+      </p>
+      @if (error(); as message) {
+        <p class="reminder__error" role="alert">{{ message }}</p>
+      }
+      <button type="button" class="button" [disabled]="saving()" (click)="stop()">
+        <ng-container i18n="@@reminder.stop">Arrêter ce rappel</ng-container>
+      </button>
+    </section>
+  } @else if (listings(); as confirmed) {
+    @if (confirmed.length) {
+      <h1 class="reminder__title" i18n="@@reminder.done-title">Merci, c'est noté</h1>
+      <section class="reminder__box" role="status">
+        <p i18n="@@reminder.done">
+          Le badge « Calendrier à jour » est affiché pour 30 jours sur vos annonces en ligne :
+        </p>
+        <ul>
+          @for (listing of confirmed; track listing.slug) {
+            <li>
+              <a [routerLink]="['/logement', listing.slug]">{{ listing.title }}</a>
+            </li>
+          }
+        </ul>
+      </section>
+    } @else {
+      <h1 class="reminder__title" i18n="@@reminder.none-title">Aucune annonce en ligne</h1>
+      <section class="reminder__box" role="status">
+        <p i18n="@@reminder.none">
+          Vous n'avez plus d'annonce en ligne : il n'y a rien à vérifier.
+        </p>
+      </section>
+    }
+    <section class="reminder__box reminder__box--quiet">
+      <p i18n="@@reminder.changed">Finalement, des dates ont changé ?</p>
+      <a routerLink="/mon-espace" i18n="@@reminder.open-space">Ouvrir mon espace</a>
+    </section>
+  } @else if (error(); as message) {
+    <h1 class="reminder__title" i18n="@@seo.reminder.title">Votre calendrier</h1>
+    <section class="reminder__box">
+      <p class="reminder__error" role="alert">{{ message }}</p>
+      <button type="button" class="button" (click)="confirm()">
+        <ng-container i18n="@@reminder.retry">Réessayer</ng-container>
+      </button>
+    </section>
+  }
+</div>

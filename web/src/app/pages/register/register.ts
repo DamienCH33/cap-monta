@@ -21,6 +21,9 @@ export class Register {
     password: ['', [Validators.required, Validators.minLength(10)]],
     /** « Comment avez-vous connu Cap Monta ? » : facultatif, '' = pas de réponse. */
     heardFrom: [''],
+    /** Jamais cochées d'avance. Les photos sur les réseaux sont un accord à part, facultatif. */
+    termsAccepted: [false, [Validators.requiredTrue]],
+    socialPhotos: [false],
   });
 
   /** Les valeurs sont celles de l'API (App\Enum\HeardFrom). */
@@ -75,7 +78,7 @@ export class Register {
   }
 
   /** Un champ n'affiche son erreur qu'une fois touché, ou après une tentative d'envoi. */
-  showError(field: 'displayName' | 'email' | 'password'): boolean {
+  showError(field: 'displayName' | 'email' | 'password' | 'termsAccepted'): boolean {
     const control = this.form.controls[field];
 
     return control.invalid && (control.touched || this.submitted());

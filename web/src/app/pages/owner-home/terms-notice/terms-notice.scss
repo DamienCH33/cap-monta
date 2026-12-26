@@ -1,0 +1,29 @@
+.terms-notice {
+  display: grid;
+  gap: 0.9rem;
+  margin-bottom: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--blue);
+  border-radius: 0.875rem;
+  background: #fff;
+
+  p {
+    margin: 0;
+    line-height: 1.55;
+  }
+
+  a {
+    color: var(--blue);
+    font-weight: 600;
+  }
+}
+
+.terms-notice__title {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.auth__submit {
+  justify-self: start;
+}

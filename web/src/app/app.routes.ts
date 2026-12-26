@@ -106,6 +106,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/stay-alert/stay-alert').then((m) => m.StayAlertPage),
   },
   {
+    path: 'calendrier-a-jour/:token',
+    loadComponent: () =>
+      import('./pages/calendar-reminder/calendar-reminder').then((m) => m.CalendarReminderPage),
+  },
+  {
+    path: 'calendrier-a-jour/:token/arreter',
+    loadComponent: () =>
+      import('./pages/calendar-reminder/calendar-reminder').then((m) => m.CalendarReminderPage),
+  },
+  {
     path: 'mon-espace/logements/:slug/calendrier',
     canActivate: [ownerGuard],
     loadComponent: () =>

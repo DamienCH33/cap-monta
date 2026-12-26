@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Enum\AccommodationType;
 use App\Enum\Resort;
 use App\Factory\DistrictFactory;
+use App\Reference\TermsOfUse;
 use Doctrine\Common\DataFixtures\Purger\ORMPurger;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -412,6 +413,30 @@ final class OwnerAccommodationApiTest extends WebTestCase
         self::assertStringContainsString('adresse email', (string) $this->json()['detail']);
     }
 
+    public function testGoingOnlineNeedsTheCurrentTermsButAnOnlineListingStays(): void
+    {
+        $dave = new User('dave@example.com', 'Dave');
+        $dave->verifyEmail(new \DateTimeImmutable());
+        $dave->acceptTerms('2026-09-17', new \DateTimeImmutable());
+        $this->em->persist($dave);
+        $this->createAccommodation('dave-draft', $dave, published: false);
+        $this->createAccommodation('dave-online', $dave, published: true);
+        $this->em->flush();
+
+        $this->client->loginUser($dave, 'main');
+        $this->transition('dave-draft', 'publish');
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('conditions générales', (string) $this->json()['detail']);
+
+        $this->client->request('GET', '/api/owner/accommodations/dave-online');
+        self::assertSame('published', $this->json()['status']);
+
+        $this->client->request('POST', '/api/owner/me/terms', server: ['CONTENT_TYPE' => 'application/json'], content: '{"termsAccepted":true}');
+        self::assertResponseIsSuccessful();
+        $this->transition('dave-draft', 'publish');
+        self::assertResponseIsSuccessful();
+    }
+
     public function testADraftCannotBeArchived(): void
     {
         $alice = $this->createOwner('alice@example.com');
@@ -495,6 +520,7 @@ final class OwnerAccommodationApiTest extends WebTestCase
     {
         $owner = new User($email, 'Owner test');
         $owner->verifyEmail(new \DateTimeImmutable());
+        $owner->acceptTerms(TermsOfUse::VERSION, new \DateTimeImmutable());
         $this->em->persist($owner);
 
         return $owner;

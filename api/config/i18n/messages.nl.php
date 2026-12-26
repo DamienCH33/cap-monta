@@ -189,6 +189,11 @@ return [
     'Ce séjour est trop long pour une alerte.' => 'Dit verblijf is te lang voor een melding.',
     'Choisissez une réponse dans la liste.' => 'Kies een antwoord uit de lijst.',
 
+    // Algemene voorwaarden (AcceptTermsRequest, RegistrationRequest, ChangeAccommodationStatusProcessor)
+    'Acceptez les conditions générales pour continuer.' => 'Accepteer de algemene voorwaarden om verder te gaan.',
+    'Acceptez les conditions générales pour créer votre compte.' => 'Accepteer de algemene voorwaarden om uw account aan te maken.',
+    'Nos conditions générales ont changé : acceptez-les depuis « Mon espace », puis publiez votre annonce.' => 'Onze algemene voorwaarden zijn gewijzigd: accepteer ze via “Mijn account” en publiceer daarna uw advertentie.',
+
     // Wijken van Euronat: de kenmerken die /api/districts teruggeeft
     'Côté plage' => 'Aan de strandkant',
     'Accès direct à la plage Nord' => 'Directe toegang tot het noordstrand',

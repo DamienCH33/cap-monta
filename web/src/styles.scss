@@ -481,6 +481,28 @@ h2 {
   }
 }
 
+.auth__check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0.15rem 0 0;
+    accent-color: var(--ocean);
+  }
+
+  a {
+    color: var(--blue);
+    font-weight: 600;
+  }
+}
+
 .auth__hint {
   font-size: 0.875rem;
   color: var(--text-muted);

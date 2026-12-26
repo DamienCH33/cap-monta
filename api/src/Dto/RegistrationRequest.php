@@ -44,6 +44,12 @@ final class RegistrationRequest
         /** « Comment avez-vous connu Cap Monta ? » : facultatif. */
         #[Assert\Choice(callback: [self::class, 'heardFromChoices'], message: 'Choisissez une réponse dans la liste.')]
         public ?string $heardFrom = null,
+
+        #[Assert\IsTrue(message: 'Acceptez les conditions générales pour créer votre compte.')]
+        public bool $termsAccepted = false,
+
+        /** Ses photos sur les réseaux de Cap Monta : un accord à part, jamais obligatoire. */
+        public bool $socialPhotos = false,
     ) {
     }
 

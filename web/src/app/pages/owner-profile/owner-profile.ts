@@ -29,6 +29,8 @@ export class OwnerProfile {
       [Validators.required, Validators.minLength(2), Validators.maxLength(80)],
     ],
     phone: [this.owner()?.phone ?? '', [Validators.pattern(PHONE)]],
+    /** Accord retiré ou donné à tout moment, comme promis dans les conditions générales. */
+    socialPhotos: [this.owner()?.socialPhotos ?? false],
   });
 
   readonly password = this.fb.group({
@@ -72,7 +74,11 @@ export class OwnerProfile {
 
     this.auth.updateProfile(this.profile.getRawValue()).subscribe({
       next: (owner) => {
-        this.profile.setValue({ displayName: owner.displayName, phone: owner.phone ?? '' });
+        this.profile.setValue({
+          displayName: owner.displayName,
+          phone: owner.phone ?? '',
+          socialPhotos: owner.socialPhotos,
+        });
         this.profile.markAsPristine();
         this.profileState.set('saved');
       },

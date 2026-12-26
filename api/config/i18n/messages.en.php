@@ -189,6 +189,11 @@ return [
     'Ce séjour est trop long pour une alerte.' => 'This stay is too long for an alert.',
     'Choisissez une réponse dans la liste.' => 'Choose an answer from the list.',
 
+    // Terms of use (AcceptTermsRequest, RegistrationRequest, ChangeAccommodationStatusProcessor)
+    'Acceptez les conditions générales pour continuer.' => 'Accept the terms of use to continue.',
+    'Acceptez les conditions générales pour créer votre compte.' => 'Accept the terms of use to create your account.',
+    'Nos conditions générales ont changé : acceptez-les depuis « Mon espace », puis publiez votre annonce.' => 'Our terms of use have changed: accept them from “My account”, then publish your listing.',
+
     // Euronat districts: the highlights sent by /api/districts (Reference\EuronatDistricts)
     'Côté plage' => 'Beach side',
     'Accès direct à la plage Nord' => 'Direct access to the North beach',

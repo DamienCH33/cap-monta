@@ -12,6 +12,7 @@ use App\Enum\PetsPolicy;
 use App\Enum\Resort;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bridge\Doctrine\Types\UuidType;
@@ -307,5 +308,33 @@ class AccommodationRepository extends ServiceEntityRepository
             ->getResult();
 
         return $result;
+    }
+
+    /**
+     * Online listings whose calendar was last checked (or, never checked, created) before the
+     * limit, for the owners who still want the reminder and had none since the same limit.
+     *
+     * @return list<Accommodation> grouped by owner
+     */
+    public function findToRemindAboutCalendar(\DateTimeImmutable $limit): array
+    {
+        /** @var list<Accommodation> $homes */
+        $homes = $this->createQueryBuilder('a')
+            ->addSelect('o', 'd')
+            ->join('a.owner', 'o')
+            ->leftJoin('a.district', 'd')
+            ->where('a.status = :published')
+            ->andWhere('COALESCE(a.calendarCheckedAt, a.createdAt) < :limit')
+            ->andWhere('o.emailVerifiedAt IS NOT NULL')
+            ->andWhere('o.calendarRemindersStoppedAt IS NULL')
+            ->andWhere('o.calendarRemindedAt IS NULL OR o.calendarRemindedAt < :limit')
+            ->setParameter('published', AccommodationStatus::Published)
+            ->setParameter('limit', $limit, Types::DATETIMETZ_IMMUTABLE)
+            ->orderBy('o.createdAt', 'ASC')
+            ->addOrderBy('a.createdAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return $homes;
     }
 }
