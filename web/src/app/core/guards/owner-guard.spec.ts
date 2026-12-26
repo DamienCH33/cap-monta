@@ -18,6 +18,8 @@ const owner: Owner = {
   displayName: 'Damien C.',
   phone: null,
   verified: true,
+  termsAccepted: true,
+  socialPhotos: false,
 };
 
 describe('ownerGuard', () => {

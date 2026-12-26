@@ -20,6 +20,7 @@ use App\Factory\PricePeriodFactory;
 use App\Factory\UnavailabilityFactory;
 use App\Reference\ChmDistricts;
 use App\Reference\EuronatDistricts;
+use App\Reference\TermsOfUse;
 use App\Service\Booking\QuoteCalculator;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
@@ -43,6 +44,7 @@ final class AppFixtures extends Fixture
         $damien = new User('proprietaire@example.com', 'Damien C.');
         $damien->setPassword($this->hasher->hashPassword($damien, 'motdepasse'));
         $damien->verifyEmail(new \DateTimeImmutable());
+        $damien->acceptTerms(TermsOfUse::VERSION, new \DateTimeImmutable());
         $manager->persist($damien);
         $manager->flush();
 

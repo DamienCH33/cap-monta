@@ -47,9 +47,17 @@ describe('OwnerProfile', () => {
   });
 
   it('starts from the connected owner and updates the session after saving', () => {
-    expect(page.profile.getRawValue()).toEqual({ displayName: 'Alice', phone: '' });
+    expect(page.profile.getRawValue()).toEqual({
+      displayName: 'Alice',
+      phone: '',
+      socialPhotos: false,
+    });
 
-    page.profile.setValue({ displayName: 'Alice Martin', phone: '06 12 34 56 78' });
+    page.profile.setValue({
+      displayName: 'Alice Martin',
+      phone: '06 12 34 56 78',
+      socialPhotos: true,
+    });
     page.saveProfile();
 
     const request = http.expectOne(`${api}/owner/me`);
@@ -59,6 +67,8 @@ describe('OwnerProfile', () => {
       displayName: 'Alice Martin',
       phone: '06 12 34 56 78',
       verified: true,
+      termsAccepted: true,
+      socialPhotos: true,
     });
 
     expect(page.profileState()).toBe('saved');
@@ -66,7 +76,7 @@ describe('OwnerProfile', () => {
   });
 
   it('sends nothing while the form is invalid', () => {
-    page.profile.setValue({ displayName: 'A', phone: '12' });
+    page.profile.setValue({ displayName: 'A', phone: '12', socialPhotos: false });
     page.saveProfile();
 
     expect(page.showProfileError('displayName')).toBe(true);
@@ -77,16 +87,12 @@ describe('OwnerProfile', () => {
   it('shows the API refusal of a wrong current password, then clears the form on success', () => {
     page.password.setValue({ currentPassword: 'faux', newPassword: 'nouveau-mot-de-passe' });
     page.savePassword();
-    http
-      .expectOne(`${api}/owner/me/password`)
-      .flush(
-        {
-          violations: [
-            { propertyPath: 'currentPassword', title: 'Mot de passe actuel incorrect.' },
-          ],
-        },
-        { status: 422, statusText: 'Unprocessable Entity' },
-      );
+    http.expectOne(`${api}/owner/me/password`).flush(
+      {
+        violations: [{ propertyPath: 'currentPassword', title: 'Mot de passe actuel incorrect.' }],
+      },
+      { status: 422, statusText: 'Unprocessable Entity' },
+    );
     expect(page.passwordError()).toBe('Mot de passe actuel incorrect.');
 
     page.password.setValue({ currentPassword: 'bon', newPassword: 'nouveau-mot-de-passe' });

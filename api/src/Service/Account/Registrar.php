@@ -8,8 +8,10 @@ use App\Dto\RegistrationRequest;
 use App\Entity\User;
 use App\Enum\HeardFrom;
 use App\I18n\Translator;
+use App\Reference\TermsOfUse;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final readonly class Registrar
@@ -20,6 +22,7 @@ final readonly class Registrar
         private EntityManagerInterface $em,
         private UserPasswordHasherInterface $hasher,
         private AccountMailer $mailer,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -47,6 +50,8 @@ final readonly class Registrar
         $user->setLocale($this->translator->locale());
         $user->setPassword($this->hasher->hashPassword($user, $request->password));
         $user->setHeardFrom(null === $request->heardFrom ? null : HeardFrom::tryFrom($request->heardFrom));
+        $user->acceptTerms(TermsOfUse::VERSION, $this->clock->now());
+        $user->allowSocialPhotos($request->socialPhotos, $this->clock->now());
 
         $this->em->persist($user);
         $this->em->flush();

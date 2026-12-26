@@ -28,8 +28,12 @@ final readonly class MailComposer
         '#/inscription#' => 'Créer un compte',
         '#/calendrier$#' => 'Mettre à jour mon calendrier',
         '#/mon-espace/demandes#' => 'Voir mes demandes',
+        '#/mon-espace$#' => 'Ouvrir mon espace',
+        '#/conditions-generales$#' => 'Lire les conditions générales',
         '#/demande/#' => 'Suivre ma demande',
         '#/recherche#' => 'Voir les logements',
+        '#/calendrier-a-jour/[^/]+/arreter$#' => 'Arrêter ce rappel',
+        '#/calendrier-a-jour/[^/]+$#' => 'Rien n’a changé',
         '#/alerte/[^/]+/activer$#' => 'Activer mon alerte',
         '#/alerte/#' => 'Arrêter mon alerte',
     ];

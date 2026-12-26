@@ -1,0 +1,35 @@
+<section class="terms-notice" aria-labelledby="terms-notice-title">
+  <h2 id="terms-notice-title" class="terms-notice__title" i18n="@@owner.terms.title">
+    Nos conditions générales ont changé
+  </h2>
+  <p i18n="@@owner.terms.intro">
+    Elles prévoient maintenant l'utilisation de vos photos sur les réseaux sociaux de Cap Monta, si
+    vous l'acceptez. Vos annonces en ligne le restent ; il faut accepter pour en publier une
+    nouvelle.
+  </p>
+  <p>
+    <a routerLink="/conditions-generales" target="_blank" i18n="@@owner.terms.read"
+      >Lire les conditions générales (nouvel onglet)</a
+    >
+  </p>
+
+  <label class="auth__check">
+    <input type="checkbox" [checked]="socialPhotos()" (change)="choose($event)" />
+    <span i18n="@@owner.terms.social-photos"
+      >J'autorise Cap Monta à utiliser mes photos d'annonce sur Instagram, Facebook, TikTok et
+      YouTube pour promouvoir mon logement (facultatif).</span
+    >
+  </label>
+
+  @if (error(); as message) {
+    <p class="auth__error" role="alert">{{ message }}</p>
+  }
+
+  <button type="button" class="auth__submit" [disabled]="saving()" (click)="accept()">
+    @if (saving()) {
+      <ng-container i18n="@@owner.profile.saving">Enregistrement…</ng-container>
+    } @else {
+      <ng-container i18n="@@owner.terms.accept">J'accepte les conditions générales</ng-container>
+    }
+  </button>
+</section>

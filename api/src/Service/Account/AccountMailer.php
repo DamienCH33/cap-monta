@@ -59,6 +59,35 @@ final readonly class AccountMailer
         );
     }
 
+    /** Article 11 of the terms: owners are told of a substantial change by email. */
+    public function sendTermsChanged(User $user): void
+    {
+        $locale = $user->getLocale();
+        $site = $this->frontUrl.Locales::pathPrefix($locale);
+        $change = $this->t("Avec votre accord, et seulement avec lui, Cap Monta pourra montrer vos photos\nd'annonce sur ses comptes Instagram, Facebook, TikTok et YouTube, pour promouvoir\nvotre logement. Sans votre accord, vos photos restent sur le site, comme aujourd'hui.", $locale);
+        $next = $this->t("Ouvrez votre espace pour accepter les nouvelles conditions et faire votre choix\npour les photos. Vos annonces en ligne le restent dans tous les cas ; il faudra\navoir accepté pour en publier une nouvelle.", $locale);
+
+        $this->mailer->send(
+            $this->composer->compose($user->getEmail(), $this->t('Nos conditions générales changent — Cap Monta', $locale), <<<TXT
+                        {$this->t('Bonjour %name%,', $locale, ['%name%' => $user->getDisplayName()])}
+
+                        {$this->t('Les conditions générales de Cap Monta ont changé.', $locale)}
+
+                        {$change}
+
+                        {$next}
+
+                        {$site}/mon-espace
+
+                        {$site}/conditions-generales
+
+                        {$this->t('Vous pouvez changer d’avis à tout moment dans « Mon profil ».', $locale)}
+
+                        Cap Monta
+                        TXT, $locale),
+        );
+    }
+
     /** The account's language: the address already has one, it is the recipient. */
     public function sendAlreadyRegistered(string $email, string $locale = Locales::SOURCE): void
     {

@@ -37,4 +37,24 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
 
         return $user;
     }
+
+    /**
+     * Confirmed owners who have neither accepted this version of the terms nor been told of it.
+     *
+     * @return list<User>
+     */
+    public function findToTellAboutTerms(string $version): array
+    {
+        /** @var list<User> $owners */
+        $owners = $this->createQueryBuilder('u')
+            ->where('u.emailVerifiedAt IS NOT NULL')
+            ->andWhere('u.termsVersion IS NULL OR u.termsVersion != :version')
+            ->andWhere('u.termsNoticeVersion IS NULL OR u.termsNoticeVersion != :version')
+            ->setParameter('version', $version)
+            ->orderBy('u.createdAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return $owners;
+    }
 }

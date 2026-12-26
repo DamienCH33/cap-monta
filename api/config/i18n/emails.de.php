@@ -19,6 +19,10 @@ return [
     'Créer un compte' => 'Konto erstellen',
     'Mettre à jour mon calendrier' => 'Kalender aktualisieren',
     'Voir mes demandes' => 'Meine Anfragen ansehen',
+    'Rien n’a changé' => 'Es hat sich nichts geändert',
+    'Arrêter ce rappel' => 'Diese Erinnerung beenden',
+    'Ouvrir mon espace' => 'Meinen Bereich öffnen',
+    'Lire les conditions générales' => 'AGB lesen',
     'Suivre ma demande' => 'Meine Anfrage verfolgen',
     'Voir les logements' => 'Unterkünfte ansehen',
     'Soutenir Cap Monta' => 'Cap Monta unterstützen',
@@ -122,4 +126,19 @@ return [
     '%count% personne' => '%count% Person',
     '%count% personnes' => '%count% Personen',
     'Domaine : %resort%' => 'Anlage: %resort%',
+
+    // AGB (an den Eigentümer)
+    'Nos conditions générales changent — Cap Monta' => 'Unsere AGB ändern sich — Cap Monta',
+    'Les conditions générales de Cap Monta ont changé.' => 'Die AGB von Cap Monta haben sich geändert.',
+    "Avec votre accord, et seulement avec lui, Cap Monta pourra montrer vos photos\nd'annonce sur ses comptes Instagram, Facebook, TikTok et YouTube, pour promouvoir\nvotre logement. Sans votre accord, vos photos restent sur le site, comme aujourd'hui." => 'Mit Ihrer Zustimmung, und nur dann, darf Cap Monta die Fotos Ihres Inserats auf seinen Konten bei Instagram, Facebook, TikTok und YouTube zeigen, um Ihre Unterkunft zu bewerben. Ohne Ihre Zustimmung bleiben Ihre Fotos auf der Website, wie bisher.',
+    "Ouvrez votre espace pour accepter les nouvelles conditions et faire votre choix\npour les photos. Vos annonces en ligne le restent dans tous les cas ; il faudra\navoir accepté pour en publier une nouvelle." => 'Öffnen Sie Ihren Bereich, um die neuen Bedingungen anzunehmen und Ihre Wahl für die Fotos zu treffen. Ihre veröffentlichten Inserate bleiben in jedem Fall online; um ein neues zu veröffentlichen, müssen Sie zugestimmt haben.',
+    'Vous pouvez changer d’avis à tout moment dans « Mon profil ».' => 'Sie können Ihre Wahl jederzeit unter „Mein Profil“ ändern.',
+
+    // Monatliche Kalender-Erinnerung (an den Eigentümer)
+    "Ces annonces n'affichent plus le badge « Calendrier à jour » : leur calendrier\nn'a pas été vérifié depuis plus de 30 jours." => 'Diese Inserate zeigen das Siegel „Kalender aktuell“ nicht mehr: Ihre Kalender wurden seit mehr als 30 Tagen nicht geprüft.',
+    "Votre annonce n'affiche plus le badge « Calendrier à jour » : son calendrier\nn'a pas été vérifié depuis plus de 30 jours." => 'Ihr Inserat zeigt das Siegel „Kalender aktuell“ nicht mehr: Der Kalender wurde seit mehr als 30 Tagen nicht geprüft.',
+    'Votre calendrier est-il à jour ?' => 'Ist Ihr Kalender aktuell?',
+    'Rien n\'a changé ? Confirmez-le en un clic, sans vous connecter :' => 'Hat sich nichts geändert? Bestätigen Sie es mit einem Klick, ohne Anmeldung:',
+    'Des dates ont été louées ou libérées ? Mettez votre calendrier à jour :' => 'Wurden Termine vermietet oder frei? Aktualisieren Sie Ihren Kalender:',
+    'Vous ne voulez plus de ce rappel mensuel ? Arrêtez-le ici :' => 'Möchten Sie diese monatliche Erinnerung nicht mehr? Hier beenden:',
 ];

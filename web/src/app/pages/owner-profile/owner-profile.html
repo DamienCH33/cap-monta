@@ -79,6 +79,14 @@
         }
       </label>
 
+      <label class="auth__check">
+        <input type="checkbox" formControlName="socialPhotos" />
+        <span i18n="@@owner.terms.social-photos"
+          >J'autorise Cap Monta à utiliser mes photos d'annonce sur Instagram, Facebook, TikTok et
+          YouTube pour promouvoir mon logement (facultatif).</span
+        >
+      </label>
+
       <button type="submit" class="auth__submit" [disabled]="'saving' === profileState()">
         @if ('saving' === profileState()) {
           <ng-container i18n="@@owner.profile.saving">Enregistrement…</ng-container>

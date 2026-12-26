@@ -6,6 +6,7 @@ namespace App\Tests\Api;
 
 use App\Entity\User;
 use App\Enum\HeardFrom;
+use App\Reference\TermsOfUse;
 use App\Repository\UserRepository;
 use App\Tests\ApiTestCase;
 use Doctrine\ORM\EntityManagerInterface;
@@ -53,6 +54,24 @@ final class RegistrationApiTest extends ApiTestCase
         $this->register('tiktok@example.com', extra: ['heardFrom' => 'tiktok']);
         self::assertResponseStatusCodeSame(422);
         self::assertNull($this->findUser('tiktok@example.com'));
+    }
+
+    public function testTheTermsMustBeAcceptedAndTheirVersionIsKept(): void
+    {
+        $this->register('sans@example.com', extra: ['termsAccepted' => false]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('conditions générales', (string) $this->client->getResponse()->getContent());
+        self::assertNull($this->findUser('sans@example.com'));
+
+        $this->register('avec@example.com');
+        self::assertResponseStatusCodeSame(202);
+        $user = $this->reload('avec@example.com');
+        self::assertSame(TermsOfUse::VERSION, $user->getTermsVersion());
+        self::assertNotNull($user->getTermsAcceptedAt());
+        self::assertFalse($user->allowsSocialPhotos(), 'Accepting the terms does not allow the photos.');
+
+        $this->register('photos@example.com', extra: ['socialPhotos' => true]);
+        self::assertTrue($this->reload('photos@example.com')->allowsSocialPhotos());
     }
 
     public function testAnAlreadyRegisteredAddressGetsTheExactSameAnswer(): void
@@ -195,7 +214,7 @@ final class RegistrationApiTest extends ApiTestCase
     }
 
     /**
-     * @param array<string, string|null> $extra
+     * @param array<string, string|bool|null> $extra
      */
     private function register(string $email, string $language = 'fr', array $extra = []): void
     {
@@ -203,11 +222,12 @@ final class RegistrationApiTest extends ApiTestCase
             'POST',
             '/api/register',
             server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT_LANGUAGE' => $language],
-            content: (string) json_encode([
+            content: (string) json_encode($extra + [
                 'email' => $email,
                 'displayName' => 'Proprietaire test',
                 'password' => 'chevalpileagrafe',
-            ] + $extra),
+                'termsAccepted' => true,
+            ]),
         );
     }
 

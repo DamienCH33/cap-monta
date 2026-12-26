@@ -10,6 +10,7 @@ use App\ApiResource\OwnerAccommodationResource;
 use App\Entity\Accommodation;
 use App\Exception\InvalidStatusTransitionException;
 use App\Exception\PublicationRefusedException;
+use App\Reference\TermsOfUse;
 use App\Repository\AccommodationRepository;
 use App\Security\Voter\AccommodationVoter;
 use App\Service\Moderation\ModerationMailer;
@@ -62,6 +63,13 @@ final readonly class ChangeAccommodationStatusProcessor implements ProcessorInte
 
         $transition = $operation->getExtraProperties()['transition'] ?? null;
         $wasOnline = $accommodation->isPublished();
+
+        // Listings already online stay there; going online needs the current terms.
+        // An unconfirmed address is refused first, by publish().
+        $owner = $accommodation->getOwner();
+        if (self::PUBLISH === $transition && !$wasOnline && $owner->isVerified() && !$owner->hasAcceptedTerms(TermsOfUse::VERSION)) {
+            throw new UnprocessableEntityHttpException('Nos conditions générales ont changé : acceptez-les depuis « Mon espace », puis publiez votre annonce.');
+        }
 
         try {
             if (self::PUBLISH === $transition) {
