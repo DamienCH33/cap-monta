@@ -1211,12 +1211,12 @@
     "district.elsewhere-euronat": "Weitere Unterkünfte in Euronat",
     "district.elsewhere-chm": "Weitere Unterkünfte im CHM Montalivet",
     "search.by-district": "Unterkünfte nach Viertel",
-    "district.text.la-lande": "La Lande gehört zu den Vierteln, die dem Ozean am nächsten sind: Der Zugang zum Strand 1 und der Wasserpark sind je nach Standplatz nur wenige Gehminuten entfernt. Auch die Geschäfte des Centre co' im Inneren des Geländes sind zu Fuß erreichbar.",
-    "district.text.pins": "Pins liegt auf der Südseite des Geländes, in der Nähe des Zugangs zum Strand 2, des Bogenschießplatzes und des Naturbereichs. Rechnen Sie je nach Standplatz mit etwa zehn Minuten zu Fuß bis zum Strand. Mit dem Fahrrad sind die Geschäfte und der Wasserpark ganz nah.",
-    "district.text.ecureuils": "Écureuils ist ein großes Viertel im südlichen Zentrum des Geländes, auf der Seite von Strand 2. Rechnen Sie je nach Standplatz mit zehn bis fünfzehn Minuten zu Fuß bis zum Strand. Ein Teil des Viertels ist Fußgängerzone: Die Autos parken ringsum.",
-    "district.text.bruyeres": "Bruyères grenzt an das Centre co': Geschäfte, Restaurants und Service sind wenige Gehminuten entfernt. Strand 1 und der Wasserpark liegen im Westen: Rechnen Sie je nach Standplatz mit zehn bis fünfzehn Minuten zu Fuß.",
-    "district.text.polynesie": "Polynésie liegt zwischen den Geschäften des Centre co' und dem Hallenbad, gleich neben dem Thermalbad. Rechnen Sie je nach Standplatz mit etwa zehn Minuten zu Fuß bis zum Strand.",
-    "district.text.hawai": "Hawaï liegt auf der Ostseite des Geländes, in der Nähe des Espace Robert Poulain mit Kinderclubs, Sportplätzen und Unterhaltungsprogramm. Es gehört zu den Vierteln, die am weitesten vom Strand entfernt sind: Ein Fahrrad ist dafür praktisch.",
-    "district.text.medoc": "Médoc liegt auf der Ostseite des Geländes, in der Nähe des Haupteingangs, der Sportplätze und der Geschäfte des Centre co'. Rechnen Sie je nach Standplatz mit etwa zehn Minuten zu Fuß bis zum Strand."
+    "district.text.la-lande": "La Lande gehört zu den Vierteln, die dem Ozean am nächsten sind: Der untere Teil liegt nur wenige Schritte vom Strand und vom Wasserpark entfernt, auf der Seite von Strand 1.",
+    "district.text.pins": "Pins liegt nahe am Strand 2 und am Bogenschießplatz, am Rand eines naturbelassenen Bereichs. Mit dem Fahrrad sind die Geschäfte des Centre co' und der Wasserpark ganz nah.",
+    "district.text.ecureuils": "Écureuils ist ein großes Viertel auf der Seite von Strand 2. Der Mietbereich des CHM ist dort Fußgängerzone: Die Autos parken ringsum.",
+    "district.text.bruyeres": "Bruyères liegt direkt neben dem Centre co' mit seinen Geschäften, Restaurants und Serviceangeboten. Auch der Wasserpark und Strand 1 sind nah.",
+    "district.text.polynesie": "Polynésie liegt zwischen den Geschäften des Centre co' und dem Schwimmbad, auf der Seite von Strand 1. Rechnen Sie je nach Standplatz mit etwa zehn Minuten zu Fuß bis zum Strand.",
+    "district.text.hawai": "Hawaï liegt in der Nähe des Espace Robert Poulain mit Kinderclubs, Tennis, Sportplätzen und Werkstätten. Rechnen Sie je nach Standplatz mit mindestens zehn Minuten zu Fuß bis zum Strand und zu den Geschäften.",
+    "district.text.medoc": "Médoc liegt nahe am Haupteingang und an den Sportplätzen, zwischen dem Hallenbad und den Geschäften des Centre co'. Rechnen Sie je nach Standplatz mit etwa zehn Minuten zu Fuß bis zum Strand."
   }
 }
