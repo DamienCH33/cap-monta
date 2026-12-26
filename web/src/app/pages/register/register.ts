@@ -2,9 +2,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
+import { referrerFromQuery } from '../../core/models/referral';
 import { AuthService } from '../../core/services/auth';
 import { SeoService } from '../../core/services/seo';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'cm-register',
@@ -14,6 +15,8 @@ import { RouterLink } from '@angular/router';
 })
 export class Register {
   private readonly auth = inject(AuthService);
+
+  readonly referrer = referrerFromQuery(inject(ActivatedRoute).snapshot.queryParamMap);
 
   readonly form = inject(FormBuilder).nonNullable.group({
     displayName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
@@ -65,16 +68,18 @@ export class Register {
 
     const { heardFrom, ...account } = this.form.getRawValue();
 
-    this.auth.register({ ...account, heardFrom: heardFrom || null }).subscribe({
-      next: () => {
-        this.submitting.set(false);
-        this.sent.set(true);
-      },
-      error: (error: HttpErrorResponse) => {
-        this.submitting.set(false);
-        this.failed.set(Register.messageFor(error));
-      },
-    });
+    this.auth
+      .register({ ...account, heardFrom: heardFrom || null, referrer: this.referrer })
+      .subscribe({
+        next: () => {
+          this.submitting.set(false);
+          this.sent.set(true);
+        },
+        error: (error: HttpErrorResponse) => {
+          this.submitting.set(false);
+          this.failed.set(Register.messageFor(error));
+        },
+      });
   }
 
   /** Un champ n'affiche son erreur qu'une fois touché, ou après une tentative d'envoi. */

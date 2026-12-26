@@ -143,4 +143,11 @@ return [
     'Rien n\'a changé ? Confirmez-le en un clic, sans vous connecter :' => 'Is er niets veranderd? Bevestig het met één klik, zonder in te loggen:',
     'Des dates ont été louées ou libérées ? Mettez votre calendrier à jour :' => 'Zijn er data verhuurd of vrijgekomen? Werk uw kalender bij:',
     'Vous ne voulez plus de ce rappel mensuel ? Arrêtez-le ici :' => 'Wilt u deze maandelijkse herinnering niet meer? Stop die hier:',
+
+    // Uitnodiging (aan de eigenaar)
+    'Votre annonce est mise en avant' => 'Uw advertentie staat in de kijker',
+    'Un propriétaire que vous avez invité vient de publier son annonce. Merci !' => 'Een eigenaar die u hebt uitgenodigd, heeft zojuist een advertentie gepubliceerd. Bedankt!',
+    'Votre première annonce est en ligne, et vous êtes venu sur invitation. Bienvenue !' => 'Uw eerste advertentie staat online, en u kwam op uitnodiging. Welkom!',
+    "Votre annonce est mise en avant sur la page d'accueil jusqu'au %until%.\nElle porte la mention « Mis en avant », et il n'y a rien à payer." => 'Uw advertentie staat tot %until% in de kijker op de startpagina. Ze draagt het label “In de kijker” en u hoeft niets te betalen.',
+    'Vous connaissez un autre propriétaire ? Votre lien d’invitation est dans votre espace :' => 'Kent u nog een eigenaar? Uw uitnodigingslink staat in uw account:',
 ];

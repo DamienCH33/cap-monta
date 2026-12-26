@@ -142,4 +142,11 @@ return [
     'Rien n\'a changé ? Confirmez-le en un clic, sans vous connecter :' => 'Hat sich nichts geändert? Bestätigen Sie es mit einem Klick, ohne Anmeldung:',
     'Des dates ont été louées ou libérées ? Mettez votre calendrier à jour :' => 'Wurden Termine vermietet oder frei? Aktualisieren Sie Ihren Kalender:',
     'Vous ne voulez plus de ce rappel mensuel ? Arrêtez-le ici :' => 'Möchten Sie diese monatliche Erinnerung nicht mehr? Hier beenden:',
+
+    // Empfehlung (an den Eigentümer)
+    'Votre annonce est mise en avant' => 'Ihr Inserat wird hervorgehoben',
+    'Un propriétaire que vous avez invité vient de publier son annonce. Merci !' => 'Ein von Ihnen eingeladener Eigentümer hat gerade sein Inserat veröffentlicht. Vielen Dank!',
+    'Votre première annonce est en ligne, et vous êtes venu sur invitation. Bienvenue !' => 'Ihr erstes Inserat ist online, und Sie sind auf Einladung gekommen. Willkommen!',
+    "Votre annonce est mise en avant sur la page d'accueil jusqu'au %until%.\nElle porte la mention « Mis en avant », et il n'y a rien à payer." => 'Ihr Inserat wird bis %until% auf der Startseite hervorgehoben. Es trägt den Hinweis „Hervorgehoben“, und Sie zahlen nichts.',
+    'Vous connaissez un autre propriétaire ? Votre lien d’invitation est dans votre espace :' => 'Kennen Sie einen weiteren Eigentümer? Ihr Einladungslink steht in Ihrem Bereich:',
 ];

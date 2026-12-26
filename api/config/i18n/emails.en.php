@@ -142,4 +142,11 @@ return [
     'Rien n\'a changé ? Confirmez-le en un clic, sans vous connecter :' => 'Nothing has changed? Confirm it in one click, without logging in:',
     'Des dates ont été louées ou libérées ? Mettez votre calendrier à jour :' => 'Have dates been booked or freed up? Update your calendar:',
     'Vous ne voulez plus de ce rappel mensuel ? Arrêtez-le ici :' => 'No longer want this monthly reminder? Stop it here:',
+
+    // Referral (to the owner)
+    'Votre annonce est mise en avant' => 'Your listing is featured',
+    'Un propriétaire que vous avez invité vient de publier son annonce. Merci !' => 'An owner you invited has just published a listing. Thank you!',
+    'Votre première annonce est en ligne, et vous êtes venu sur invitation. Bienvenue !' => 'Your first listing is online, and you came by invitation. Welcome!',
+    "Votre annonce est mise en avant sur la page d'accueil jusqu'au %until%.\nElle porte la mention « Mis en avant », et il n'y a rien à payer." => 'Your listing is featured on the home page until %until%. It carries the label “Featured”, and there is nothing to pay.',
+    'Vous connaissez un autre propriétaire ? Votre lien d’invitation est dans votre espace :' => 'Do you know another owner? Your invitation link is in your account:',
 ];

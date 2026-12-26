@@ -57,4 +57,16 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
 
         return $owners;
     }
+
+    /** How many owners invited by this one have put a listing online. */
+    public function countRewardedReferralsOf(User $owner): int
+    {
+        return (int) $this->createQueryBuilder('u')
+            ->select('COUNT(u.id)')
+            ->where('u.referredBy = :owner')
+            ->andWhere('u.referralRewardedAt IS NOT NULL')
+            ->setParameter('owner', $owner)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }

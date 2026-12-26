@@ -337,4 +337,29 @@ class AccommodationRepository extends ServiceEntityRepository
 
         return $homes;
     }
+
+    /**
+     * Online listings of the owners put forward on the home page, the oldest of each first.
+     *
+     * @return list<Accommodation>
+     */
+    public function findFeatured(\DateTimeImmutable $now): array
+    {
+        /** @var list<Accommodation> $homes */
+        $homes = $this->createQueryBuilder('a')
+            ->addSelect('o', 'd')
+            ->join('a.owner', 'o')
+            ->leftJoin('a.district', 'd')
+            ->where('a.status = :published')
+            ->andWhere('o.featuredUntil > :now')
+            ->setParameter('published', AccommodationStatus::Published)
+            ->setParameter('now', $now, Types::DATETIMETZ_IMMUTABLE)
+            ->orderBy('o.createdAt', 'ASC')
+            ->addOrderBy('o.id', 'ASC')
+            ->addOrderBy('a.createdAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return $homes;
+    }
 }

@@ -1217,6 +1217,14 @@
     "district.text.bruyeres": "Bruyères ligt vlak naast het Centre co', met zijn winkels, restaurants en voorzieningen. Ook het waterpark en Strand 1 zijn dichtbij.",
     "district.text.polynesie": "Polynésie ligt tussen de winkels van het Centre co' en het zwembad, aan de kant van Strand 1. Reken op ongeveer tien minuten lopen naar het strand, afhankelijk van de plek.",
     "district.text.hawai": "Hawaï ligt bij de Espace Robert Poulain: kinderclubs, tennis, sportvelden en ateliers. Reken op minstens tien minuten lopen naar het strand en de winkels, afhankelijk van de plek.",
-    "district.text.medoc": "Médoc ligt dicht bij de hoofdingang en de sportvelden, tussen het overdekte zwembad en de winkels van het Centre co'. Reken op ongeveer tien minuten lopen naar het strand, afhankelijk van de plek."
+    "district.text.medoc": "Médoc ligt dicht bij de hoofdingang en de sportvelden, tussen het overdekte zwembad en de winkels van het Centre co'. Reken op ongeveer tien minuten lopen naar het strand, afhankelijk van de plek.",
+    "home.featured-note": "“In de kijker”: deze eigenaar heeft een andere uitgenodigd, of is uitgenodigd. Niemand betaalt voor deze plek en de zoekfunctie houdt er geen rekening mee. Bij meer dan drie accommodaties wisselen ze elkaar dagelijks af.",
+    "referral.title": "Nodig een buur uit",
+    "referral.text": "Stuur uw link naar een andere eigenaar. Zodra zijn eerste advertentie online staat, staan uw beide advertenties 30 dagen in de kijker op de startpagina. Gratis.",
+    "referral.featured": "Uw advertentie staat in de kijker tot {$INTERPOLATION}.",
+    "referral.count": "{VAR_PLURAL, plural, =1 {Eén uitgenodigde eigenaar heeft een advertentie gepubliceerd. Bedankt!} other {{INTERPOLATION} uitgenodigde eigenaren hebben een advertentie gepubliceerd. Bedankt!}}",
+    "referral.message": "Ik verhuur mijn accommodatie via Cap Monta, de site van eigenaren op CHM en Euronat. Gratis en zonder commissie:",
+    "referral.invited": "Een eigenaar nodigt u uit: uw eerste advertentie staat 30 dagen in de kijker op de startpagina.",
+    "card.featured": "In de kijker"
   }
 }

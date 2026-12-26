@@ -54,6 +54,7 @@
 }
 
 .card__badge,
+.card__featured,
 .card__side {
   position: absolute;
   display: inline-flex;
@@ -77,6 +78,12 @@
     border-radius: 50%;
     background: var(--pine);
   }
+}
+
+.card__featured {
+  right: 12px;
+  bottom: 12px;
+  border: 1px solid var(--ocean);
 }
 
 .card__side {

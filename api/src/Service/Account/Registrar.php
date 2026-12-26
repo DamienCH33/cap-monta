@@ -10,6 +10,7 @@ use App\Enum\HeardFrom;
 use App\I18n\Translator;
 use App\Reference\TermsOfUse;
 use App\Repository\UserRepository;
+use App\Service\Referral\ReferralDesk;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -23,6 +24,7 @@ final readonly class Registrar
         private UserPasswordHasherInterface $hasher,
         private AccountMailer $mailer,
         private ClockInterface $clock,
+        private ReferralDesk $referrals,
     ) {
     }
 
@@ -49,7 +51,14 @@ final readonly class Registrar
         // La langue de la page d'inscription : celle des emails qu'il recevra.
         $user->setLocale($this->translator->locale());
         $user->setPassword($this->hasher->hashPassword($user, $request->password));
-        $user->setHeardFrom(null === $request->heardFrom ? null : HeardFrom::tryFrom($request->heardFrom));
+        $referrer = $this->referrals->referrer($request->referrer);
+        $user->setReferredBy($referrer);
+        $user->setHeardFrom(match (true) {
+            null !== $request->heardFrom => HeardFrom::tryFrom($request->heardFrom),
+            // Venu par le lien d'un propriétaire : la réponse est connue.
+            null !== $referrer => HeardFrom::OtherOwner,
+            default => null,
+        });
         $user->acceptTerms(TermsOfUse::VERSION, $this->clock->now());
         $user->allowSocialPhotos($request->socialPhotos, $this->clock->now());
 

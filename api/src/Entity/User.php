@@ -63,6 +63,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $calendarRemindersStoppedAt = null;
 
+    /** Parrainage : son code d'invitation, créé à la première lecture. */
+    #[ORM\Column(length: 12, unique: true, nullable: true)]
+    private ?string $referralCode = null;
+
+    /** Le propriétaire qui l'a invité. Oublié si celui-ci ferme son compte. */
+    #[ORM\ManyToOne(targetEntity: self::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?self $referredBy = null;
+
+    /** Le jour de sa première annonce en ligne : l'invitation n'est comptée qu'une fois. */
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $referralRewardedAt = null;
+
+    /** Mis en avant sur l'accueil jusqu'à cette date. */
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $featuredUntil = null;
+
     /** @var list<string> */
     #[ORM\Column(type: Types::JSON)]
     private array $roles = ['ROLE_OWNER'];
@@ -226,6 +243,46 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getCalendarRemindersStoppedAt(): ?\DateTimeImmutable
     {
         return $this->calendarRemindersStoppedAt;
+    }
+
+    public function getReferralCode(): ?string
+    {
+        return $this->referralCode;
+    }
+
+    public function setReferralCode(string $code): void
+    {
+        $this->referralCode = $code;
+    }
+
+    public function getReferredBy(): ?self
+    {
+        return $this->referredBy;
+    }
+
+    public function setReferredBy(?self $referrer): void
+    {
+        $this->referredBy = $referrer === $this ? null : $referrer;
+    }
+
+    public function isReferralRewarded(): bool
+    {
+        return null !== $this->referralRewardedAt;
+    }
+
+    public function markReferralRewarded(\DateTimeImmutable $at): void
+    {
+        $this->referralRewardedAt ??= $at;
+    }
+
+    public function getFeaturedUntil(): ?\DateTimeImmutable
+    {
+        return $this->featuredUntil;
+    }
+
+    public function featureUntil(\DateTimeImmutable $until): void
+    {
+        $this->featuredUntil = $until;
     }
 
     public function isVerified(): bool

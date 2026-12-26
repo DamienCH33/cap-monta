@@ -1,0 +1,23 @@
+@if (referral(); as mine) {
+  <section class="referral" aria-labelledby="referral-title">
+    <h2 id="referral-title" class="referral__title" i18n="@@referral.title">Invitez un voisin</h2>
+    <p i18n="@@referral.text">
+      Envoyez votre lien à un autre propriétaire. Dès que sa première annonce est en ligne, vos deux
+      annonces sont mises en avant sur la page d'accueil pendant 30 jours. C'est gratuit.
+    </p>
+    @if (mine.featuredUntil) {
+      <p class="referral__state" role="status" i18n="@@referral.featured">
+        Votre annonce est mise en avant jusqu'au {{ mine.featuredUntil | date: 'd MMMM y' }}.
+      </p>
+    }
+    @if (mine.published > 0) {
+      <p>
+        <ng-container i18n="@@referral.count">{mine.published, plural,
+          =1 {Un propriétaire invité a publié son annonce. Merci !}
+          other {{{ mine.published }} propriétaires invités ont publié leur annonce. Merci !}
+        }</ng-container>
+      </p>
+    }
+    <cm-share-button [path]="path()" [title]="message" />
+  </section>
+}

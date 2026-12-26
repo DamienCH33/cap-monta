@@ -1217,6 +1217,14 @@
     "district.text.bruyeres": "Bruyères liegt direkt neben dem Centre co' mit seinen Geschäften, Restaurants und Serviceangeboten. Auch der Wasserpark und Strand 1 sind nah.",
     "district.text.polynesie": "Polynésie liegt zwischen den Geschäften des Centre co' und dem Schwimmbad, auf der Seite von Strand 1. Rechnen Sie je nach Standplatz mit etwa zehn Minuten zu Fuß bis zum Strand.",
     "district.text.hawai": "Hawaï liegt in der Nähe des Espace Robert Poulain mit Kinderclubs, Tennis, Sportplätzen und Werkstätten. Rechnen Sie je nach Standplatz mit mindestens zehn Minuten zu Fuß bis zum Strand und zu den Geschäften.",
-    "district.text.medoc": "Médoc liegt nahe am Haupteingang und an den Sportplätzen, zwischen dem Hallenbad und den Geschäften des Centre co'. Rechnen Sie je nach Standplatz mit etwa zehn Minuten zu Fuß bis zum Strand."
+    "district.text.medoc": "Médoc liegt nahe am Haupteingang und an den Sportplätzen, zwischen dem Hallenbad und den Geschäften des Centre co'. Rechnen Sie je nach Standplatz mit etwa zehn Minuten zu Fuß bis zum Strand.",
+    "home.featured-note": "„Hervorgehoben“: Dieser Eigentümer hat einen anderen eingeladen oder wurde eingeladen. Niemand zahlt für diesen Platz, und die Suche berücksichtigt ihn nicht. Bei mehr als drei Unterkünften wechseln sie sich täglich ab.",
+    "referral.title": "Laden Sie einen Nachbarn ein",
+    "referral.text": "Senden Sie Ihren Link an einen anderen Eigentümer. Sobald dessen erstes Inserat online ist, werden Ihre beiden Inserate 30 Tage lang auf der Startseite hervorgehoben. Kostenlos.",
+    "referral.featured": "Ihr Inserat wird bis {$INTERPOLATION} hervorgehoben.",
+    "referral.count": "{VAR_PLURAL, plural, =1 {Ein eingeladener Eigentümer hat sein Inserat veröffentlicht. Danke!} other {{INTERPOLATION} eingeladene Eigentümer haben ihr Inserat veröffentlicht. Danke!}}",
+    "referral.message": "Ich vermiete meine Unterkunft über Cap Monta, die Website der Eigentümer im CHM und in Euronat. Kostenlos und ohne Provision:",
+    "referral.invited": "Ein Eigentümer lädt Sie ein: Ihr erstes Inserat wird 30 Tage lang auf der Startseite hervorgehoben.",
+    "card.featured": "Hervorgehoben"
   }
 }

@@ -12,6 +12,7 @@ use ApiPlatform\Metadata\QueryParameter;
 use App\Entity\Accommodation;
 use App\State\AccommodationCollectionProvider;
 use App\State\AccommodationItemProvider;
+use App\State\FeaturedAccommodationProvider;
 use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
 
@@ -79,6 +80,11 @@ use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
                 ),
             ],
             provider: AccommodationCollectionProvider::class,
+        ),
+        new GetCollection(
+            uriTemplate: '/featured-accommodations',
+            paginationEnabled: false,
+            provider: FeaturedAccommodationProvider::class,
         ),
         new Get(
             uriTemplate: '/accommodations/{slug}',

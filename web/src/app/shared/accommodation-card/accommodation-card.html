@@ -21,6 +21,9 @@
         ><i aria-hidden="true"></i><span i18n="@@card.up-to-date">Calendrier à jour</span></span
       >
     }
+    @if (featured()) {
+      <span class="card__featured" i18n="@@card.featured">Mis en avant</span>
+    }
     @if (area(); as zone) {
       <span class="card__side"><cm-icon [name]="areaIcons[zone.key]" />{{ zone.label }}</span>
     }
