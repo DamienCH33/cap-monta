@@ -83,6 +83,8 @@ describe('DistrictPage', () => {
       /\/quartier\/hawai$/,
     );
     expect(page.querySelector('.facts')?.textContent).toContain('Bungalow (1)');
+    // The district's own text, not the one shared by its whole area.
+    expect(page.querySelector('.district__intro')?.textContent).toContain('Espace Robert Poulain');
     // One price: not « 300 € – 300 € ».
     expect(page.querySelector('.stat--wide')?.textContent).not.toContain('–');
     // Never the district's own home among the others, and no filter in a listing's address.

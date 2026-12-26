@@ -1210,6 +1210,13 @@
     "district.area-text.roadside": "Aan de kant van de laan, rustig onder de dennen.",
     "district.elsewhere-euronat": "Andere accommodaties op Euronat",
     "district.elsewhere-chm": "Andere accommodaties op CHM Montalivet",
-    "search.by-district": "Accommodaties per wijk"
+    "search.by-district": "Accommodaties per wijk",
+    "district.text.la-lande": "La Lande is een van de wijken het dichtst bij de oceaan: de toegang tot Strand 1 en het waterpark liggen op een paar minuten lopen, afhankelijk van de plek. Ook de winkels van het Centre co' zijn te voet bereikbaar, meer landinwaarts.",
+    "district.text.pins": "Pins ligt aan de zuidkant van het domein, bij de toegang tot Strand 2, de boogschietbaan en het natuurgebied. Reken op ongeveer tien minuten lopen naar het strand, afhankelijk van de plek. Met de fiets zijn de winkels en het waterpark vlakbij.",
+    "district.text.ecureuils": "Écureuils is een grote wijk in het zuidelijke midden van het domein, aan de kant van Strand 2. Reken op tien tot vijftien minuten lopen naar het strand, afhankelijk van de plek. Een deel van de wijk is autovrij: auto's staan eromheen geparkeerd.",
+    "district.text.bruyeres": "Bruyères grenst aan het Centre co': winkels, restaurants en voorzieningen liggen op een paar minuten lopen. Strand 1 en het waterpark liggen in het westen: reken op tien tot vijftien minuten lopen, afhankelijk van de plek.",
+    "district.text.polynesie": "Polynésie ligt tussen de winkels van het Centre co' en het overdekte zwembad, met de thermen ernaast. Reken op ongeveer tien minuten lopen naar het strand, afhankelijk van de plek.",
+    "district.text.hawai": "Hawaï ligt aan de oostkant van het domein, bij de Espace Robert Poulain: kinderclubs, sportvelden en animatie. Het is een van de wijken het verst van het strand: een fiets is handig om er te komen.",
+    "district.text.medoc": "Médoc ligt aan de oostkant van het domein, bij de hoofdingang, de sportvelden en de winkels van het Centre co'. Reken op ongeveer tien minuten lopen naar het strand, afhankelijk van de plek."
   }
 }

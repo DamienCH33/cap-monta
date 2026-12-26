@@ -5,6 +5,7 @@ import { catchError, combineLatest, map, of, switchMap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Accommodation } from '../../core/models/accommodation';
 import { District, DISTRICT_AREAS, DistrictArea } from '../../core/models/district';
+import { DISTRICT_TEXTS } from '../../core/models/district-texts';
 import { byProximity, districtFacts } from '../../core/models/district-summary';
 import { AccommodationService } from '../../core/services/accommodation';
 import { DistrictService } from '../../core/services/district';
@@ -77,10 +78,15 @@ export class DistrictPage implements OnInit {
   /** Le portrait du quartier d'après ses annonces, seulement quand la page les a toutes. */
   readonly facts = computed(() => (1 === this.totalPages() ? districtFacts(this.results()) : []));
 
-  readonly areaText = computed(() => {
-    const area = this.district()?.area;
+  /** Le texte du quartier, sinon celui de sa zone. Rien si un texte a été écrit en base (intro). */
+  readonly presentation = computed(() => {
+    const district = this.district();
 
-    return area ? AREA_TEXTS[area] : null;
+    if (null === district || district.intro) {
+      return null;
+    }
+
+    return DISTRICT_TEXTS[district.slug] ?? (district.area ? AREA_TEXTS[district.area] : null);
   });
 
   readonly elsewhereTitle = computed(() =>
