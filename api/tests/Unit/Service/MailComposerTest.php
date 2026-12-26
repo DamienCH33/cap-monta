@@ -56,8 +56,29 @@ final class MailComposerTest extends KernelTestCase
         // A sentence wrapped by hand is joined back; a contact block keeps its lines.
         self::assertStringContainsString('la demande expire et le voyageur', $html);
         self::assertStringContainsString('Jeanne Martin<br>jeanne@example.com', $html);
+        // The subject is the title, without the name the header already carries.
+        self::assertMatchesRegularExpression('#<h1[^>]*>Votre demande</h1>#', $html);
+        self::assertStringContainsString('src="https://cap-monta.test/email/logo.png"', $html);
         // The layout signs: the text signature is not repeated in the body.
         self::assertStringNotContainsString('>Cap Monta</p>', $html);
+    }
+
+    public function testOnlyTheFirstButtonStandsOutAndAClosingOneLeavesTheCard(): void
+    {
+        $email = $this->composer()->compose('jan@example.com', 'Kalender — Cap Monta', <<<TXT
+            Hallo Jan,
+
+            https://cap-monta.test/nl/calendrier-a-jour/CLE
+
+            https://cap-monta.test/nl/calendrier-a-jour/CLE/arreter
+
+            Cap Monta
+            TXT, 'nl');
+        $html = (string) $email->getHtmlBody();
+
+        self::assertSame(1, substr_count($html, 'bgcolor="#0f3b55" style="border-radius:999px;'));
+        self::assertLessThan(strpos($html, 'Damien Chauveau'), strpos($html, 'CLE/arreter"'));
+        self::assertStringContainsString('href="https://cap-monta.test/nl/proprietaire"', $html);
     }
 
     private function composer(): MailComposer

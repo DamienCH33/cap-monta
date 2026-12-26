@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 return [
     // Layout (MailComposer, templates/emails/layout.html.twig)
+    'Propriétaires' => 'Owners',
     'Locations entre particuliers · CHM Montalivet et Euronat' => 'Private holiday rentals · CHM Montalivet and Euronat',
     'Cap Monta — sans commission, sans paiement en ligne.' => 'Cap Monta — no commission, no online payment.',
     'Le site vit des dons de ses utilisateurs : %link%.' => 'The site runs on donations from its users: %link%.',

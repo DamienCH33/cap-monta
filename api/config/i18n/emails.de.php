@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 return [
     // Layout (MailComposer, templates/emails/layout.html.twig)
+    'Propriétaires' => 'Eigentümer',
     'Locations entre particuliers · CHM Montalivet et Euronat' => 'Ferienvermietung von privat · CHM Montalivet und Euronat',
     'Cap Monta — sans commission, sans paiement en ligne.' => 'Cap Monta — ohne Provision, ohne Online-Zahlung.',
     'Le site vit des dons de ses utilisateurs : %link%.' => 'Die Website finanziert sich durch Spenden ihrer Nutzer: %link%.',
