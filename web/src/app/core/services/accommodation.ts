@@ -22,6 +22,15 @@ export class AccommodationService {
       .pipe(map((response) => response.member));
   }
 
+  /** Les logements mis en avant sur l'accueil (parrainage), trois au plus. */
+  featured(): Observable<Accommodation[]> {
+    return this.http
+      .get<JsonLdCollection<Accommodation>>(`${this.api}/featured-accommodations`, {
+        headers: { Accept: 'application/ld+json' },
+      })
+      .pipe(map((response) => response.member));
+  }
+
   searchPage(criteria: SearchCriteria): Observable<AccommodationPage> {
     return this.http
       .get<JsonLdCollection<Accommodation>>(`${this.api}/accommodations`, {

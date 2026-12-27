@@ -23,6 +23,7 @@ final class EmailCatalogueTest extends TestCase
         'src/Service/Moderation/ModerationMailer.php',
         'src/Service/StayAlert/StayAlertMailer.php',
         'src/Service/CalendarReminder/CalendarReminderMailer.php',
+        'src/Service/Referral/ReferralMailer.php',
         'src/Service/Mail/MailComposer.php',
     ];
 

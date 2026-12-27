@@ -20,6 +20,13 @@
           <p class="auth__notice auth__notice--error" role="alert">{{ message }}</p>
         }
 
+        @if (referrer) {
+          <p class="auth__notice auth__notice--info" role="status" i18n="@@referral.invited">
+            Un propriétaire vous invite : votre première annonce sera mise en avant sur la page
+            d'accueil pendant 30 jours.
+          </p>
+        }
+
         <label class="auth__field">
           <span class="auth__label" i18n="@@owner.entry.register-name-label"
             >Nom affiché sur votre annonce</span

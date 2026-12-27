@@ -6,6 +6,7 @@ import { catchError, finalize, Observable, of, shareReplay, tap, throwError } fr
 
 import { environment } from '../../../environments/environment';
 import { Owner } from '../models/owner';
+import { Referral } from '../models/referral';
 import { Analytics } from './analytics';
 
 @Injectable({ providedIn: 'root' })
@@ -105,6 +106,11 @@ export class AuthService {
       .pipe(tap((owner) => this.remember(owner)));
   }
 
+  /** Son lien d'invitation, et ce qu'il lui a rapporté. */
+  referral(): Observable<Referral> {
+    return this.http.get<Referral>(`${this.api}/owner/me/referral`, { withCredentials: true });
+  }
+
   /** Ferme le compte pour de bon. La session disparaît avec lui. */
   deleteAccount(password: string): Observable<void> {
     return this.http
@@ -154,6 +160,7 @@ export class AuthService {
     heardFrom?: string | null;
     termsAccepted: boolean;
     socialPhotos: boolean;
+    referrer?: string | null;
   }): Observable<void> {
     return this.http
       .post<void>(`${this.api}/register`, payload, { withCredentials: true })

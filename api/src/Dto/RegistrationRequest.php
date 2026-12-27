@@ -50,6 +50,10 @@ final class RegistrationRequest
 
         /** Ses photos sur les réseaux de Cap Monta : un accord à part, jamais obligatoire. */
         public bool $socialPhotos = false,
+
+        /** Le code du propriétaire qui l'invite (?parrain=…). Inconnu, il est ignoré. */
+        #[Assert\Length(max: 40)]
+        public ?string $referrer = null,
     ) {
     }
 

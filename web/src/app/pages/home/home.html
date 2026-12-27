@@ -174,11 +174,21 @@
 
     <div class="section__grid">
       @for (accommodation of highlights(); track accommodation.slug) {
-        <cm-accommodation-card [accommodation]="accommodation" />
+        <cm-accommodation-card
+          [accommodation]="accommodation"
+          [featured]="featured().has(accommodation.slug)"
+        />
       } @empty {
         <p class="section__empty" i18n="@@home.none">Aucune annonce publiée pour le moment.</p>
       }
     </div>
+    @if (featured().size) {
+      <p class="section__note" i18n="@@home.featured-note">
+        « Mis en avant » : ce propriétaire en a invité un autre, ou a été invité. Personne ne paie
+        pour cette place, et la recherche n'en tient pas compte. Au-delà de trois logements, ils se
+        relaient chaque jour.
+      </p>
+    }
   </section>
 </div>
 

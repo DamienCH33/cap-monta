@@ -1217,6 +1217,14 @@
     "district.text.bruyeres": "Bruyères is right next to the Centre co', with its shops, restaurants and services. The water park and Beach 1 are close by too.",
     "district.text.polynesie": "Polynésie lies between the Centre co' shops and the pool, on the Beach 1 side. Allow around ten minutes on foot to the beach, depending on the plot.",
     "district.text.hawai": "Hawaï is near the Espace Robert Poulain: children's clubs, tennis, sports grounds and workshops. Allow at least ten minutes on foot to the beach and the shops, depending on the plot.",
-    "district.text.medoc": "Médoc is close to the main entrance and the sports grounds, between the indoor pool and the Centre co' shops. Allow around ten minutes on foot to the beach, depending on the plot."
+    "district.text.medoc": "Médoc is close to the main entrance and the sports grounds, between the indoor pool and the Centre co' shops. Allow around ten minutes on foot to the beach, depending on the plot.",
+    "home.featured-note": "“Featured”: this owner invited another one, or was invited. Nobody pays for this spot, and the search ignores it. Beyond three homes, they take turns every day.",
+    "referral.title": "Invite a neighbour",
+    "referral.text": "Send your link to another owner. As soon as their first listing is online, both your listings are featured on the home page for 30 days. It's free.",
+    "referral.featured": "Your listing is featured until {$INTERPOLATION}.",
+    "referral.count": "{VAR_PLURAL, plural, =1 {One owner you invited has published a listing. Thank you!} other {{INTERPOLATION} owners you invited have published a listing. Thank you!}}",
+    "referral.message": "I rent out my home on Cap Monta, the site for owners at CHM and Euronat. It's free, with no commission:",
+    "referral.invited": "An owner has invited you: your first listing will be featured on the home page for 30 days.",
+    "card.featured": "Featured"
   }
 }

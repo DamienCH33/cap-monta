@@ -35,6 +35,7 @@ describe('Register', () => {
     expect(request.request.body).toEqual({
       ...account,
       heardFrom: null,
+      referrer: null,
       termsAccepted: true,
       socialPhotos: false,
     });

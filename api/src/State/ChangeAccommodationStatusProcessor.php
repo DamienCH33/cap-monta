@@ -15,6 +15,7 @@ use App\Repository\AccommodationRepository;
 use App\Security\Voter\AccommodationVoter;
 use App\Service\Moderation\ModerationMailer;
 use App\Service\Photo\PhotoStorage;
+use App\Service\Referral\ReferralDesk;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -43,6 +44,7 @@ final readonly class ChangeAccommodationStatusProcessor implements ProcessorInte
         private Security $security,
         private PhotoStorage $photos,
         private ModerationMailer $moderation,
+        private ReferralDesk $referrals,
         #[Target('moderation_alerts')] private RateLimiterFactoryInterface $alerts,
     ) {
     }
@@ -86,6 +88,10 @@ final readonly class ChangeAccommodationStatusProcessor implements ProcessorInte
         }
 
         $this->em->flush();
+
+        if (!$wasOnline && $accommodation->isPublished()) {
+            $this->referrals->listingPublished($accommodation->getOwner());
+        }
 
         // The editor hears of every listing that goes online, to check it (photos, text).
         // Not on a double click: publishing an online listing changes nothing.

@@ -1,5 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { catchError, forkJoin, of } from 'rxjs';
 
 import { Accommodation } from '../../core/models/accommodation';
 import { District, DistrictArea } from '../../core/models/district';
@@ -79,6 +80,9 @@ const EURONAT_ZONES: readonly {
   },
 ];
 
+/** Les cartes de « Encore libre ». */
+const HIGHLIGHTS = 3;
+
 @Component({
   selector: 'cm-home',
   imports: [RouterLink, SearchBar, AccommodationCard, Icon, SitePhoto],
@@ -94,6 +98,7 @@ export class Home implements OnInit {
   readonly ownerPhoto = SITE_PHOTOS.owner ?? null;
 
   readonly highlights = signal<Accommodation[]>([]);
+  readonly featured = signal<ReadonlySet<string>>(new Set());
   readonly districts = signal<District[]>([]);
 
   /** Les zones (dunes, cœur, avenue) sont celles du plan du CHM : Euronat a ses secteurs à part. */
@@ -179,7 +184,18 @@ export class Home implements OnInit {
       ],
     });
 
-    this.accommodations.search({}).subscribe((found) => this.highlights.set(found.slice(0, 3)));
+    // Les logements mis en avant d'abord ; sans eux, ou si leur appel échoue, l'accueil d'avant.
+    forkJoin({
+      featured: this.accommodations.featured().pipe(catchError(() => of([] as Accommodation[]))),
+      all: this.accommodations.search({}),
+    }).subscribe(({ featured, all }) => {
+      const slugs = new Set(featured.map((home) => home.slug));
+
+      this.featured.set(slugs);
+      this.highlights.set(
+        [...featured, ...all.filter((home) => !slugs.has(home.slug))].slice(0, HIGHLIGHTS),
+      );
+    });
     this.districtApi.list().subscribe((found) => this.districts.set(found));
   }
 }

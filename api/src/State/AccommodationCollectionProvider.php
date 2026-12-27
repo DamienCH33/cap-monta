@@ -8,13 +8,8 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\Pagination\TraversablePaginator;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\AccommodationResource;
-use App\ApiResource\PhotoResource;
 use App\Entity\Accommodation;
 use App\Repository\AccommodationRepository;
-use App\Repository\PhotoRepository;
-use App\Repository\UnavailabilityRepository;
-use App\Service\Calendar\AvailabilityStripBuilder;
-use App\Service\Photo\PhotoStorage;
 
 /**
  * GET /api/accommodations.
@@ -28,10 +23,7 @@ final readonly class AccommodationCollectionProvider implements ProviderInterfac
 {
     public function __construct(
         private AccommodationRepository $accommodations,
-        private UnavailabilityRepository $unavailabilities,
-        private AvailabilityStripBuilder $stripBuilder,
-        private PhotoRepository $photos,
-        private PhotoStorage $storage,
+        private AccommodationCards $cards,
     ) {
     }
 
@@ -73,33 +65,7 @@ final readonly class AccommodationCollectionProvider implements ProviderInterfac
         $page = array_slice($accommodations, ($query->page - 1) * StayQuery::PER_PAGE, StayQuery::PER_PAGE);
 
         // Le calcul des disponibilités, lui, ne porte que sur la page affichée.
-        $pageSlugs = array_map(
-            static fn (Accommodation $accommodation): string => $accommodation->getSlug(),
-            $page,
-        );
-
-        $from = $query->arrival ?? new \DateTimeImmutable('today');
-        $to = $from->modify('+9 weeks');
-        $busy = $this->unavailabilities->findForPeriodBySlugs($pageSlugs, $from, $to);
-        $covers = $this->photos->findCoversBySlugs($pageSlugs);
-
-        $resources = array_map(
-            function (Accommodation $accommodation) use ($prices, $busy, $covers, $from): AccommodationResource {
-                $slug = $accommodation->getSlug();
-                $resource = AccommodationResource::fromEntity(
-                    $accommodation,
-                    $prices[$slug] ?? null,
-                    $this->stripBuilder->build($busy[$slug] ?? [], $from),
-                );
-
-                if (isset($covers[$slug])) {
-                    $resource->cover = PhotoResource::fromEntity($covers[$slug], $this->storage);
-                }
-
-                return $resource;
-            },
-            $page,
-        );
+        $resources = $this->cards->of($page, $query->arrival, $prices);
 
         return new TraversablePaginator(
             new \ArrayIterator($resources),

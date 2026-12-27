@@ -30,6 +30,8 @@ export class AccommodationCard {
   });
 
   readonly accommodation = input.required<Accommodation>();
+  /** Mis en avant par un parrainage : toujours dit sur la carte. Accueil seulement. */
+  readonly featured = input(false);
   readonly area = computed(() => {
     const key = this.accommodation().districtArea;
 

@@ -7,8 +7,18 @@
       Publiez votre bungalow, mobil-home, caravane, chalet ou studio sur Cap Monta. Gratuitement,
       sans commission, avec un calendrier que les locataires voient avant de vous écrire.
     </p>
+    @if (referrer()) {
+      <p class="auth__notice auth__notice--info" role="status" i18n="@@referral.invited">
+        Un propriétaire vous invite : votre première annonce sera mise en avant sur la page
+        d'accueil pendant 30 jours.
+      </p>
+    }
     <p class="static-page__cta">
-      <a class="static-page__button" routerLink="/inscription" i18n="@@owner.landing.cta"
+      <a
+        class="static-page__button"
+        routerLink="/inscription"
+        [queryParams]="{ parrain: referrer() }"
+        i18n="@@owner.landing.cta"
         >Créer mon compte propriétaire</a
       >
     </p>
@@ -142,7 +152,11 @@
     </div>
 
     <p class="static-page__cta">
-      <a class="static-page__button" routerLink="/inscription" i18n="@@owner.landing.cta"
+      <a
+        class="static-page__button"
+        routerLink="/inscription"
+        [queryParams]="{ parrain: referrer() }"
+        i18n="@@owner.landing.cta"
         >Créer mon compte propriétaire</a
       >
     </p>

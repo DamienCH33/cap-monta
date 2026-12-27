@@ -148,6 +148,11 @@
           </div>
         </section>
       }
+
+      <!-- Une annonce en ligne : il y a quelque chose à mettre en avant. -->
+      @if (calendars().length) {
+        <cm-referral />
+      }
     </div>
 
     <aside class="layout__aside" aria-label="Mon compte" i18n-aria-label="@@owner.home.aside-label">
