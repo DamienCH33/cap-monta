@@ -117,7 +117,8 @@
     background: rgb(0 0 0 / 6%);
     border-radius: 999px;
 
-    .tabs__tab--active & {
+    // Pas la pastille d'alerte : son texte ambre serait illisible sur le bleu de l'onglet.
+    .tabs__tab--active &:not(.tabs__count--alert) {
       background: rgb(255 255 255 / 22%);
     }
 

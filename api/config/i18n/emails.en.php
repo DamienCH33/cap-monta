@@ -56,7 +56,7 @@ return [
     'Vous avez reçu une demande de réservation pour votre %title%.' => 'You have received a booking request for your %title%.',
     "Répondez avant le %until% : passé ce délai, la demande expire\net le voyageur en est prévenu." => 'Please reply by %until%: after that, the request expires and the guest is informed.',
     'Les coordonnées du voyageur vous seront transmises si vous acceptez.' => "The guest's contact details will be shared with you if you accept.",
-    'Votre demande pour un %title% est envoyée' => 'Your request for a %title% has been sent',
+    'Votre demande est envoyée — %title%' => 'Your request for a %title% has been sent',
     'Votre demande a bien été transmise au propriétaire.' => 'Your request has been sent to the owner.',
     "Il a jusqu'au %until% pour vous répondre. Vous recevrez sa réponse\npar email. Aucun paiement n'a été demandé." => 'The owner has until %until% to reply. You will receive the answer by email. No payment has been requested.',
     'Suivre ou annuler votre demande :' => 'Track or cancel your request:',
@@ -80,7 +80,7 @@ return [
     'Cette réservation ne vous a coûté aucune commission. Cap Monta reste gratuit grâce aux dons : si le site vous rend service, vous pouvez le soutenir.' => 'This booking cost you no commission. Cap Monta stays free thanks to donations: if the site is useful to you, you can support it.',
 
     // Declined, expired, cancelled
-    'Votre demande pour un %title%' => 'Your request for a %title%',
+    'Votre demande — %title%' => 'Your request for a %title%',
     'Le propriétaire ne peut pas accueillir votre séjour du %from% au %to%.' => 'Unfortunately, the owner cannot host your stay from %from% to %to%.',
     'Pas de réponse à votre demande — %title%' => 'No reply to your request — %title%',
     "Le propriétaire n'a pas répondu à temps à votre demande du %from% au %to%.\nElle est annulée : vous ne devez rien." => 'The owner did not reply in time to your request for %from% to %to%. It has been cancelled: you owe nothing.',

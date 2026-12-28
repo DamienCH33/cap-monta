@@ -722,6 +722,7 @@
     "owner.entry.login-link-invalid": " Dieser Bestätigungslink ist nicht mehr gültig. Melden Sie sich an, wir schicken Ihnen einen neuen. ",
     "owner.entry.login-password-changed": " Ihr Passwort ist gespeichert. Melden Sie sich damit an. ",
     "owner.entry.login-throttled": " Zu viele Versuche für diese Adresse. Versuchen Sie es in einer Viertelstunde erneut oder wählen Sie über „Passwort vergessen“ ein neues Passwort. ",
+    "owner.entry.login-unavailable": "Die Website antwortet gerade nicht. Bitte versuchen Sie es in ein paar Minuten erneut.",
     "owner.entry.login-failed": "Adresse oder Passwort falsch.",
     "owner.entry.login-email-required": "Geben Sie Ihre E-Mail-Adresse ein.",
     "owner.entry.password-label": "Passwort",

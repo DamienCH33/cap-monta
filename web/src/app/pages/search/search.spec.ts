@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { Search } from './search';
@@ -125,5 +125,35 @@ describe('Search', () => {
     const page = harness.routeNativeElement!;
     expect(page.textContent).toContain('Aucun logement libre');
     expect(page.querySelectorAll('a.suggestions__chip').length).toBe(0);
+  });
+
+  it('ramène à la dernière page quand l’adresse va trop loin', async () => {
+    const harness = await open('/recherche?type=chalet&page=999');
+
+    httpMock
+      .expectOne((req) => isSearch(req.url) && '999' === req.params.get('page'))
+      .flush({ member: [], totalItems: 80, view: { last: '/api/accommodations?page=6' } });
+    await harness.fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/recherche?type=chalet&page=6');
+    httpMock
+      .expectOne((req) => isSearch(req.url) && '6' === req.params.get('page'))
+      .flush({ member: [{ slug: 'un-logement' }], totalItems: 80 });
+  });
+
+  it('annonce dans les filtres le total, pas les logements de la page', async () => {
+    const harness = await open('/recherche');
+    httpMock
+      .expectOne((req) => isSearch(req.url))
+      .flush({
+        member: [],
+        totalItems: 80,
+        view: { last: '/api/accommodations?page=6' },
+      });
+
+    (harness.routeDebugElement!.componentInstance as Search).sheetOpen.set(true);
+    harness.detectChanges();
+
+    expect(harness.routeNativeElement!.textContent).toContain('Afficher 80 logements');
   });
 });

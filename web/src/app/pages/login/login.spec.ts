@@ -81,6 +81,27 @@ describe('Login', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Trop de tentatives');
   });
 
+  it.each([0, 502])('n’accuse pas le mot de passe quand le site ne répond pas (%i)', (status) => {
+    const fixture = TestBed.createComponent(Login);
+    fixture.detectChanges();
+
+    fixture.componentInstance.form.setValue({ email: 'a@b.fr', password: 'motdepasse' });
+    fixture.componentInstance.submit();
+
+    const request = httpMock.expectOne((req) => req.url.endsWith('/api/login'));
+    if (0 === status) {
+      request.error(new ProgressEvent('error'));
+    } else {
+      request.flush(null, { status, statusText: 'Bad Gateway' });
+    }
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+    expect(text).toContain('Le site ne répond pas');
+    expect(text).not.toContain('mot de passe incorrect');
+  });
+
   it("n'appelle pas l'API tant que le formulaire est incomplet", () => {
     const fixture = TestBed.createComponent(Login);
     fixture.detectChanges();

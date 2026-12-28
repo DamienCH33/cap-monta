@@ -1,7 +1,7 @@
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideClientHydration } from '@angular/platform-browser';
+import { provideClientHydration, withI18nSupport } from '@angular/platform-browser';
 
 import { routes } from './app.routes';
 import { acceptLanguageInterceptor } from './core/http/accept-language';
@@ -15,7 +15,9 @@ export const appConfig: ApplicationConfig = {
     // variable globale partagée entre les langues côté serveur (dates, pluriels).
     { provide: LOCALE_ID, useValue: currentLang() },
     provideRouter(routes),
-    provideClientHydration(),
+    // Sans withI18nSupport, Angular détruit puis redessine chaque bloc traduit : la page
+    // disparaissait une fraction de seconde au chargement.
+    provideClientHydration(withI18nSupport()),
     // XHR dans le navigateur : c'est lui qui rend la progression de l'envoi des photos.
     provideHttpClient(withXhr(), withInterceptors([acceptLanguageInterceptor, sessionExpiredInterceptor])),
   ],

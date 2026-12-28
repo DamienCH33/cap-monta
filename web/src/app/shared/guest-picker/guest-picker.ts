@@ -4,8 +4,8 @@ import { Guests, guestsSummary, NO_GUESTS } from '../../core/models/guests';
 
 type GuestKey = keyof Guests;
 
-/** Capacité maximale d'un logement du site (bungalow 8 places). */
-const MAX_TRAVELLERS = 8;
+/** La plus grande capacité qu'un propriétaire peut déclarer (CreateAccommodationInput, côté API). */
+const MAX_TRAVELLERS = 12;
 const MAX_INFANTS_OR_PETS = 5;
 
 @Component({

@@ -83,7 +83,7 @@ final readonly class BookingMailer
 
         $this->send(
             $request->getGuestEmail(),
-            $this->t('Votre demande pour un %title% est envoyée', $guest, ['%title%' => $request->getAccommodation()->title($guest)]),
+            $this->t('Votre demande est envoyée — %title%', $guest, ['%title%' => $request->getAccommodation()->title($guest)]),
             <<<TXT
                 {$this->t('Bonjour %name%,', $guest, ['%name%' => $this->guestName($request)])}
 
@@ -221,7 +221,7 @@ final readonly class BookingMailer
 
         $this->send(
             $request->getGuestEmail(),
-            $this->t('Votre demande pour un %title%', $guest, ['%title%' => $request->getAccommodation()->title($guest)]),
+            $this->t('Votre demande — %title%', $guest, ['%title%' => $request->getAccommodation()->title($guest)]),
             <<<TXT
                 {$this->t('Bonjour %name%,', $guest, ['%name%' => $this->guestName($request)])}
 

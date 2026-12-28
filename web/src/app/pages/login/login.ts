@@ -35,6 +35,8 @@ export class Login {
   readonly failed = signal(false);
   /** Cinq essais ratés en un quart d'heure : l'API bloque, même avec le bon mot de passe. */
   readonly throttled = signal(false);
+  /** Le site ne répond pas (panne, réseau coupé) : le mot de passe n'y est pour rien. */
+  readonly unavailable = signal(false);
 
   /** Passe à vrai à la première tentative : avant, on n'accuse personne. */
   readonly submitted = signal(false);
@@ -77,6 +79,7 @@ export class Login {
         this.submitting.set(false);
         this.failed.set(true);
         this.throttled.set(429 === error.status);
+        this.unavailable.set(0 === error.status || error.status >= 500);
         this.emailInput().nativeElement.focus();
       },
     });

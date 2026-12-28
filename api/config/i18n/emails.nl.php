@@ -57,7 +57,7 @@ return [
     'Vous avez reçu une demande de réservation pour votre %title%.' => 'U hebt een reserveringsaanvraag ontvangen voor uw %title%.',
     "Répondez avant le %until% : passé ce délai, la demande expire\net le voyageur en est prévenu." => 'Antwoord vóór %until%: daarna vervalt de aanvraag en wordt de gast op de hoogte gebracht.',
     'Les coordonnées du voyageur vous seront transmises si vous acceptez.' => 'Als u de aanvraag accepteert, ontvangt u de contactgegevens van de gast.',
-    'Votre demande pour un %title% est envoyée' => 'Uw aanvraag voor een %title% is verzonden',
+    'Votre demande est envoyée — %title%' => 'Uw aanvraag voor een %title% is verzonden',
     'Votre demande a bien été transmise au propriétaire.' => 'Uw aanvraag is doorgestuurd naar de eigenaar.',
     "Il a jusqu'au %until% pour vous répondre. Vous recevrez sa réponse\npar email. Aucun paiement n'a été demandé." => 'De eigenaar heeft tot %until% om te antwoorden. U ontvangt het antwoord per e-mail. Er is geen betaling gevraagd.',
     'Suivre ou annuler votre demande :' => 'Uw aanvraag volgen of annuleren:',
@@ -81,7 +81,7 @@ return [
     'Cette réservation ne vous a coûté aucune commission. Cap Monta reste gratuit grâce aux dons : si le site vous rend service, vous pouvez le soutenir.' => 'Deze reservering heeft u geen commissie gekost. Cap Monta blijft gratis dankzij giften: als de site u van dienst is, kunt u hem steunen.',
 
     // Geweigerd, verlopen, geannuleerd
-    'Votre demande pour un %title%' => 'Uw aanvraag voor een %title%',
+    'Votre demande — %title%' => 'Uw aanvraag voor een %title%',
     'Le propriétaire ne peut pas accueillir votre séjour du %from% au %to%.' => 'Helaas kan de eigenaar u niet ontvangen van %from% tot %to%.',
     'Pas de réponse à votre demande — %title%' => 'Geen antwoord op uw aanvraag — %title%',
     "Le propriétaire n'a pas répondu à temps à votre demande du %from% au %to%.\nElle est annulée : vous ne devez rien." => 'De eigenaar heeft niet op tijd gereageerd op uw aanvraag van %from% tot %to%. De aanvraag is geannuleerd: u bent niets verschuldigd.',

@@ -56,7 +56,7 @@ return [
     'Vous avez reçu une demande de réservation pour votre %title%.' => 'Sie haben eine Buchungsanfrage für %title% erhalten.',
     "Répondez avant le %until% : passé ce délai, la demande expire\net le voyageur en est prévenu." => 'Bitte antworten Sie bis %until%: Danach verfällt die Anfrage, und der Gast wird benachrichtigt.',
     'Les coordonnées du voyageur vous seront transmises si vous acceptez.' => 'Wenn Sie annehmen, erhalten Sie die Kontaktdaten des Gastes.',
-    'Votre demande pour un %title% est envoyée' => 'Ihre Anfrage für %title% wurde gesendet',
+    'Votre demande est envoyée — %title%' => 'Ihre Anfrage für %title% wurde gesendet',
     'Votre demande a bien été transmise au propriétaire.' => 'Ihre Anfrage wurde an den Eigentümer weitergeleitet.',
     "Il a jusqu'au %until% pour vous répondre. Vous recevrez sa réponse\npar email. Aucun paiement n'a été demandé." => 'Der Eigentümer hat bis %until% Zeit, Ihnen zu antworten. Sie erhalten die Antwort per E-Mail. Es wurde keine Zahlung verlangt.',
     'Suivre ou annuler votre demande :' => 'Anfrage verfolgen oder stornieren:',
@@ -80,7 +80,7 @@ return [
     'Cette réservation ne vous a coûté aucune commission. Cap Monta reste gratuit grâce aux dons : si le site vous rend service, vous pouvez le soutenir.' => 'Diese Buchung hat Sie keine Provision gekostet. Cap Monta bleibt dank Spenden kostenlos: Wenn Ihnen die Website nützt, können Sie sie unterstützen.',
 
     // Abgelehnt, abgelaufen, storniert
-    'Votre demande pour un %title%' => 'Ihre Anfrage für %title%',
+    'Votre demande — %title%' => 'Ihre Anfrage für %title%',
     'Le propriétaire ne peut pas accueillir votre séjour du %from% au %to%.' => 'Leider kann der Eigentümer Sie vom %from% bis %to% nicht aufnehmen.',
     'Pas de réponse à votre demande — %title%' => 'Keine Antwort auf Ihre Anfrage — %title%',
     "Le propriétaire n'a pas répondu à temps à votre demande du %from% au %to%.\nElle est annulée : vous ne devez rien." => 'Der Eigentümer hat nicht rechtzeitig auf Ihre Anfrage vom %from% bis %to% geantwortet. Sie ist storniert: Sie schulden nichts.',
