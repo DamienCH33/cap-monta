@@ -85,6 +85,33 @@ final readonly class ModerationMailer
         ));
     }
 
+    /** Last hours: the editor can still write to the owner. His phone is only for the guest he accepts. */
+    public function bookingStillUnanswered(BookingRequest $request): void
+    {
+        $accommodation = $request->getAccommodation();
+        $owner = $accommodation->getOwner();
+        $name = trim((string) preg_replace('/\s+/u', ' ', $owner->getDisplayName()));
+        $from = MailFormat::date($request->getStartDate(), Locales::SOURCE);
+        $to = MailFormat::date($request->getEndDate(), Locales::SOURCE);
+        $until = MailFormat::dateTime($request->getExpiresAt(), Locales::SOURCE);
+
+        $this->mailer->send($this->composer->compose(
+            $this->moderationEmail,
+            'Sans réponse : '.$accommodation->title().' — Cap Monta',
+            <<<TXT
+                Une demande va expirer et le propriétaire n'a pas répondu.
+
+                Logement : {$accommodation->title()}
+                Séjour : du {$from} au {$to}
+                Propriétaire : {$name} ({$owner->getEmail()})
+                Expire le : {$until}
+
+                Un dernier rappel vient de lui partir. Si vous le connaissez, un message de votre part
+                peut encore sauver la demande.
+                TXT,
+        ));
+    }
+
     /**
      * To the editor, each time a guest sends a request: which listing, which stay, who has to
      * answer and by when, to remind the owner if he does not. Nothing about the guest: no
@@ -117,7 +144,8 @@ final readonly class ModerationMailer
 
                 {$this->frontUrl}/logement/{$accommodation->getSlug()}
 
-                Le propriétaire a reçu la demande et un rappel lui part au bout de 24 heures.
+                Le propriétaire a reçu la demande. Des rappels lui partent tant qu'il n'a pas
+                répondu. Vous serez prévenu 6 heures avant la fin s'il ne répond pas.
                 TXT,
         ));
     }

@@ -28,7 +28,7 @@ publique (`/confidentialite`) doit dire la même chose que ce registre.
 | Base légale | Exécution du service demandé (art. 6.1.b) |
 | Personnes concernées | Voyageurs |
 | Données | Nom, email, téléphone, message, dates, nombre de voyageurs (adultes, enfants, bébés, animaux : de simples nombres), prix estimé, langue de la page d'envoi (pour écrire au voyageur dans sa langue) |
-| Destinataires | Le propriétaire du logement (coordonnées seulement après acceptation) ; l'éditeur, par email à chaque demande, sans le nom, l'email, le téléphone ni le message du voyageur (logement, dates, nombre de voyageurs, prix), pour relancer le propriétaire ; Railway ; Brevo (courriels) |
+| Destinataires | Le propriétaire du logement (coordonnées seulement après acceptation) ; l'éditeur, par email à chaque demande et 6 h avant l'échéance si elle reste sans réponse, sans le nom, l'email, le téléphone ni le message du voyageur (logement, dates, nombre de voyageurs, prix), pour relancer le propriétaire ; Railway ; Brevo (courriels) |
 | Durée | 1 an après la fin du séjour ; 6 mois après l'envoi si refusée, expirée ou retirée. Ensuite anonymisée : nom, email, téléphone et message effacés, dates et montants gardés sans lien avec une personne (`app:privacy:purge`, toutes les heures) |
 | Sécurité | Lien de suivi par jeton aléatoire distinct de l'identifiant, stocké haché (SHA-256) : la base ne permet pas de reconstituer les liens ; limiteur de débit ; une demande identique ne peut être envoyée deux fois |
 

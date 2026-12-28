@@ -65,6 +65,9 @@ return [
     'Rappel : une demande attend votre réponse' => 'Reminder: a request is awaiting your reply',
     'Une demande pour votre %title% attend toujours votre réponse.' => 'A request for your %title% is still awaiting your reply.',
     "Sans réponse avant le %until%, elle expirera et le voyageur ira voir\nailleurs. Accepter ou refuser prend un clic :" => 'Without a reply by %until%, it will expire and the guest will look elsewhere. Accepting or declining takes one click:',
+    'Dernier rappel : une demande va expirer' => 'Last reminder: a request is about to expire',
+    "La demande pour votre %title% expire le %until%.\nSans réponse de votre part, le voyageur ira voir ailleurs." => 'The request for your %title% expires on %until%. Without a reply from you, the guest will look elsewhere.',
+    'Accepter ou refuser prend un clic :' => 'Accepting or declining takes one click:',
 
     // Accepted
     'Votre séjour est accepté — %title%' => 'Your stay has been accepted — %title%',
@@ -122,7 +125,7 @@ return [
     'Un logement est libre à vos dates' => 'A home is free for your dates',
     'Un logement vient de se libérer à vos dates.' => 'A home has just become free for your dates.',
     '%count% logements viennent de se libérer à vos dates.' => '%count% homes have just become free for your dates.',
-    "Les dates libres partent vite en saison : la demande de réservation\nest gratuite et le propriétaire répond sous 48 heures." => 'Free dates go fast in season: a booking request is free and the owner replies within 48 hours.',
+    "Les dates libres partent vite en saison : la demande de réservation\nest gratuite et le propriétaire répond sous 72 heures." => 'Free dates go fast in season: a booking request is free and the owner replies within 72 hours.',
     'Vous ne voulez plus de ces messages ? Arrêtez l\'alerte ici :' => 'No longer want these messages? Stop the alert here:',
     '%count% personne' => '%count% person',
     '%count% personnes' => '%count% people',

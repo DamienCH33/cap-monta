@@ -130,6 +130,36 @@ final readonly class BookingMailer
         );
     }
 
+    /** Six hours before the deadline: shorter, and the deadline comes first. */
+    public function lastReminder(BookingRequest $request): void
+    {
+        $owner = $request->getAccommodation()->getOwner()->getLocale();
+        $title = $request->getAccommodation()->title($owner);
+        $deadline = $this->t("La demande pour votre %title% expire le %until%.\nSans réponse de votre part, le voyageur ira voir ailleurs.", $owner, [
+            '%title%' => $title,
+            '%until%' => MailFormat::dateTime($request->getExpiresAt(), $owner),
+        ]);
+
+        $this->send(
+            $request->getAccommodation()->getOwner()->getEmail(),
+            $this->t('Dernier rappel : une demande va expirer', $owner),
+            <<<TXT
+                {$this->t('Bonjour,', $owner)}
+
+                {$deadline}
+
+                {$this->summary($request, $owner)}
+
+                {$this->t('Accepter ou refuser prend un clic :', $owner)}
+
+                {$this->frontUrl($owner)}/mon-espace/demandes
+
+                Cap Monta
+                TXT,
+            $owner,
+        );
+    }
+
     public function accepted(BookingRequest $request): void
     {
         $accommodation = $request->getAccommodation();

@@ -5,7 +5,7 @@ framework:
         #
         #   pending ──accept──▶ accepted ──cancel──▶ cancelled
         #      │  └──decline──▶ declined
-        #      ├──expire───▶ expired     (48 h sans réponse, ou date d'arrivée passée)
+        #      ├──expire───▶ expired     (72 h sans réponse, ou date d'arrivée passée)
         #      └──cancel───▶ cancelled   (le locataire retire sa demande)
         booking_request:
             type: state_machine

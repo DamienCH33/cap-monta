@@ -29,7 +29,7 @@ class BookingRequest
     /**
      * Delay left to the owner before the request expires by itself.
      */
-    public const RESPONSE_DELAY = '+48 hours';
+    public const RESPONSE_DELAY = '+72 hours';
 
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME, unique: true)]
@@ -135,7 +135,7 @@ class BookingRequest
     ) {
         $this->id = Uuid::v7();
         $this->createdAt = new \DateTimeImmutable();
-        // 48 hours, but never past the eve of the arrival: a request for tomorrow cannot wait
+        // 72 hours, but never past the eve of the arrival: a request for tomorrow cannot wait
         // until the day after tomorrow for its answer.
         $this->expiresAt = min($this->createdAt->modify(self::RESPONSE_DELAY), $startDate->setTime(0, 0));
         $this->accommodation = $accommodation;
@@ -345,15 +345,31 @@ class BookingRequest
         return $this;
     }
 
-    /** The stay has begun or is over: nothing can be accepted or cancelled any more. */
-    /** The owner is reminded once, halfway to the deadline: after 24 hours in general. */
-    public function remindAt(): \DateTimeImmutable
+    /**
+     * First reminders to the owner: 24 and 48 hours after the request. When the arrival is
+     * close, those too near the last reminder are dropped: no two emails in the same hours.
+     *
+     * @return list<\DateTimeImmutable>
+     */
+    public function remindersAt(): array
+    {
+        $limit = $this->lastReminderAt()->modify('-6 hours');
+
+        return array_values(array_filter(
+            [$this->createdAt->modify('+24 hours'), $this->createdAt->modify('+48 hours')],
+            static fn (\DateTimeImmutable $at): bool => $at <= $limit,
+        ));
+    }
+
+    /** Six hours before the deadline, or halfway when less than twelve hours are left. */
+    public function lastReminderAt(): \DateTimeImmutable
     {
         $half = intdiv($this->expiresAt->getTimestamp() - $this->createdAt->getTimestamp(), 2);
 
-        return $this->createdAt->modify(sprintf('+%d seconds', max(0, $half)));
+        return max($this->expiresAt->modify('-6 hours'), $this->createdAt->modify(sprintf('+%d seconds', max(0, $half))));
     }
 
+    /** The stay has begun or is over: nothing can be accepted or cancelled any more. */
     public function hasStarted(\DateTimeImmutable $today): bool
     {
         return $this->startDate <= $today;

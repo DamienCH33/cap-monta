@@ -3,7 +3,7 @@ framework:
         failure_transport: failed
 
         transports:
-            # Messages différés (expiration d'une demande à 48 h) : transport Doctrine, ADR 005.
+            # Messages différés (expiration d'une demande à 72 h) : transport Doctrine, ADR 005.
             # Ils survivent à un redémarrage. En dev, le worker est lancé par la CLI Symfony
             # avec le serveur (api/.symfony.local.yaml).
             async:
@@ -21,6 +21,7 @@ framework:
         routing:
             App\Message\ExpireBookingRequest: async
             App\Message\RemindOwnerOfBookingRequest: async
+            App\Message\LastReminderOfBookingRequest: async
             # La lecture d'une annonce par l'IA ne se fait jamais pendant la requête du
             # propriétaire (ADR 027). Ses nouveaux essais sont gérés par le handler lui-même.
             App\Message\RunListingImport: async

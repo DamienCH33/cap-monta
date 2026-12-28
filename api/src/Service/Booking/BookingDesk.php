@@ -108,7 +108,7 @@ final readonly class BookingDesk
             ));
 
             // The same dates cannot be given twice: the other guests get an answer at once
-            // instead of waiting 48 hours for a refusal that is already certain.
+            // instead of waiting 72 hours for a refusal that is already certain.
             $others = $this->requests->findPendingOverlapping($request);
 
             foreach ($others as $other) {

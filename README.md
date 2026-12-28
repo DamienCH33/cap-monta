@@ -11,7 +11,7 @@ Location de bungalows, mobil-homes et chalets entre particuliers au **CHM Montal
 
 Sur les sites d'annonces existants, les disponibilités sont écrites à la main dans le texte : « 19/07 au 22/08 non disponible ». Pour trouver une semaine libre en août, il faut lire chaque annonce, puis écrire à plusieurs propriétaires et attendre leurs réponses.
 
-Cap Monta fait l'inverse : chaque logement a un vrai calendrier, les semaines libres s'affichent directement dans les résultats de recherche, et le locataire envoie sa demande au propriétaire, qui répond sous 48 heures. Pas de commission, pas de paiement sur le site.
+Cap Monta fait l'inverse : chaque logement a un vrai calendrier, les semaines libres s'affichent directement dans les résultats de recherche, et le locataire envoie sa demande au propriétaire, qui répond sous 72 heures. Pas de commission, pas de paiement sur le site.
 
 ## Ce que fait le site
 
@@ -25,7 +25,7 @@ Cap Monta fait l'inverse : chaque logement a un vrai calendrier, les semaines li
 **Pour le propriétaire**
 - **import de son annonce existante** : il colle son texte, l'IA en tire le logement, les tarifs par période et les dates déjà prises, il vérifie et publie ;
 - calendrier, tarifs par période, photos, demandes à accepter ou refuser ;
-- emails à chaque étape, relance à 24 h, expiration automatique à 48 h.
+- emails à chaque étape, relances à 24 h, à 48 h et 6 h avant la fin, expiration automatique à 72 h.
 
 ## Stack
 
