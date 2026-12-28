@@ -33,7 +33,8 @@ final class DistrictFactory extends PersistentObjectFactory
     protected function defaults(): array|callable
     {
         return static fn (): array => [
-            'name' => ucfirst(self::faker()->unique()->word()),
+            // Faker's words come round again within a run, and a slug is unique.
+            'name' => ucfirst(self::faker()->word()).' '.bin2hex(random_bytes(4)),
             'resort' => Resort::Chm,
         ];
     }

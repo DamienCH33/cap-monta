@@ -70,7 +70,7 @@ final readonly class StayAlertMailer
         $news = \count($homes) > 1
             ? $this->t('%count% logements viennent de se libérer à vos dates.', $locale, ['%count%' => \count($homes)])
             : $this->t('Un logement vient de se libérer à vos dates.', $locale);
-        $hurry = $this->t("Les dates libres partent vite en saison : la demande de réservation\nest gratuite et le propriétaire répond sous 48 heures.", $locale);
+        $hurry = $this->t("Les dates libres partent vite en saison : la demande de réservation\nest gratuite et le propriétaire répond sous 72 heures.", $locale);
 
         $this->send(
             $alert,

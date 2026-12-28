@@ -316,11 +316,15 @@ final class BookingRequestApiTest extends ApiTestCase
         $transport = self::getContainer()->get('messenger.transport.async');
         \assert($transport instanceof \Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport);
         $sent = $transport->getSent();
-        self::assertCount(2, $sent);
-        self::assertInstanceOf(\App\Message\RemindOwnerOfBookingRequest::class, $sent[0]->getMessage());
-        self::assertInstanceOf(\App\Message\ExpireBookingRequest::class, $sent[1]->getMessage());
-        self::assertNotNull($sent[0]->last(\Symfony\Component\Messenger\Stamp\DelayStamp::class));
-        self::assertNotNull($sent[1]->last(\Symfony\Component\Messenger\Stamp\DelayStamp::class));
+        self::assertSame([
+            \App\Message\RemindOwnerOfBookingRequest::class,
+            \App\Message\RemindOwnerOfBookingRequest::class,
+            \App\Message\LastReminderOfBookingRequest::class,
+            \App\Message\ExpireBookingRequest::class,
+        ], array_map(static fn ($envelope): string => $envelope->getMessage()::class, $sent));
+        foreach ($sent as $envelope) {
+            self::assertNotNull($envelope->last(\Symfony\Component\Messenger\Stamp\DelayStamp::class));
+        }
     }
 
     /**
@@ -391,7 +395,9 @@ final class BookingRequestApiTest extends ApiTestCase
         $request = $this->em->getRepository(\App\Entity\BookingRequest::class)->findOneBy([]);
         self::assertNotNull($request);
         self::assertLessThanOrEqual($tomorrow, $request->getExpiresAt());
-        self::assertLessThan($request->getExpiresAt(), $request->remindAt());
+        self::assertSame([], $request->remindersAt(), 'Too close to the last one.');
+        self::assertLessThan($request->getExpiresAt(), $request->lastReminderAt());
+        self::assertGreaterThan($request->getCreatedAt(), $request->lastReminderAt());
     }
 
     public function testWhatTheGuestTypesCannotAddAButtonToTheOwnersEmail(): void

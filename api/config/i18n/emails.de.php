@@ -65,6 +65,9 @@ return [
     'Rappel : une demande attend votre réponse' => 'Erinnerung: Eine Anfrage wartet auf Ihre Antwort',
     'Une demande pour votre %title% attend toujours votre réponse.' => 'Eine Anfrage für %title% wartet noch auf Ihre Antwort.',
     "Sans réponse avant le %until%, elle expirera et le voyageur ira voir\nailleurs. Accepter ou refuser prend un clic :" => 'Ohne Antwort bis %until% verfällt sie, und der Gast sucht woanders. Annehmen oder Ablehnen ist mit einem Klick erledigt:',
+    'Dernier rappel : une demande va expirer' => 'Letzte Erinnerung: Eine Anfrage läuft bald ab',
+    "La demande pour votre %title% expire le %until%.\nSans réponse de votre part, le voyageur ira voir ailleurs." => 'Die Anfrage für %title% verfällt am %until%. Ohne Ihre Antwort sucht der Gast woanders.',
+    'Accepter ou refuser prend un clic :' => 'Annehmen oder Ablehnen ist mit einem Klick erledigt:',
 
     // Angenommen
     'Votre séjour est accepté — %title%' => 'Ihr Aufenthalt wurde angenommen — %title%',
@@ -122,7 +125,7 @@ return [
     'Un logement est libre à vos dates' => 'Eine Unterkunft ist zu Ihren Daten frei',
     'Un logement vient de se libérer à vos dates.' => 'Zu Ihren Daten ist gerade eine Unterkunft frei geworden.',
     '%count% logements viennent de se libérer à vos dates.' => 'Zu Ihren Daten sind gerade %count% Unterkünfte frei geworden.',
-    "Les dates libres partent vite en saison : la demande de réservation\nest gratuite et le propriétaire répond sous 48 heures." => 'In der Saison sind freie Termine schnell weg: Eine Buchungsanfrage ist kostenlos, und der Eigentümer antwortet innerhalb von 48 Stunden.',
+    "Les dates libres partent vite en saison : la demande de réservation\nest gratuite et le propriétaire répond sous 72 heures." => 'In der Saison sind freie Termine schnell weg: Eine Buchungsanfrage ist kostenlos, und der Eigentümer antwortet innerhalb von 72 Stunden.',
     'Vous ne voulez plus de ces messages ? Arrêtez l\'alerte ici :' => 'Sie möchten diese Nachrichten nicht mehr erhalten? Beenden Sie die Benachrichtigung hier:',
     '%count% personne' => '%count% Person',
     '%count% personnes' => '%count% Personen',

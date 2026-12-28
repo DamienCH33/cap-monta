@@ -42,9 +42,14 @@ final class BookingRequestCreatorTest extends DatabaseTestCase
         self::assertSame(40000, $request->getEstimatedPrice());
         self::assertSame(7, $request->nights());
         self::assertEquals(
-            $request->getCreatedAt()->modify('+48 hours'),
+            $request->getCreatedAt()->modify('+72 hours'),
             $request->getExpiresAt(),
         );
+        self::assertEquals(
+            [$request->getCreatedAt()->modify('+24 hours'), $request->getCreatedAt()->modify('+48 hours')],
+            $request->remindersAt(),
+        );
+        self::assertEquals($request->getCreatedAt()->modify('+66 hours'), $request->lastReminderAt());
     }
 
     public function testItAcceptsAStayWithoutAnyPublishedRate(): void

@@ -158,6 +158,8 @@ Tests : `tests/Unit/Service/RedisOutageTest.php`.
 
 ## 016 — Relance du propriétaire à H+24 (22/09/2026)
 
+> Remplacée par l'ADR 035.
+
 **Décision.** À la création d'une demande, deux messages différés : `RemindOwnerOfBookingRequest` à +24 h puis `ExpireBookingRequest` à +48 h. La relance n'envoie rien si la demande a déjà reçu une réponse ou si elle a expiré entre-temps : le gestionnaire relit l'état au moment où il s'exécute, jamais celui de la création.
 
 ---
@@ -187,7 +189,7 @@ Tests : `tests/Unit/Service/RedisOutageTest.php`.
 ## 020 — Réponses concurrentes et délai de réponse (22/09/2026)
 
 - **Verrouillage optimiste** (`BookingRequest.version`) : deux changements d'état lus en même temps (le propriétaire accepte pendant que le voyageur annule, ou le worker fait expirer) ne s'écrivent plus l'un sur l'autre ; le second reçoit un 409 « rechargez la page ». Indépendant de Redis.
-- **Délai de réponse** : 48 h, mais jamais au-delà de minuit la veille de l'arrivée ; relance à mi-délai. Arrivée au plus tôt **demain** (le propriétaire doit pouvoir répondre). Airbnb, Abritel et Booking.com donnent 24 h : 48 h est déjà large pour des particuliers, on n'allonge pas (le voyageur attend et ses autres options partent).
+- **Délai de réponse** (72 h depuis l'ADR 035) : 48 h, mais jamais au-delà de minuit la veille de l'arrivée ; relance à mi-délai. Arrivée au plus tôt **demain** (le propriétaire doit pouvoir répondre). Airbnb, Abritel et Booking.com donnent 24 h : 48 h est déjà large pour des particuliers, on n'allonge pas (le voyageur attend et ses autres options partent).
 - **Fuseau** : toute l'API raisonne en heure de Paris (`Kernel::boot`), le serveur Railway étant en UTC.
 
 ---
@@ -407,3 +409,15 @@ C'est le score de référence de l'import, et il reste la référence : deux dé
 - **L'import d'annonce ne propose que les quartiers du CHM.** « Europe », « Asie », « Afrique » sont des mots courants qu'un modèle choisirait sur n'importe quel texte, « Europe » est à une lettre d'« Europa » (CHM). Un quartier du CHM trouvé dans un texte qui ne parle que d'Euronat est écarté au lieu de basculer le logement au CHM.
 
 **Coût.** Le propriétaire d'Euronat choisit son secteur à la main après l'import. La liste est à revoir si Euronat change son plan ou si un propriétaire signale un secteur manquant.
+
+## 035 — Délai de réponse porté à 72 h, trois rappels (28/12/2026)
+
+**Contexte.** Les propriétaires sont des particuliers qui n'ouvrent pas leurs emails tous les jours. Avec 48 h et un seul rappel, une demande peut expirer sans que personne ne s'en rende compte.
+
+**Décision.**
+- Une demande expire au bout de **72 h**, toujours sans dépasser minuit la veille de l'arrivée.
+- Rappels à **24 h** et à **48 h**, puis un **dernier rappel 6 h avant la fin** (`LastReminderOfBookingRequest`). L'éditeur est prévenu au même moment, sans le téléphone du propriétaire : le site promet qu'il n'est donné qu'au voyageur accepté. Arrivée proche : seuls les rappels assez espacés partent.
+- Le site annonce « réponse sous 72 heures » partout, dans les 4 langues.
+- Les demandes déjà en cours gardent leur échéance (`expires_at` est enregistré à la création).
+
+**Coût.** Le voyageur attend un jour de plus. À revoir avant l'été : en haute saison, 48 h serait préférable.

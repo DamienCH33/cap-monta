@@ -237,7 +237,7 @@ final class OwnerBookingRequestApiTest extends WebTestCase
         self::assertSame([hash('sha256', $match[1])], $stored);
     }
 
-    public function testAnUnansweredRequestExpiresAfter48Hours(): void
+    public function testAnUnansweredRequestExpiresAfter72Hours(): void
     {
         $request = $this->request($this->home, 10, 17, 'Jeanne Martin');
         $id = $request->getId()->toRfc4122();
@@ -248,6 +248,10 @@ final class OwnerBookingRequestApiTest extends WebTestCase
         self::assertSame(BookingRequestStatus::Pending, $this->reload($request)->getStatus());
 
         self::mockTime('+49 hours');
+        $handler(new ExpireBookingRequest($id));
+        self::assertSame(BookingRequestStatus::Pending, $this->reload($request)->getStatus());
+
+        self::mockTime('+73 hours');
         $handler(new ExpireBookingRequest($id));
         self::assertSame(BookingRequestStatus::Expired, $this->reload($request)->getStatus());
 
@@ -275,6 +279,31 @@ final class OwnerBookingRequestApiTest extends WebTestCase
         self::assertEmailTextBodyContains($messages[0], 'attend toujours votre réponse');
     }
 
+    public function testTheLastReminderAlsoTellsTheEditor(): void
+    {
+        $waiting = $this->request($this->home, 10, 17, 'Jeanne Martin');
+        $answered = $this->request($this->home, 20, 27, 'Paul Durand');
+        $this->login();
+        $this->client->request('POST', '/api/owner/booking-requests/'.$answered->getId()->toRfc4122().'/decline');
+
+        $handler = static::getContainer()->get(\App\MessageHandler\LastReminderOfBookingRequestHandler::class);
+        $before = \count(self::getMailerMessages());
+
+        $handler(new \App\Message\LastReminderOfBookingRequest($waiting->getId()->toRfc4122()));
+        $handler(new \App\Message\LastReminderOfBookingRequest($answered->getId()->toRfc4122()));
+
+        $messages = \array_slice(self::getMailerMessages(), $before);
+        self::assertCount(2, $messages, 'The owner and the editor, for the request still waiting.');
+        self::assertEmailAddressContains($messages[0], 'To', 'alice@example.com');
+        self::assertEmailTextBodyContains($messages[0], 'le voyageur ira voir ailleurs');
+        self::assertEmailAddressContains($messages[1], 'To', 'moderation@example.com');
+        self::assertEmailTextBodyNotContains($messages[1], 'Jeanne Martin');
+
+        self::mockTime('+73 hours');
+        $handler(new \App\Message\LastReminderOfBookingRequest($waiting->getId()->toRfc4122()));
+        self::assertCount($before + 2, self::getMailerMessages(), 'Too late: nothing more is sent.');
+    }
+
     public function testTheCommandCatchesUpWithLostMessages(): void
     {
         $late = $this->request($this->home, 10, 17, 'Jeanne Martin');
@@ -296,7 +325,7 @@ final class OwnerBookingRequestApiTest extends WebTestCase
     {
         $request = $this->request($this->home, 10, 17, 'Jeanne Martin', estimated: 50000);
         $this->login();
-        self::mockTime('+49 hours');
+        self::mockTime('+73 hours');
 
         $this->client->request('POST', '/api/owner/booking-requests/'.$request->getId()->toRfc4122().'/accept');
 
