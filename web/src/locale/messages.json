@@ -449,6 +449,7 @@
     "owner.entry.login-link-invalid": " Ce lien de confirmation n'est plus valable. Connectez-vous, nous vous en enverrons un nouveau. ",
     "owner.entry.login-password-changed": " Votre mot de passe est enregistré. Connectez-vous avec. ",
     "owner.entry.login-throttled": " Trop de tentatives pour cette adresse. Réessayez dans un quart d'heure, ou choisissez un nouveau mot de passe avec « Mot de passe oublié ». ",
+    "owner.entry.login-unavailable": "Le site ne répond pas pour le moment. Réessayez dans quelques minutes.",
     "owner.entry.login-failed": "Adresse ou mot de passe incorrect.",
     "owner.entry.login-email-required": "Indiquez votre adresse email.",
     "owner.entry.password-label": "Mot de passe",

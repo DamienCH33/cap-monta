@@ -119,7 +119,7 @@ export class Search implements OnInit {
             bedrooms: filters.bedrooms || undefined,
             amenities: filters.amenities,
             order: filters.order ?? undefined,
-            page: Number(params.get('page')) || 1,
+            page: Math.max(1, Math.trunc(Number(params.get('page')) || 1)),
           };
         }),
         tap((criteria) => {
@@ -141,7 +141,7 @@ export class Search implements OnInit {
           ).pipe(
             switchMap((found) => {
               const needsSuggestions =
-                found.items.length === 0 &&
+                found.total === 0 &&
                 !!criteria.arrival &&
                 !!criteria.departure &&
                 !this.reversedDates() &&
@@ -159,12 +159,27 @@ export class Search implements OnInit {
         ),
       )
       .subscribe(({ found, suggestions }) => {
+        // « ?page=999 », ou un vieux lien depuis que des annonces sont parties : la dernière page.
+        if (found.page > found.totalPages) {
+          this.goToPage(found.totalPages);
+
+          return;
+        }
+
         this.results.set(found.items);
         this.total.set(found.total);
         this.page.set(found.page);
         this.totalPages.set(found.totalPages);
         this.suggestions.set(suggestions);
       });
+  }
+
+  private goToPage(page: number): void {
+    void this.router.navigate(['/recherche'], {
+      queryParams: { page: page > 1 ? page : null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   applyFilters(filters: SearchFilters): void {

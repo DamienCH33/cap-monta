@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { apiProxy } from './api-proxy';
 import { APP_PATHS } from './app/app.paths';
 import { LangOption, LANGS, pathIn } from './app/core/i18n/lang';
+import { correctAddress } from './page-address';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -248,6 +249,19 @@ app.get('/sitemap.xml', async (_request, response) => {
   }
 
   response.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(xml);
+});
+
+// « /en » et les adresses illisibles (page-address.ts), avant que les fichiers et Angular les lisent.
+app.use((request, response, next) => {
+  const correct = correctAddress(request.url);
+
+  if (null === correct) {
+    next();
+
+    return;
+  }
+
+  response.redirect(301, correct);
 });
 
 /**

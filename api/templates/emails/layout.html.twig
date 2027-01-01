@@ -36,7 +36,7 @@
                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                             <tr>
                                 <td style="vertical-align:middle;">
-                                    <a href="{{ home }}" style="color:#ffffff;text-decoration:none;font-family:{{ serif|raw }};font-size:24px;"><img src="{{ logo }}" width="40" height="40" alt="" style="display:inline-block;margin-right:10px;border:0;vertical-align:middle;">Cap Monta</a>
+                                    <a href="{{ home }}/" style="color:#ffffff;text-decoration:none;font-family:{{ serif|raw }};font-size:24px;"><img src="{{ logo }}" width="40" height="40" alt="" style="display:inline-block;margin-right:10px;border:0;vertical-align:middle;">Cap Monta</a>
                                 </td>
                                 <td align="right" style="vertical-align:middle;">
                                     <a href="{{ home }}/proprietaire" style="color:#ffffff;font-size:14px;text-decoration:none;">{{ texts.owners|raw }}</a>
@@ -93,7 +93,7 @@
                                     <strong style="font-size:17px;color:#14232c;">Damien Chauveau</strong><br>
                                     {{ texts.pitch|raw }}<br>
                                     <a href="mailto:{{ contact }}" style="color:#4b5b63;text-decoration:none;">{{ contact }}</a><br>
-                                    <a href="{{ home }}" style="color:#1d6f97;font-weight:700;text-decoration:none;">{{ domain }}</a>
+                                    <a href="{{ home }}/" style="color:#1d6f97;font-weight:700;text-decoration:none;">{{ domain }}</a>
                                     <p style="margin:14px 0 0;font-size:12px;">
                                         {% if support_url %}{{ texts.support|replace({'%link%': '<a href="' ~ support_url|e ~ '" style="color:#1d6f97;">' ~ texts.support_link ~ '</a>'})|raw }}<br>{% endif %}
                                         {{ texts.notice|raw }}

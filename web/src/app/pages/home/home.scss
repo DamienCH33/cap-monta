@@ -22,9 +22,21 @@
   &__veil {
     position: absolute;
     inset: 0;
+    // Assez sombre derrière tout le texte pour un contraste de 4,5 sur le sable clair, et rien à
+    // droite : la photo garde sa lumière.
     background:
       linear-gradient(180deg, rgb(8 30 44 / 55%) 0%, rgb(8 30 44 / 0%) 34%),
-      linear-gradient(100deg, rgb(8 30 44 / 58%) 0%, rgb(8 30 44 / 22%) 45%, rgb(8 30 44 / 0%) 70%);
+      linear-gradient(100deg, rgb(8 30 44 / 66%) 0%, rgb(8 30 44 / 60%) 44%, rgb(8 30 44 / 0%) 74%);
+
+    // Le texte prend toute la largeur : le voile aussi, et il s'éclaircit sous le texte.
+    @media (max-width: 960px) {
+      background: linear-gradient(
+        180deg,
+        rgb(8 30 44 / 60%) 0%,
+        rgb(8 30 44 / 62%) 74%,
+        rgb(8 30 44 / 25%) 100%
+      );
+    }
   }
 
   &__text {
@@ -55,7 +67,6 @@
     margin: 0;
     font-size: 17px;
     line-height: 1.55;
-    opacity: 0.94;
   }
 }
 

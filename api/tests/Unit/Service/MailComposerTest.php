@@ -79,6 +79,8 @@ final class MailComposerTest extends KernelTestCase
         self::assertSame(1, substr_count($html, 'bgcolor="#0f3b55" style="border-radius:999px;'));
         self::assertLessThan(strpos($html, 'Damien Chauveau'), strpos($html, 'CLE/arreter"'));
         self::assertStringContainsString('href="https://cap-monta.test/nl/proprietaire"', $html);
+        // The home page of a language lives at "/nl/": without the slash, the logo led to a 404.
+        self::assertSame(2, substr_count($html, 'href="https://cap-monta.test/nl/"'));
     }
 
     private function composer(): MailComposer

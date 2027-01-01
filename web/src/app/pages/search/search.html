@@ -206,7 +206,7 @@
   @if (sheetOpen()) {
     <cm-filter-sheet
       [filters]="filters()"
-      [count]="results().length"
+      [count]="total()"
       [districts]="districts()"
       (filtersChange)="applyFilters($event)"
       (closed)="sheetOpen.set(false)"

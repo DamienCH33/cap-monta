@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
@@ -31,5 +32,16 @@ describe('Header', () => {
     await TestBed.inject(Router).navigateByUrl('/recherche');
 
     expect(header.menuOpen()).toBe(false);
+  });
+
+  it.each([
+    ['/recherche?page=2', false],
+    ['/?utm_source=mail', true],
+    ['', true],
+  ])('knows from the start whether "%s" is the home page', (path, home) => {
+    TestBed.inject(Location).go(path);
+
+    // Before any navigation, router.url still says "/" whatever the page.
+    expect(TestBed.createComponent(Header).componentInstance.overHero()).toBe(home);
   });
 });

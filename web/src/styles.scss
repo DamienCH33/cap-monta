@@ -145,7 +145,8 @@ h2 {
   margin: 0 0 1rem;
 }
 
-.static-page__section a {
+// Pas les boutons : leur texte est blanc sur fond océan.
+.static-page__section a:not(.static-page__button) {
   color: var(--blue);
 }
 

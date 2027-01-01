@@ -300,6 +300,8 @@ final class BookingRequestApiTest extends ApiTestCase
         $toGuest = self::getMailerMessage(1);
         self::assertNotNull($toGuest);
         self::assertEmailAddressContains($toGuest, 'To', 'damien@example.com');
+        // No article before the title: "pour un Caravane" would be wrong.
+        self::assertEmailSubjectContains($toGuest, 'Votre demande est envoyée — ');
         self::assertEmailTextBodyContains($toGuest, '/demande/');
 
         // The editor is told too, to remind the owner if needed: the stay, never the guest.

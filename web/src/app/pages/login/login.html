@@ -34,6 +34,10 @@
               Trop de tentatives pour cette adresse. Réessayez dans un quart d'heure, ou choisissez
               un nouveau mot de passe avec « Mot de passe oublié ».
             </ng-container>
+          } @else if (unavailable()) {
+            <ng-container i18n="@@owner.entry.login-unavailable"
+              >Le site ne répond pas pour le moment. Réessayez dans quelques minutes.</ng-container
+            >
           } @else {
             <ng-container i18n="@@owner.entry.login-failed"
               >Adresse ou mot de passe incorrect.</ng-container

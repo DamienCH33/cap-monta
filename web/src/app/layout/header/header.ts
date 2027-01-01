@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
@@ -34,8 +35,12 @@ export class Header {
   /** Sur téléphone, les liens sont repliés derrière le bouton « Menu ». */
   readonly menuOpen = signal(false);
 
-  /** Sur l'accueil, la barre se pose sur la photo d'ouverture, en blanc et sans fond. */
-  readonly overHero = signal(this.isHome(this.router.url));
+  /**
+   * Sur l'accueil, la barre se pose sur la photo d'ouverture, en blanc et sans fond. L'adresse
+   * vient de Location : au démarrage, `router.url` vaut toujours « / », et chaque page remontait
+   * de la hauteur de la barre avant de redescendre.
+   */
+  readonly overHero = signal(this.isHome(inject(Location).path()));
 
   constructor() {
     this.auth.restore({ ifKnown: true }).subscribe({ error: () => undefined });
@@ -53,7 +58,7 @@ export class Header {
   }
 
   private isHome(url: string): boolean {
-    return '/' === url.split(/[?#]/)[0];
+    return ['', '/'].includes(url.split(/[?#]/)[0]);
   }
 
   toggleMenu(): void {

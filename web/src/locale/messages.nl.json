@@ -722,6 +722,7 @@
     "owner.entry.login-link-invalid": " Deze bevestigingslink is niet meer geldig. Log in, dan sturen we u een nieuwe. ",
     "owner.entry.login-password-changed": " Uw wachtwoord is opgeslagen. Log er nu mee in. ",
     "owner.entry.login-throttled": " Te veel pogingen voor dit adres. Probeer het over een kwartier opnieuw, of kies een nieuw wachtwoord via “Wachtwoord vergeten”. ",
+    "owner.entry.login-unavailable": "De site reageert op dit moment niet. Probeer het over een paar minuten opnieuw.",
     "owner.entry.login-failed": "Onjuist adres of wachtwoord.",
     "owner.entry.login-email-required": "Vul uw e-mailadres in.",
     "owner.entry.password-label": "Wachtwoord",

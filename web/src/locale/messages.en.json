@@ -722,6 +722,7 @@
     "owner.entry.login-link-invalid": " This confirmation link is no longer valid. Sign in and we will send you a new one. ",
     "owner.entry.login-password-changed": " Your password has been saved. Sign in with it. ",
     "owner.entry.login-throttled": " Too many attempts for this address. Try again in a quarter of an hour, or choose a new password with “Forgotten password”. ",
+    "owner.entry.login-unavailable": "The site is not responding at the moment. Please try again in a few minutes.",
     "owner.entry.login-failed": "Incorrect address or password.",
     "owner.entry.login-email-required": "Enter your email address.",
     "owner.entry.password-label": "Password",
