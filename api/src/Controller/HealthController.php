@@ -94,9 +94,12 @@ final readonly class HealthController
     private function workerLate(): bool
     {
         try {
+            // Messenger writes its dates in UTC, the application runs on Paris time: without the
+            // conversion, a reminder due within the next 45 minutes already counted as late.
+            $limit = $this->clock->now()->setTimezone(new \DateTimeZone('UTC'))->modify(self::WORKER_LATE_AFTER);
             $late = $this->connection->fetchOne(
                 'SELECT COUNT(*) FROM messenger_messages WHERE queue_name = :queue AND delivered_at IS NULL AND available_at < :limit',
-                ['queue' => 'default', 'limit' => $this->clock->now()->modify(self::WORKER_LATE_AFTER)->format('Y-m-d H:i:s')],
+                ['queue' => 'default', 'limit' => $limit->format('Y-m-d H:i:s')],
             );
 
             return (int) $late > 0;
