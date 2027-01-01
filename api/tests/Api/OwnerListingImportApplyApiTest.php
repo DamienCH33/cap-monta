@@ -28,7 +28,7 @@ final class OwnerListingImportApplyApiTest extends WebTestCase
     private KernelBrowser $client;
     private EntityManagerInterface $em;
     private User $alice;
-    /** Next year: every date below is in the future whatever the day the tests run. */
+    /** The next summer: in the future, and within the 18 months of the calendar, whatever the day the tests run. */
     private int $year;
 
     protected function setUp(): void
@@ -40,7 +40,7 @@ final class OwnerListingImportApplyApiTest extends WebTestCase
         $this->em = $em;
         (new ORMPurger($this->em))->purge();
 
-        $this->year = (int) date('Y') + 1;
+        $this->year = (int) date('Y') + ((int) date('n') < 7 ? 0 : 1);
         $this->alice = $this->owner('alice@example.com');
         $this->em->persist(new District('la-lande', 'La Lande', Resort::Chm));
         $this->em->flush();
