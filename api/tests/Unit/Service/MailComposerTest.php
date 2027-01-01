@@ -63,6 +63,23 @@ final class MailComposerTest extends KernelTestCase
         self::assertStringNotContainsString('>Cap Monta</p>', $html);
     }
 
+    public function testAListKeepsOneItemPerLineWithItsAnswerInBold(): void
+    {
+        $text = <<<'TXT'
+            DEMANDES DE LA SEMAINE
+            - Mobil-home · La Lande, 28 décembre 2026 au 4 janvier 2027, <b>Jeanne</b> : acceptée en 5 h
+            - Bungalow · Floride : https://cap-monta.test/logement/floride
+            Une alerte pas encore activée.
+            TXT;
+
+        $html = (string) $this->composer()->compose('editeur@example.com', 'Bilan — Cap Monta', $text)->getHtmlBody();
+
+        self::assertMatchesRegularExpression('#DEMANDES DE LA SEMAINE</p>\s*<ul#', $html);
+        self::assertMatchesRegularExpression('#<li[^>]*>Mobil-home · La Lande, 28 décembre 2026 au 4 janvier 2027, &lt;b&gt;Jeanne&lt;/b&gt; : <strong>acceptée en 5 h</strong></li>#u', $html);
+        self::assertMatchesRegularExpression('#<li[^>]*>Bungalow · Floride : <a href="https://cap-monta.test/logement/floride"[^>]*>[^<]*</a></li>#u', $html);
+        self::assertMatchesRegularExpression('#</ul>\s*<p[^>]*>Une alerte pas encore activée.</p>#u', $html);
+    }
+
     public function testOnlyTheFirstButtonStandsOutAndAClosingOneLeavesTheCard(): void
     {
         $email = $this->composer()->compose('jan@example.com', 'Kalender — Cap Monta', <<<TXT

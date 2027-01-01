@@ -114,9 +114,11 @@ publique (`/confidentialite`) doit dire la même chose que ce registre.
 ## Bilan hebdomadaire de l'éditeur
 
 Chaque lundi, `app:stats:weekly` envoie à l'éditeur des comptages tirés de la base (demandes par
-statut, comptes, logements, alertes, semaine par semaine) et la liste des annonces dont le
-calendrier n'a pas été confirmé depuis un mois, avec l'email de leur propriétaire pour le
-relancer. Aucune donnée de voyageur. Pas de nouveau traitement : ce sont les données des
+statut, comptes, logements, alertes, semaine par semaine) et trois listes : les demandes de la
+semaine (logement, dates du séjour, nom du propriétaire, suite donnée), les propriétaires qui ont
+laissé passer le délai d'une demande depuis 3 mois et les annonces dont le calendrier n'a pas été
+confirmé depuis un mois, avec l'email du propriétaire pour le relancer. Rien qui désigne un
+voyageur (ni nom, ni contact, ni message). Pas de nouveau traitement : ce sont les données des
 traitements 1, 2 et 5, lues par l'éditeur.
 
 ## Droits des personnes

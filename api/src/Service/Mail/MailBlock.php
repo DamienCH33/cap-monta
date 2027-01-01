@@ -11,6 +11,7 @@ final readonly class MailBlock
 {
     /**
      * @param list<array{string, string}> $rows
+     * @param list<string>                $items already escaped, like $html
      */
     private function __construct(
         public string $type,
@@ -19,6 +20,7 @@ final readonly class MailBlock
         public string $text = '',
         public string $url = '',
         public array $rows = [],
+        public array $items = [],
     ) {
     }
 
@@ -38,6 +40,14 @@ final readonly class MailBlock
     public static function facts(array $rows): self
     {
         return new self('facts', rows: $rows);
+    }
+
+    /**
+     * @param list<string> $items
+     */
+    public static function list(array $items): self
+    {
+        return new self('list', items: $items);
     }
 
     public static function quote(string $text): self

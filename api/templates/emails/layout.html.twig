@@ -75,6 +75,12 @@
                                                     </tr>
                                                 {% endfor %}
                                             </table>
+                                        {% elseif block.type == 'list' %}
+                                            <ul style="margin:0 0 20px;padding:0 0 0 18px;">
+                                                {% for item in block.items %}
+                                                    <li style="margin:0 0 8px;">{{ item|raw }}</li>
+                                                {% endfor %}
+                                            </ul>
                                         {% elseif block.type == 'quote' %}
                                             <p style="margin:0 0 20px;padding:12px 16px;border-left:3px solid #1d6f97;background:#f3f6f6;font-style:italic;white-space:pre-line;">{{ block.text }}</p>
                                         {% endif %}

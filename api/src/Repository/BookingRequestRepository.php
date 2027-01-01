@@ -112,6 +112,32 @@ class BookingRequestRepository extends ServiceEntityRepository
     }
 
     /**
+     * For the editor's report: the requests received since, and the older ones answered or
+     * expired since. Listings and owners come with them; by owner, then by stay.
+     *
+     * @return list<BookingRequest>
+     */
+    public function findReceivedOrSettledSince(\DateTimeImmutable $since): array
+    {
+        /** @var list<BookingRequest> $result */
+        $result = $this->createQueryBuilder('b')
+            ->innerJoin('b.accommodation', 'a')->addSelect('a')
+            ->innerJoin('a.owner', 'o')->addSelect('o')
+            ->leftJoin('a.district', 'd')->addSelect('d')
+            ->andWhere('b.createdAt >= :since OR b.respondedAt >= :since OR (b.status = :expired AND b.expiresAt >= :since)')
+            ->setParameter('since', $since, 'datetimetz_immutable')
+            ->setParameter('expired', BookingRequestStatus::Expired)
+            ->orderBy('o.displayName')
+            ->addOrderBy('o.email')
+            ->addOrderBy('b.startDate')
+            ->addOrderBy('b.createdAt')
+            ->getQuery()
+            ->getResult();
+
+        return $result;
+    }
+
+    /**
      * Pending requests past their deadline or whose arrival day has come: the command's catch-up
      * when the delayed message was lost (worker stopped, deploy...).
      *

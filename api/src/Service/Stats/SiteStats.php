@@ -52,6 +52,40 @@ final readonly class SiteStats
     }
 
     /**
+     * Owners who let at least one request expire, among those received since. Out of the requests
+     * that were theirs to answer: a guest who withdrew before any answer does not count.
+     *
+     * @return list<array{name: string, email: string, missed: int, total: int}> most missed first
+     */
+    public function ownersWithMissedRequests(\DateTimeImmutable $since): array
+    {
+        /** @var list<array{name: string, email: string, missed: int|string, total: int|string}> $rows */
+        $rows = $this->db->fetchAllAssociative(
+            <<<'SQL'
+                SELECT u.display_name AS name, u.email,
+                       count(*) FILTER (WHERE b.status = 'expired') AS missed,
+                       count(*) AS total
+                FROM booking_request b
+                JOIN accommodation a ON a.id = b.accommodation_id
+                JOIN "user" u ON u.id = a.owner_id
+                WHERE b.created_at >= :since
+                  AND (b.status = 'expired' OR b.responded_at IS NOT NULL)
+                GROUP BY u.id
+                HAVING count(*) FILTER (WHERE b.status = 'expired') > 0
+                ORDER BY missed DESC, u.display_name, u.email
+                SQL,
+            ['since' => self::instant($since)],
+        );
+
+        return array_map(static fn (array $row): array => [
+            'name' => $row['name'],
+            'email' => $row['email'],
+            'missed' => (int) $row['missed'],
+            'total' => (int) $row['total'],
+        ], $rows);
+    }
+
+    /**
      * Owners whose address is confirmed, those with a listing online, and the new ones.
      *
      * @return array{confirmed: int, publishing: int, new: int}
