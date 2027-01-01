@@ -44,6 +44,8 @@ final readonly class MailComposer
     private const URL = '#^https?://\S+$#';
     /** "Séjour : …" in French, "Stay: …" elsewhere: the label ends with a letter, the space before the colon is optional. */
     private const FACT = '#^([\p{L} ]{1,19}\p{L}) ?: (.+)$#u';
+    /** A line of a list, however long. */
+    private const ITEM = '- ';
     private const SIGNATURE = 'Cap Monta';
     /** The editor's public address, as in the legal notice: the emails leave from a no-reply one. */
     private const CONTACT = 'contact@damienchauveau-dev.fr';
@@ -143,8 +145,26 @@ final readonly class MailComposer
 
         $blocks = [];
         $paragraph = [];
+        $items = [];
 
         foreach ($lines as $index => $line) {
+            $isItem = str_starts_with($line, self::ITEM);
+
+            if ($isItem && [] !== $paragraph) {
+                $blocks[] = MailBlock::paragraph($this->paragraph($paragraph));
+                $paragraph = [];
+            }
+
+            if (!$isItem && [] !== $items) {
+                $blocks[] = MailBlock::list($items);
+                $items = [];
+            }
+
+            if ($isItem) {
+                $items[] = $this->item(substr($line, \strlen(self::ITEM)));
+                continue;
+            }
+
             $isLink = 1 === preg_match(self::URL, $line);
             // A message quoted between « »: everything from here to the end of the chunk.
             $isQuote = str_starts_with($line, '«');
@@ -176,7 +196,17 @@ final readonly class MailComposer
             $blocks[] = MailBlock::paragraph($this->paragraph($paragraph));
         }
 
+        if ([] !== $items) {
+            $blocks[] = MailBlock::list($items);
+        }
+
         return $blocks;
+    }
+
+    /** What follows the last " : " is the answer one looks for: in bold, unless it is a link. */
+    private function item(string $line): string
+    {
+        return (string) preg_replace('/^(.+) : ([^:]+)$/u', '$1 : <strong>$2</strong>', $this->inline($line));
     }
 
     /**

@@ -28,6 +28,7 @@ final readonly class WeeklyReport
 
     public function __construct(
         private SiteStats $stats,
+        private RequestFollowUp $requests,
         private MailerInterface $mailer,
         private MailComposer $composer,
         #[Autowire('%app.moderation_email%')] private string $editorEmail,
@@ -76,6 +77,8 @@ final readonly class WeeklyReport
                 ),
                 'Réponse en moyenne' => null === $answer ? 'pas encore de réponse' : self::hours($answer),
             ]),
+            $this->requests->week($since),
+            $this->requests->ownersToChase($now),
             "PROPRIÉTAIRES\n\n".self::lines([
                 'Cette semaine' => (string) $owners['new'],
                 'Comptes confirmés' => (string) $owners['confirmed'],

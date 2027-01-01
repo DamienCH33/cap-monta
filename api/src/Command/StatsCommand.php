@@ -11,7 +11,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
  * The editor's report, printed instead of emailed: the same figures as Monday's email, at
- * any time. Counts and listing slugs only.
+ * any time. Nothing about the guests.
  */
 #[AsCommand(name: 'app:stats', description: 'Affiche le bilan du site : demandes, propriétaires, logements, alertes')]
 final readonly class StatsCommand
