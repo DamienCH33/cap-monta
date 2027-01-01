@@ -31,7 +31,7 @@ Tous depuis le même dépôt GitHub, région **EU West (Amsterdam)**. Railway a 
 
 | Service | Root Directory | Réglages (Settings) | Domaine public |
 |---|---|---|---|
-| `web` | `/web` | Healthcheck `/robots.txt`, restart On Failure ×5, variable `PORT=4000` | `cap-monta.up.railway.app`, port 4000 |
+| `web` | `/web` | Healthcheck `/robots.txt`, restart On Failure ×5, variable `PORT=4000` | `www.capmonta.fr` et `cap-monta.up.railway.app`, port 4000 |
 | `api` | `/api` | Pre-deploy `sh -c 'php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration && php bin/console app:districts:sync'`, healthcheck `/api/health`, restart On Failure ×5, variable `PORT=8080` | **non** |
 | `worker` | `/api` | Start `php bin/console messenger:consume async --time-limit=3600 --memory-limit=200M` (sans `-vv` : Railway classait chaque message traité en erreur), restart Always, pas de healthcheck | non |
 | `cron` | `/api` | Start `sh -c 'php bin/console app:booking-requests:expire && php bin/console app:stay-alerts:notify && php bin/console app:calendars:remind && php bin/console app:privacy:purge && php bin/console cache:pool:prune && php bin/console app:stats:weekly'`, Cron Schedule `17 * * * *`, restart Never | non |
@@ -60,15 +60,15 @@ Les valeurs `${{…}}` sont des références Railway : elles se mettent à jour 
 | `LOCK_DSN` | `${{Redis.REDIS_URL}}?timeout=1&read_timeout=1` |
 | `MESSENGER_TRANSPORT_DSN` | `doctrine://default?auto_setup=0` |
 | `TRUSTED_PROXIES` | `PRIVATE_SUBNETS,100.64.0.0/10` |
-| `CORS_ALLOW_ORIGIN` | `^https://cap-monta\.up\.railway\.app$` (avec `^` et `$` : sans eux, `cap-monta.up.railway.app.pirate.com` passerait) |
-| `DEFAULT_URI` | `https://cap-monta.up.railway.app` |
-| `APP_FRONT_URL` | `https://cap-monta.up.railway.app` |
+| `CORS_ALLOW_ORIGIN` | `^https://www\.capmonta\.fr$` (avec `^` et `$` : sans eux, `www.capmonta.fr.pirate.com` passerait) |
+| `DEFAULT_URI` | `https://www.capmonta.fr` |
+| `APP_FRONT_URL` | `https://www.capmonta.fr` |
 | `MAILER_DSN` | `smtp://bb76d4001%40smtp-brevo.com:CLE_SMTP@smtp-relay.brevo.com:587` (clé `cap-monta` de Brevo, jamais dans le dépôt) |
 | `MAILER_FROM` | `noreply@damienchauveau-dev.fr` (domaine authentifié chez Brevo). Le nom « Cap Monta » est ajouté par le code |
 | `APP_MODERATION_EMAIL` | ton adresse |
 | `HEALTH_TOKEN` | aléatoire, pour voir le détail de `/api/health` |
 | `PHOTOS_DIR` | `public/media/photos` |
-| `PHOTOS_BASE_URL` | `https://cap-monta.up.railway.app/media/photos` |
+| `PHOTOS_BASE_URL` | `https://www.capmonta.fr/media/photos` |
 | `MISTRAL_API_KEY` | la clé Mistral |
 | `SUPPORT_URL` | `https://ko-fi.com/capmonta` |
 
@@ -76,11 +76,20 @@ Les valeurs `${{…}}` sont des références Railway : elles se mettent à jour 
 
 | Variable | Valeur |
 |---|---|
-| `SITE_URL` | `https://cap-monta.up.railway.app` (obligatoire : le serveur refuse de démarrer sans) |
+| `SITE_URL` | `https://www.capmonta.fr` (obligatoire : le serveur refuse de démarrer sans) |
 | `API_URL` | `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:8080` |
-| `NG_ALLOWED_HOSTS` | `cap-monta.up.railway.app` (le nom exact seulement, **jamais** `*.up.railway.app` : n'importe qui peut créer un sous-domaine Railway) |
+| `NG_ALLOWED_HOSTS` | `www.capmonta.fr,cap-monta.up.railway.app` (les noms exacts seulement ; tous renvoient vers `SITE_URL`, **jamais** `*.up.railway.app` : n'importe qui peut créer un sous-domaine Railway) |
 
-Domaine : `cap-monta.up.railway.app`, fourni par Railway (*Networking → Generate Domain*, puis renommé). Pour passer un jour à un domaine acheté : *Custom Domain*, CNAME chez le registrar, puis changer les variables ci-dessus, `web/src/environments/environment.ts`, le canonical de `web/src/index.html` et les pages légales.
+### Domaine
+
+`capmonta.fr`, acheté chez **OVH** le 01/01/2027 (2 ans), avec une adresse email Zimbra. Le site est à **`www.capmonta.fr`**, branché comme le portfolio : Railway ne donne qu'un nom à viser, pas d'adresse IP, et OVH ne sait faire pointer vers un nom qu'une adresse avec « www ».
+
+1. **Railway** : service `web` → *Settings* → *Networking* → *Custom Domain*, `www.capmonta.fr`, port 4000. Railway donne un `CNAME` et, s'il le demande, un `TXT` de vérification.
+2. **OVH** : *Noms de domaine* → `capmonta.fr` → *Zone DNS*. Supprimer les lignes `A` et `TXT` (`3|welcome`) de **`www`**, puis ajouter le `CNAME` (et le `TXT`) de Railway. **Ne pas toucher** aux `MX` ni au `TXT` `v=spf1…` : ce sont les emails.
+3. **OVH** : garder la redirection de `capmonta.fr` vers `www.capmonta.fr`. Elle ne gère pas le HTTPS : toujours partager l'adresse avec « www ».
+4. Quand Railway affiche le domaine en vert : changer **en une fois** les variables ci-dessus (`APP_FRONT_URL`, `DEFAULT_URI`, `CORS_ALLOW_ORIGIN`, `PHOTOS_BASE_URL`, `SITE_URL`, `NG_ALLOWED_HOSTS`), puis déployer.
+
+`cap-monta.up.railway.app` **reste branché** : il renvoie vers la même page de `www.capmonta.fr`, pour les liens déjà partagés. Revenir en arrière : remettre les anciennes variables.
 
 ## Avant la première mise en ligne
 
@@ -106,7 +115,7 @@ Domaine : `cap-monta.up.railway.app`, fourni par Railway (*Networking → Genera
 ## Après chaque mise en ligne : les vérifications
 
 ```bash
-SITE=https://cap-monta.up.railway.app
+SITE=https://www.capmonta.fr
 
 # 1. Les pages répondent, dans les 4 langues, et le relais vers l'API marche
 for p in / /en/ /nl/recherche /de/comment-ca-marche /api/districts; do
@@ -156,7 +165,7 @@ Si le test 4 renvoie six 200 : `TRUSTED_PROXIES` est trop large. Si tous les vis
   railway ssh --service api -- tar -xf - -C /app/public/media < backups/photos-AAAA-MM-JJ.tar
   ```
   `backups/` est ignoré par Git : données personnelles, elles ne quittent pas le PC. Les photos viennent du volume de `api`. Si leur copie échoue, la base du jour est gardée quand même et la commande le dit.
-- **Surveillance** : UptimeRobot (gratuit) sur `https://cap-monta.up.railway.app/api/health`, alerte si le code n'est pas 200 ou si la réponse contient `degraded`.
+- **Surveillance** : UptimeRobot (gratuit) sur `https://www.capmonta.fr/api/health`, alerte si le code n'est pas 200 ou si la réponse contient `degraded`.
 - **Worker** : s'il s'arrête, les emails et les expirations attendent. `/api/health` le signale (`worker`). La tâche horaire rattrape les expirations.
 - **Emails en échec** : `php bin/console messenger:failed:show` (shell Railway sur `worker`). Purgés après 30 jours.
 - **Retour arrière** : Railway → service → *Deployments* → le déploiement précédent → *Redeploy*. Une migration déjà passée ne se défait pas toute seule : `php bin/console doctrine:migrations:migrate prev` (toutes les migrations savent redescendre, testé le 25/09).

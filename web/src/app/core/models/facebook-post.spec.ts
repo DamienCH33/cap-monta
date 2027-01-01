@@ -57,12 +57,7 @@ describe('facebookPost', () => {
   });
 
   it('writes the home, the coming rates, the free weeks and the tracked link', () => {
-    const text = facebookPost(
-      pins,
-      [],
-      'https://cap-monta.up.railway.app/logement/pins',
-      '2026-10-21',
-    );
+    const text = facebookPost(pins, [], 'https://www.capmonta.fr/logement/pins', '2026-10-21');
 
     expect(text.startsWith('Mobil-home à louer, Pins, CHM Montalivet')).toBe(true);
     expect(facebookPost({ ...pins, name: 'Le petit nid' }, [], 'https://x', '2026-10-21')).toMatch(
@@ -74,7 +69,7 @@ describe('facebookPost', () => {
     expect(text).toContain('650 € la semaine');
     expect(text).toContain('70 € la nuit');
     expect(text).toContain("Semaines encore libres l'été 2027");
-    expect(text).toContain('https://cap-monta.up.railway.app/logement/pins?utm_source=facebook');
+    expect(text).toContain('https://www.capmonta.fr/logement/pins?utm_source=facebook');
   });
 
   it('says so when the summer is full, instead of an empty list', () => {

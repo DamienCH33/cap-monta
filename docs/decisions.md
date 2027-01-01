@@ -450,3 +450,16 @@ C'est le score de référence de l'import, et il reste la référence : deux dé
 - L'assistant d'import ne le remplit pas : il viendrait d'un texte écrit pour un autre site, parfois avec un numéro d'emplacement.
 
 **Coût.** Un nom peu parlant (« Top location ») reste possible : l'éditeur le voit dans l'email de mise en ligne.
+
+## 038 — Une seule adresse : www.capmonta.fr (01/01/2027)
+
+**Contexte.** Le site vivait à `cap-monta.up.railway.app`, une adresse prêtée par l'hébergeur : difficile à retenir, et perdue le jour où l'on en change. Des liens circulent déjà (Facebook, emails, Google).
+
+**Décision.**
+- L'adresse officielle est **`www.capmonta.fr`**. Elle vient de `SITE_URL`. Avec « www » parce qu'OVH ne sait pas faire pointer `capmonta.fr` seul vers Railway ; passer la zone DNS chez Cloudflare le permettrait, au prix d'un fournisseur de plus. `capmonta.fr` est redirigé par OVH, sans HTTPS.
+- Les autres noms connus (`NG_ALLOWED_HOSTS` : l'ancienne adresse) renvoient (301) vers la **même page**, paramètres compris. Un nom inconnu n'est pas renvoyé : le contrôle de santé de Railway a le sien.
+- `/api` et `/media` **ne sont pas renvoyés** : les liens de confirmation déjà envoyés sont signés avec l'ancienne adresse, et les aperçus déjà partagés pointent vers ses photos. Le fichier de preuve de Google Search Console non plus.
+- Le renvoi n'est pas gardé par les navigateurs (`no-store`) : revenir en arrière reste possible.
+- L'adresse change dans les CGU sans nouvelle version : aucun droit ni engagement ne bouge.
+
+**Coût.** Les propriétaires se reconnectent une fois. Les favoris et la liste « Mes demandes » gardés dans le navigateur ne suivent pas : les liens de suivi reçus par email marchent toujours.

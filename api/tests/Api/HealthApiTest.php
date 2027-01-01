@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Api;
 
+use Doctrine\DBAL\Connection;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class HealthApiTest extends WebTestCase
@@ -32,5 +34,33 @@ final class HealthApiTest extends WebTestCase
         self::assertContains($body['status'], ['ok', 'degraded']);
         self::assertSame('ok', $body['checks']['database']);
         self::assertSame(['database', 'cache', 'worker', 'assistant'], array_keys($body['checks']));
+    }
+
+    /** Messenger stores UTC dates: a reminder planned in half an hour is not late. */
+    #[TestWith(['+30 minutes', 'ok'])]
+    #[TestWith(['-5 minutes', 'ok'])]
+    #[TestWith(['-20 minutes', 'late'])]
+    public function testTheWorkerIsLateOnlyOnceAMessageHasWaitedTooLong(string $due, string $expected): void
+    {
+        $client = static::createClient();
+        $connection = static::getContainer()->get(Connection::class);
+        $connection->executeStatement('DELETE FROM messenger_messages');
+        $connection->insert('messenger_messages', [
+            'body' => '',
+            'headers' => '[]',
+            'queue_name' => 'default',
+            'created_at' => new \DateTimeImmutable('-1 day', new \DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
+            'available_at' => new \DateTimeImmutable($due, new \DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
+        ]);
+
+        try {
+            $client->request('GET', '/api/health', server: ['HTTP_X_HEALTH_TOKEN' => 'secret-de-test']);
+            $body = json_decode((string) $client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        } finally {
+            $connection->executeStatement('DELETE FROM messenger_messages');
+        }
+
+        self::assertIsArray($body);
+        self::assertSame($expected, $body['checks']['worker']);
     }
 }
