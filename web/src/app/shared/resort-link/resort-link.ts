@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { RESORT_PATHS } from '../../core/models/resort-paths';
 import { ResortKey } from '../../core/models/search-filters';
 
-const LABELS: Record<ResortKey, { title: string; text: string }> = {
+export const RESORT_LABELS: Record<ResortKey, { title: string; text: string }> = {
   chm: {
     title: $localize`:@@resort-link.chm:Première fois au CHM Montalivet ?`,
     text: $localize`:@@resort-link.chm-text:Frais d’entrée à prévoir, règles, plages, venir en train.`,
@@ -82,5 +82,5 @@ export class ResortLink {
   readonly aside = input(false);
 
   readonly path = computed(() => RESORT_PATHS[this.resort()]);
-  readonly label = computed(() => LABELS[this.resort()]);
+  readonly label = computed(() => RESORT_LABELS[this.resort()]);
 }

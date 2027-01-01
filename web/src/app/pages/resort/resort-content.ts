@@ -1,12 +1,13 @@
 import { RESORT_PATHS } from '../../core/models/resort-paths';
 import { ResortKey } from '../../core/models/search-filters';
 import { SitePhotoSlot } from '../../core/models/site-photo';
+import { IconName } from '../../shared/icon/icons';
 
-export interface ResortSection {
-  title: string;
-  paragraphs: string[];
-  /** Points courts : un mot-clé en gras, puis sa phrase. */
-  points?: { term: string; text: string }[];
+/** Un point court : une icône, un mot-clé, puis sa phrase. */
+export interface ResortPoint {
+  icon: IconName;
+  term: string;
+  text: string;
 }
 
 export interface ResortContent {
@@ -16,10 +17,26 @@ export interface ResortContent {
   seoDescription: string;
   photo: SitePhotoSlot;
   intro: string[];
-  zones: { title: string; text: string; slugs: string[] }[];
+  zones: { photo: SitePhotoSlot; title: string; text: string; slugs: string[] }[];
   zonesTitle: string;
   zonesLead: string;
-  sections: ResortSection[];
+  /**
+   * Ce que le séjour coûte en plus de la location. Le CHM ne publie pas ce tarif : grille 2027
+   * « séjour chez » diffusée par des propriétaires, recoupée le 02/01/2027 avec leurs annonces. À
+   * mettre à jour chaque année.
+   */
+  cost: {
+    title: string;
+    lead: string;
+    parts: ResortPoint[];
+    ratesTitle: string;
+    rates: { season: string; price: string }[];
+    ratesUnit: string;
+    ratesNote: string;
+    more: ResortPoint[];
+  } | null;
+  beaches: { title: string; lead: string; points: ResortPoint[] } | null;
+  rules: ResortPoint[];
   faq: { question: string; answer: string }[];
   sources: { label: string; url: string }[];
 }
@@ -44,11 +61,13 @@ export const RESORT_CONTENT: Record<ResortKey, ResortContent> = {
     zonesLead: $localize`:@@resort-page.chm.zones-lead:Le CHM compte une vingtaine de quartiers. Pour choisir, regardez d’abord de quel côté du domaine vous voulez être.`,
     zones: [
       {
+        photo: 'dunes',
         title: $localize`:@@resort-page.chm.zone1:Près des dunes et de l’océan`,
         text: $localize`:@@resort-page.chm.zone1-text:La plage est à pied. C’est le côté à choisir si vous y allez plusieurs fois par jour.`,
         slugs: ['la-lande', 'floride', 'europa', 'sables', 'ajoncs'],
       },
       {
+        photo: 'central',
         title: $localize`:@@resort-page.chm.zone2:Au cœur du domaine`,
         text: $localize`:@@resort-page.chm.zone2-text:Vous êtes près des commerces du Centre co’, des piscines et des thermes. La plage se rejoint à pied ou à vélo.`,
         slugs: [
@@ -64,73 +83,93 @@ export const RESORT_CONTENT: Record<ResortKey, ResortContent> = {
         ],
       },
       {
+        photo: 'roadside',
         title: $localize`:@@resort-page.chm.zone3:Côté avenue`,
         text: $localize`:@@resort-page.chm.zone3-text:Vous êtes sous les pins, plus loin de l’océan que les autres quartiers : un vélo est pratique pour aller à la plage.`,
         slugs: ['basque', 'hawai', 'medoc', 'caraibe', 'gascogne', 'guyane', 'verdure'],
       },
     ],
-    sections: [
+    cost: {
+      title: $localize`:@@resort-page.chm.fee:L’entrée du CHM se paie en plus de la location`,
+      lead: $localize`:@@resort-page.chm.fee-lead:Quand vous louez à un particulier, vous payez deux choses, à deux endroits différents.`,
+      parts: [
+        {
+          icon: 'home',
+          term: $localize`:@@resort-page.chm.fee1:La location`,
+          text: $localize`:@@resort-page.chm.fee1-text:vous la payez au propriétaire, comme convenu avec lui.`,
+        },
+        {
+          icon: 'ticket',
+          term: $localize`:@@resort-page.chm.fee2:L’entrée du domaine`,
+          text: $localize`:@@resort-page.chm.fee2-text:vous la payez au CHM, à votre arrivée, pour chaque personne.`,
+        },
+      ],
+      ratesTitle: $localize`:@@resort-page.chm.rates:Entrée du CHM en 2027`,
+      rates: [
+        {
+          season: $localize`:@@resort-page.chm.rate1:Été, du 25 juin au 29 août`,
+          price: $localize`:@@resort-page.chm.rate1-price:20 €`,
+        },
+        {
+          season: $localize`:@@resort-page.chm.rate2:Printemps et automne`,
+          price: $localize`:@@resort-page.chm.rate2-price:10 €`,
+        },
+        {
+          season: $localize`:@@resort-page.chm.rate3:Hiver, de novembre à mars`,
+          price: $localize`:@@resort-page.chm.rate3-price:6 €`,
+        },
+      ],
+      ratesUnit: $localize`:@@resort-page.chm.rates-unit:Par personne et par jour, gratuit avant 11 ans. Comptez 5 € par jour pour un chien. La voiture peut aussi être facturée.`,
+      ratesNote: $localize`:@@resort-page.chm.rates-note:Prix indicatifs, à confirmer auprès du CHM avant de réserver.`,
+      more: [
+        {
+          icon: 'pencil',
+          term: $localize`:@@resort-page.chm.fee4:Les mots à connaître`,
+          text: $localize`:@@resort-page.chm.fee4-text:le CHM parle de « séjour chez », car vous séjournez chez un propriétaire. Sur nos annonces, c’est la « redevance du domaine ».`,
+        },
+        {
+          icon: 'clock',
+          term: $localize`:@@resort-page.chm.fee5:Au moins 48 heures avant`,
+          text: $localize`:@@resort-page.chm.fee5-text:le propriétaire doit vous déclarer au CHM par écrit. Répondez-lui vite quand il vous demande vos informations.`,
+        },
+      ],
+    },
+    beaches: null,
+    rules: [
       {
-        title: $localize`:@@resort-page.chm.fee:L’entrée du CHM se paie en plus de la location`,
-        paragraphs: [
-          $localize`:@@resort-page.chm.fee-lead:Quand vous louez à un particulier, vous payez deux choses, à deux endroits différents.`,
-        ],
-        points: [
-          {
-            term: $localize`:@@resort-page.chm.fee1:La location`,
-            text: $localize`:@@resort-page.chm.fee1-text:vous la payez au propriétaire, comme convenu avec lui.`,
-          },
-          {
-            term: $localize`:@@resort-page.chm.fee2:L’entrée du domaine`,
-            text: $localize`:@@resort-page.chm.fee2-text:vous la payez au CHM, à votre arrivée, pour chaque personne.`,
-          },
-          {
-            term: $localize`:@@resort-page.chm.fee3:Combien ?`,
-            text: $localize`:@@resort-page.chm.fee3-text:des propriétaires annoncent de 6 € à 20 € par personne et par nuit, selon la période. Pour 2 personnes et 7 nuits, cela fait de 84 € à 280 €. Demandez le montant exact avant de réserver.`,
-          },
-          {
-            term: $localize`:@@resort-page.chm.fee4:Les mots à connaître`,
-            text: $localize`:@@resort-page.chm.fee4-text:le CHM parle de « séjour chez », car vous séjournez chez un propriétaire. Sur nos annonces, c’est la « redevance du domaine ».`,
-          },
-          {
-            term: $localize`:@@resort-page.chm.fee5:Au moins 48 heures avant`,
-            text: $localize`:@@resort-page.chm.fee5-text:le propriétaire doit vous déclarer au CHM par écrit. Répondez-lui vite quand il vous demande vos informations.`,
-          },
-        ],
+        icon: 'shirt-off',
+        term: $localize`:@@resort-page.chm.rule1:La nudité est la règle`,
+        text: $localize`:@@resort-page.chm.rule1-text:dès que le temps le permet. Elle est obligatoire à la plage, à la piscine et au parc aquatique.`,
       },
       {
-        title: $localize`:@@resort-page.before:Ce qu’il faut savoir avant de venir`,
-        paragraphs: [],
-        points: [
-          {
-            term: $localize`:@@resort-page.chm.rule1:La nudité est la règle`,
-            text: $localize`:@@resort-page.chm.rule1-text:dès que le temps le permet. Elle est obligatoire à la plage, à la piscine et au parc aquatique.`,
-          },
-          {
-            term: $localize`:@@resort-page.chm.rule2:Vous venez seul pour la première fois ?`,
-            text: $localize`:@@resort-page.chm.rule2-text:Une personne seule qui n’a jamais séjourné au CHM doit être parrainée par un résident. Parlez-en au propriétaire avant de réserver.`,
-          },
-          {
-            term: $localize`:@@resort-page.chm.rule3:Pièce d’identité et badge`,
-            text: $localize`:@@resort-page.chm.rule3-text:prenez votre pièce d’identité pour l’arrivée. Le CHM vous remet un badge à votre nom, avec photo, à garder sur vous.`,
-          },
-          {
-            term: $localize`:@@resort-page.chm.rule4:Barbecue au charbon interdit`,
-            text: $localize`:@@resort-page.chm.rule4-text:à cause du risque de feu de forêt. Les feux de bois aussi.`,
-          },
-          {
-            term: $localize`:@@resort-page.chm.rule5:Voiture`,
-            text: $localize`:@@resort-page.chm.rule5-text:elle est enregistrée à l’accueil. On roule à 10 km/h, et pas du tout entre 0 h 30 et 6 h.`,
-          },
-          {
-            term: $localize`:@@resort-page.chm.rule6:Chien`,
-            text: $localize`:@@resort-page.chm.rule6-text:tenu en laisse, vacciné et identifié. Les chiens de catégories 1 et 2 sont interdits. Vérifiez aussi que le propriétaire accepte les animaux.`,
-          },
-          {
-            term: $localize`:@@resort-page.chm.rule7:Photos`,
-            text: $localize`:@@resort-page.chm.rule7-text:seulement dans le cadre de votre famille, jamais d’autres personnes.`,
-          },
-        ],
+        icon: 'users',
+        term: $localize`:@@resort-page.chm.rule2:Vous venez seul pour la première fois ?`,
+        text: $localize`:@@resort-page.chm.rule2-text:Une personne seule qui n’a jamais séjourné au CHM doit être parrainée par un résident. Parlez-en au propriétaire avant de réserver.`,
+      },
+      {
+        icon: 'id-badge-2',
+        term: $localize`:@@resort-page.chm.rule3:Pièce d’identité et badge`,
+        text: $localize`:@@resort-page.chm.rule3-text:prenez votre pièce d’identité pour l’arrivée. Le CHM vous remet un badge à votre nom, avec photo, à garder sur vous.`,
+      },
+      {
+        icon: 'flame-off',
+        term: $localize`:@@resort-page.chm.rule4:Barbecue au charbon interdit`,
+        text: $localize`:@@resort-page.chm.rule4-text:à cause du risque de feu de forêt. Les feux de bois aussi.`,
+      },
+      {
+        icon: 'car',
+        term: $localize`:@@resort-page.chm.rule5:Voiture`,
+        text: $localize`:@@resort-page.chm.rule5-text:elle est enregistrée à l’accueil. On roule à 10 km/h, et pas du tout entre 0 h 30 et 6 h.`,
+      },
+      {
+        icon: 'paw',
+        term: $localize`:@@resort-page.chm.rule6:Animaux`,
+        text: $localize`:@@resort-page.chm.rule6-text:chiens et chats doivent être vaccinés, identifiés, tenus en laisse et jamais laissés seuls. Ils n’entrent pas dans les lieux publics : Centre co’, piscine, parc aquatique. Les chiens ne vont pas sur la plage aux heures de surveillance, et ceux de catégories 1 et 2 sont interdits. Vérifiez aussi que le propriétaire accepte les animaux.`,
+      },
+      {
+        icon: 'camera-off',
+        term: $localize`:@@resort-page.chm.rule7:Photos`,
+        text: $localize`:@@resort-page.chm.rule7-text:seulement dans le cadre de votre famille, jamais d’autres personnes.`,
       },
     ],
     faq: [
@@ -184,6 +223,7 @@ export const RESORT_CONTENT: Record<ResortKey, ResortContent> = {
     zonesLead: $localize`:@@resort-page.euronat.zones-lead:Une allée de 2,5 km va de l’entrée jusqu’à la plage. Votre village décide donc de ce que vous ferez à pied ou à vélo.`,
     zones: [
       {
+        photo: 'euronat-beach',
         title: $localize`:@@resort-page.euronat.zone1:Côté plage`,
         text: $localize`:@@resort-page.euronat.zone1-text:Les villages Amérique du Nord, Amérique du Sud, Afrique et Afrique II sont les plus proches de l’océan.`,
         slugs: [
@@ -194,54 +234,60 @@ export const RESORT_CONTENT: Record<ResortKey, ResortContent> = {
         ],
       },
       {
+        photo: 'euronat-village',
         title: $localize`:@@resort-page.euronat.zone2:Côté village`,
         text: $localize`:@@resort-page.euronat.zone2-text:Europe, Asie et Océanie sont près des commerces et des restaurants.`,
         slugs: ['euronat-europe', 'euronat-asie', 'euronat-oceanie'],
       },
       {
+        photo: 'euronat-camping',
         title: $localize`:@@resort-page.euronat.zone3:Côté camping`,
         text: $localize`:@@resort-page.euronat.zone3-text:Polynésie et les parcs de mobil-homes (Lauriers, Mélèzes, Oyats, Acacias, Mimosas, Châtaigniers, Albizzias) sont plus près de l’accueil.`,
         slugs: ['euronat-polynesie'],
       },
     ],
-    sections: [
+    cost: null,
+    beaches: {
+      title: $localize`:@@resort-page.euronat.beaches:Trois plages, trois usages`,
+      lead: $localize`:@@resort-page.euronat.beaches-lead:La nudité est obligatoire sur les trois.`,
+      points: [
+        {
+          icon: 'beach',
+          term: $localize`:@@resort-page.euronat.beach1:Plage centrale`,
+          text: $localize`:@@resort-page.euronat.beach1-text:surveillée de mi-juin à mi-septembre.`,
+        },
+        {
+          icon: 'beach',
+          term: $localize`:@@resort-page.euronat.beach2:Plage Sud`,
+          text: $localize`:@@resort-page.euronat.beach2-text:surveillée du 1er juillet au 31 août.`,
+        },
+        {
+          icon: 'paw',
+          term: $localize`:@@resort-page.euronat.beach3:Plage Nord`,
+          text: $localize`:@@resort-page.euronat.beach3-text:non surveillée. C’est la seule où les animaux sont tolérés.`,
+        },
+      ],
+    },
+    rules: [
       {
-        title: $localize`:@@resort-page.euronat.beaches:Trois plages, trois usages`,
-        paragraphs: [
-          $localize`:@@resort-page.euronat.beaches-lead:La nudité est obligatoire sur les trois.`,
-        ],
-        points: [
-          {
-            term: $localize`:@@resort-page.euronat.beach1:Plage centrale`,
-            text: $localize`:@@resort-page.euronat.beach1-text:surveillée de mi-juin à mi-septembre.`,
-          },
-          {
-            term: $localize`:@@resort-page.euronat.beach2:Plage Sud`,
-            text: $localize`:@@resort-page.euronat.beach2-text:surveillée du 1er juillet au 31 août.`,
-          },
-          {
-            term: $localize`:@@resort-page.euronat.beach3:Plage Nord`,
-            text: $localize`:@@resort-page.euronat.beach3-text:non surveillée. C’est là que les chiens sont admis.`,
-          },
-        ],
+        icon: 'users',
+        term: $localize`:@@resort-page.euronat.rule1:Vous venez seul ?`,
+        text: $localize`:@@resort-page.euronat.rule1-text:Euronat demande une licence naturiste en cours de validité, ou la preuve d’un séjour dans un autre centre naturiste en France.`,
       },
       {
-        title: $localize`:@@resort-page.before:Ce qu’il faut savoir avant de venir`,
-        paragraphs: [],
-        points: [
-          {
-            term: $localize`:@@resort-page.euronat.rule1:Vous venez seul ?`,
-            text: $localize`:@@resort-page.euronat.rule1-text:Euronat demande une licence naturiste en cours de validité, ou la preuve d’un séjour dans un autre centre naturiste en France.`,
-          },
-          {
-            term: $localize`:@@resort-page.euronat.rule2:À l’arrivée`,
-            text: $localize`:@@resort-page.euronat.rule2-text:prévoyez une pièce d’identité, le numéro de votre plaque et, si vous avez un animal, son carnet de vaccination et son certificat d’identification.`,
-          },
-          {
-            term: $localize`:@@resort-page.euronat.rule3:Les frais du domaine`,
-            text: $localize`:@@resort-page.euronat.rule3-text:demandez au propriétaire, avant de réserver, ce qu’il vous restera à payer à Euronat en plus de la location.`,
-          },
-        ],
+        icon: 'id-badge-2',
+        term: $localize`:@@resort-page.euronat.rule2:À l’arrivée`,
+        text: $localize`:@@resort-page.euronat.rule2-text:prévoyez une pièce d’identité, le numéro de votre plaque et, si vous avez un animal, son carnet de vaccination et son certificat d’identification.`,
+      },
+      {
+        icon: 'ticket',
+        term: $localize`:@@resort-page.euronat.rule3:Les frais du domaine`,
+        text: $localize`:@@resort-page.euronat.rule3-text:demandez au propriétaire, avant de réserver, ce qu’il vous restera à payer à Euronat en plus de la location.`,
+      },
+      {
+        icon: 'paw',
+        term: $localize`:@@resort-page.euronat.rule4:Animaux`,
+        text: $localize`:@@resort-page.euronat.rule4-text:déclarez-les à l’accueil. Ils doivent être vaccinés, identifiés, tenus en laisse et jamais laissés seuls. Ils sont interdits sur la plage centrale et la plage Sud. Vérifiez aussi que le propriétaire les accepte.`,
       },
     ],
     faq: [

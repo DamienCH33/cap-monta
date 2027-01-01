@@ -47,7 +47,7 @@
           >
         }
       </p>
-      <div class="results">
+      <div class="rail rail--homes">
         @for (home of shown(); track home.slug) {
           <cm-accommodation-card [accommodation]="home" />
         }
@@ -63,43 +63,118 @@
   <section class="block" aria-labelledby="zones-title">
     <h2 id="zones-title" class="block__title">{{ content.zonesTitle }}</h2>
     <p class="resort__text">{{ content.zonesLead }}</p>
-    <div class="zones">
+    <div class="rail rail--zones">
       @for (zone of zones(); track zone.title) {
         <article class="zone">
-          <h3 class="zone__title">{{ zone.title }}</h3>
-          <p class="zone__text">{{ zone.text }}</p>
-          @if (zone.districts.length) {
-            <div class="zone__links">
-              @for (district of zone.districts; track district.slug) {
-                <a [routerLink]="['/quartier', district.slug]"
-                  >{{ district.name }} · {{ district.accommodationCount }}</a
-                >
-              }
-            </div>
-          }
+          <div class="zone__head">
+            <cm-site-photo
+              class="zone__photo"
+              [slot]="zone.photo"
+              sizes="(max-width: 799px) 82vw, 360px"
+              [decorative]="true"
+            />
+            <h3 class="zone__title">{{ zone.title }}</h3>
+          </div>
+          <div class="zone__body">
+            <p class="zone__text">{{ zone.text }}</p>
+            @if (zone.districts.length) {
+              <div class="zone__links">
+                @for (district of zone.districts; track district.slug) {
+                  <a [routerLink]="['/quartier', district.slug]"
+                    >{{ district.name }} · {{ district.accommodationCount }}</a
+                  >
+                }
+              </div>
+            }
+          </div>
         </article>
       }
     </div>
   </section>
 
-  @for (section of content.sections; track section.title) {
-    <section class="block">
-      <h2 class="block__title">{{ section.title }}</h2>
-      @for (paragraph of section.paragraphs; track paragraph) {
-        <p class="resort__text">{{ paragraph }}</p>
-      }
-      @if (section.points; as points) {
-        <dl class="facts">
-          @for (point of points; track point.term) {
-            <div class="facts__row">
-              <dt>{{ point.term }}</dt>
-              <dd>{{ point.text }}</dd>
+  @if (content.cost; as cost) {
+    <section class="block" aria-labelledby="cost-title">
+      <h2 id="cost-title" class="block__title">{{ cost.title }}</h2>
+      <p class="resort__text">{{ cost.lead }}</p>
+      <div class="cost">
+        <div class="cost__parts">
+          @for (part of cost.parts; track part.term) {
+            <div class="tile">
+              <cm-icon class="tile__icon" [name]="part.icon" [stroke]="1.7" />
+              <h3 class="tile__title">{{ part.term }}</h3>
+              <p class="tile__text">{{ part.text }}</p>
             </div>
           }
-        </dl>
-      }
+        </div>
+        <div class="cost__rates">
+          <h3 class="cost__rates-title">{{ cost.ratesTitle }}</h3>
+          <dl>
+            @for (rate of cost.rates; track rate.season) {
+              <div class="cost__rate">
+                <dt>{{ rate.season }}</dt>
+                <dd>{{ rate.price }}</dd>
+              </div>
+            }
+          </dl>
+          <p>{{ cost.ratesUnit }}</p>
+          <p>{{ cost.ratesNote }}</p>
+        </div>
+      </div>
+      <div class="folds">
+        @for (point of cost.more; track point.term) {
+          <cm-fold [label]="point.term" [icon]="point.icon">{{ point.text }}</cm-fold>
+        }
+      </div>
     </section>
   }
+
+  @if (content.beaches; as beaches) {
+    <section class="block" aria-labelledby="beaches-title">
+      <h2 id="beaches-title" class="block__title">{{ beaches.title }}</h2>
+      <p class="resort__text">{{ beaches.lead }}</p>
+      <div class="beaches">
+        @for (beach of beaches.points; track beach.term) {
+          <div class="tile tile--row">
+            <cm-icon class="tile__icon" [name]="beach.icon" [stroke]="1.7" />
+            <div>
+              <h3 class="tile__title">{{ beach.term }}</h3>
+              <p class="tile__text">{{ beach.text }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="block block--split" aria-labelledby="rules-title">
+    <h2 id="rules-title" class="block__title" i18n="@@resort-page.before">
+      Ce qu’il faut savoir avant de venir
+    </h2>
+    <div class="folds">
+      @for (rule of content.rules; track rule.term; let first = $first) {
+        <cm-fold [label]="rule.term" [icon]="rule.icon" [open]="first">{{ rule.text }}</cm-fold>
+      }
+      <cm-fold
+        label="Vérifié le 1er janvier 2027"
+        i18n-label="@@resort-page.sources"
+        icon="rosette-discount-check"
+      >
+        <ng-container i18n="@@resort-page.sources-note"
+          >Sur les sites officiels. Les règles peuvent changer&nbsp;: en cas de doute, demandez au
+          domaine.</ng-container
+        >
+        <ul class="sources">
+          @for (source of content.sources; track source.url) {
+            <li>
+              <a [href]="source.url" target="_blank" rel="noopener"
+                >{{ source.label }} <span aria-hidden="true">↗</span></a
+              >
+            </li>
+          }
+        </ul>
+      </cm-fold>
+    </div>
+  </section>
 
   @if (comparison.length) {
     <section class="block" aria-labelledby="comparison-title">
@@ -127,52 +202,52 @@
     </section>
   }
 
-  <section class="block" aria-labelledby="faq-title">
+  <section class="block block--split" aria-labelledby="faq-title">
     <h2 id="faq-title" class="block__title" i18n="@@resort-page.faq">Questions fréquentes</h2>
-    @for (item of content.faq; track item.question) {
-      <h3 class="question">{{ item.question }}</h3>
-      <p class="resort__text question__answer">{{ item.answer }}</p>
-    }
+    <div class="folds">
+      @for (item of content.faq; track item.question) {
+        <cm-fold [label]="item.question">{{ item.answer }}</cm-fold>
+      }
+    </div>
   </section>
 
-  <p class="resort__other">
-    <ng-container i18n="@@resort-page.how"
-      >Demande, réponse, paiement&nbsp;: tout est expliqué dans
-      <a routerLink="/comment-ca-marche">Comment ça marche</a>.</ng-container
-    >
-    &ngsp;<ng-container i18n="@@resort-page.also">À voir aussi&nbsp;:</ng-container> &ngsp;<a
-      [routerLink]="other.path"
-      >{{ other.title }}</a
-    >.
-  </p>
+  <section class="band" aria-labelledby="band-title">
+    <h2 id="band-title" class="band__title" i18n="@@resort-page.band">
+      Vous avez vos dates&nbsp;?
+    </h2>
+    <button type="button" class="band__cta" (click)="seeAll()" i18n="@@resort-page.search">
+      Chercher sur vos dates
+    </button>
+  </section>
 
-  <button type="button" class="resort__cta" (click)="seeAll()" i18n="@@resort-page.search">
-    Chercher sur vos dates
-  </button>
-
-  <aside class="owner">
-    <div>
-      <h2 class="owner__title" i18n="@@resort-page.owner.title">
-        Vous louez votre logement ici&nbsp;?
-      </h2>
-      <p i18n="@@resort-page.owner.text">Publiez votre annonce gratuitement, sans commission.</p>
+  <nav class="next" aria-labelledby="next-title">
+    <h2 id="next-title" class="next__title" i18n="@@resort-page.also">À voir aussi</h2>
+    <div class="next__list">
+      <a class="next__card" routerLink="/comment-ca-marche">
+        <span class="next__image"><cm-icon name="calendar-check" [stroke]="1.6" /></span>
+        <span>
+          <strong i18n="@@footer.how">Comment ça marche</strong>
+          <span class="next__text" i18n="@@resort-page.how"
+            >Demande, réponse, paiement&nbsp;: tout est expliqué.</span
+          >
+        </span>
+      </a>
+      <a class="next__card" [routerLink]="other.path">
+        <cm-site-photo class="next__image" [slot]="other.photo" sizes="80px" [decorative]="true" />
+        <span>
+          <strong>{{ other.title }}</strong>
+          <span class="next__text">{{ otherText }}</span>
+        </span>
+      </a>
+      <a class="next__card" routerLink="/proprietaire">
+        <cm-site-photo class="next__image" slot="owner" sizes="80px" [decorative]="true" />
+        <span>
+          <strong i18n="@@resort-page.owner.title">Vous louez votre logement ici&nbsp;?</strong>
+          <span class="next__text" i18n="@@resort-page.owner.text"
+            >Publiez votre annonce gratuitement, sans commission.</span
+          >
+        </span>
+      </a>
     </div>
-    <a class="resort__cta" routerLink="/proprietaire" i18n="@@footer.publish"
-      >Publier un logement</a
-    >
-  </aside>
-
-  <p class="sources">
-    <ng-container i18n="@@resort-page.sources"
-      >Informations lues le 1er&nbsp;janvier 2027 sur les sites officiels&nbsp;:</ng-container
-    >
-    &ngsp;
-    @for (source of content.sources; track source.url; let last = $last) {
-      <a [href]="source.url" target="_blank" rel="noopener">{{ source.label }}</a
-      >{{ last ? '.' : ', ' }}
-    }
-    <ng-container i18n="@@resort-page.sources-note"
-      >Les règles peuvent changer&nbsp;: en cas de doute, demandez au domaine.</ng-container
-    >
-  </p>
+  </nav>
 </div>

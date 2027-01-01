@@ -65,7 +65,7 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 16px 0;
+    padding-block: 16px; // garde les marges de côté de .container
     font-size: 11px;
     line-height: 1.6;
     color: var(--text-muted);
@@ -140,5 +140,52 @@
 
   .footer__brand {
     grid-column: 1 / -1;
+  }
+}
+
+// Téléphone : deux colonnes de liens côte à côte, pas une longue liste. « Propriétaires » et
+// « Informations », plus courtes, se partagent celle de droite.
+@media (max-width: 759px) {
+  .footer {
+    margin-top: 48px;
+    padding-top: 28px;
+
+    &__inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 20px 24px;
+      padding-bottom: 18px;
+    }
+
+    &__brand,
+    &__support {
+      grid-column: 1 / -1;
+    }
+
+    &__column--tall {
+      grid-row: span 2;
+    }
+
+    &__column {
+      gap: 0;
+
+      a:not(.footer__support-button) {
+        padding: 6px 0;
+      }
+    }
+
+    &__pitch {
+      max-width: none;
+      line-height: 1.5;
+    }
+
+    &__pitch--more,
+    &__support .footer__title,
+    &__support p {
+      display: none;
+    }
+
+    &__legal {
+      line-height: 1.45;
+    }
   }
 }

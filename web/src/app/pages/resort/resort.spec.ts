@@ -114,8 +114,10 @@ describe('ResortPage', () => {
     const page = text(await open('chm', [[]]));
 
     expect(page).toContain('L’entrée du CHM se paie en plus de la location');
-    // 2 personnes, 7 nuits, de 6 € à 20 € : 84 € à 280 €.
-    expect(page).toContain(`de ${2 * 7 * 6} € à ${2 * 7 * 20} €`);
+    // L'année est écrite : un tarif périmé se voit.
+    expect(page).toContain('Entrée du CHM en 2027');
+    expect(page).toMatch(/Été, du 25 juin au 29 août\s*20\s*€/);
+    expect(page).toContain('Prix indicatifs');
   });
 
   it('garde ses textes quand il n’y a aucune annonce', async () => {
@@ -123,5 +125,16 @@ describe('ResortPage', () => {
 
     expect(page).toContain('Où loger à Euronat');
     expect(page).not.toContain('en ligne aujourd');
+  });
+
+  it('replie les questions sans cacher les réponses à Google', async () => {
+    const page = await open('chm', [[]]);
+    const folds = [...page.querySelectorAll('cm-fold')];
+    const beach = folds.find((fold) => fold.textContent!.includes('La plage est-elle surveillée'));
+
+    expect(beach!.querySelector('details')!.hasAttribute('open')).toBe(false);
+    expect(beach!.textContent).toContain('En 2026, la Plage 1');
+    // La première règle est ouverte : on comprend que les autres s'ouvrent aussi.
+    expect(folds.filter((fold) => fold.querySelector('details[open]')).length).toBe(1);
   });
 });
