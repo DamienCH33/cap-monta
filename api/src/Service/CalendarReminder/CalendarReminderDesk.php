@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\CalendarReminder;
 
 use App\Entity\Accommodation;
+use App\Entity\User;
 use App\Repository\AccommodationRepository;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -12,13 +13,17 @@ use Psr\Clock\ClockInterface;
 
 /**
  * « Votre calendrier est-il à jour ? »: one email a month at most to an owner whose online
- * listing has lost its « Calendrier à jour » badge. He confirms in one click, without logging
- * in, or stops the reminders for good.
+ * listing has lost its « Calendrier à jour » badge, or has no rate to come. Both needs share
+ * the same email. He confirms his calendar in one click, without logging in, or stops the
+ * reminders for good.
  */
 final readonly class CalendarReminderDesk
 {
     /** « Rien n'a changé » answers this email, not one found again months later. */
     public const int CONFIRM_DAYS = 30;
+
+    /** Time left to add the rates before the first reminder about them. */
+    public const int RATES_GRACE_DAYS = 3;
 
     public function __construct(
         private AccommodationRepository $accommodations,
@@ -36,9 +41,8 @@ final readonly class CalendarReminderDesk
         $now = $this->clock->now();
         $sent = 0;
 
-        foreach ($this->staleByOwner($now) as $homes) {
-            $owner = $homes[0]->getOwner();
-            $this->mailer->remind($owner, $homes, $this->links->keyFor($owner, $now));
+        foreach ($this->toRemind($now) as ['owner' => $owner, 'stale' => $stale, 'unpriced' => $unpriced]) {
+            $this->mailer->remind($owner, $stale, $unpriced, $this->links->keyFor($owner, $now));
             $owner->markCalendarReminded($now);
             // One by one: if an email fails, those already written to are not written to again.
             $this->em->flush();
@@ -100,17 +104,25 @@ final readonly class CalendarReminderDesk
     }
 
     /**
-     * @return list<non-empty-list<Accommodation>>
+     * @return array<string, array{owner: User, stale: list<Accommodation>, unpriced: list<Accommodation>}> by owner id
      */
-    private function staleByOwner(\DateTimeImmutable $now): array
+    private function toRemind(\DateTimeImmutable $now): array
     {
         $byOwner = [];
         $limit = $now->modify(sprintf('-%d days', Accommodation::CALENDAR_FRESHNESS_DAYS));
+        $grace = $now->modify(sprintf('-%d days', self::RATES_GRACE_DAYS));
 
-        foreach ($this->accommodations->findToRemindAboutCalendar($limit) as $home) {
-            $byOwner[(string) $home->getOwner()->getId()][] = $home;
+        foreach ([
+            'stale' => $this->accommodations->findToRemindAboutCalendar($limit),
+            'unpriced' => $this->accommodations->findToRemindAboutRates($limit, $grace, $now->setTime(0, 0)),
+        ] as $need => $homes) {
+            foreach ($homes as $home) {
+                $owner = $home->getOwner();
+                $byOwner[(string) $owner->getId()] ??= ['owner' => $owner, 'stale' => [], 'unpriced' => []];
+                $byOwner[(string) $owner->getId()][$need][] = $home;
+            }
         }
 
-        return array_values($byOwner);
+        return $byOwner;
     }
 }

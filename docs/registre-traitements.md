@@ -36,7 +36,7 @@ publique (`/confidentialite`) doit dire la même chose que ce registre.
 
 | | |
 |---|---|
-| Finalité | Publier et gérer des logements, recevoir et traiter les demandes, garder les calendriers à jour (rappel par email une fois par mois au plus, lien d'arrêt dans chaque rappel, `app:calendars:remind`) |
+| Finalité | Publier et gérer des logements, recevoir et traiter les demandes, garder les calendriers et les tarifs à jour (rappel par email une fois par mois au plus, lien d'arrêt dans chaque rappel, `app:calendars:remind`) |
 | Base légale | Exécution du service (art. 6.1.b) |
 | Personnes concernées | Propriétaires |
 | Données | Email, mot de passe (haché), nom affiché, téléphone (facultatif), langue de la dernière connexion (pour les emails), réponse facultative à « Comment avez-vous connu Cap Monta ? » (un choix dans une liste, jamais de texte libre, compté pour savoir quel canal amène des propriétaires), date et version des CGU acceptées, date de l'accord facultatif pour l'usage des photos sur les réseaux sociaux (retirable dans « Mon profil »), dernière version des CGU annoncée par email, date du dernier rappel de calendrier et de son arrêt, parrainage (code d'invitation, propriétaire qui a invité, date de la première annonce, fin de la mise en avant sur l'accueil), logements (type, quartier — jamais l'adresse postale —, description, photos, tarifs, calendrier) |

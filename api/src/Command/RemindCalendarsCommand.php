@@ -11,10 +11,10 @@ use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * The round of the calendar reminders. Meant for the hourly cron job: an owner is written to
+ * The round of the calendar and rates reminders. Meant for the hourly cron job: an owner is written to
  * once a month at most, and in the daytime only.
  */
-#[AsCommand(name: 'app:calendars:remind', description: 'Rappelle aux propriétaires de vérifier leur calendrier (une fois par mois au plus)')]
+#[AsCommand(name: 'app:calendars:remind', description: 'Rappelle aux propriétaires de vérifier leur calendrier et d’ajouter leurs tarifs (une fois par mois au plus)')]
 final readonly class RemindCalendarsCommand
 {
     public const int FROM_HOUR = 10;
@@ -36,7 +36,7 @@ final readonly class RemindCalendarsCommand
             return 0;
         }
 
-        $io->success(sprintf('%d propriétaire(s) relancé(s) pour leur calendrier.', $this->desk->remind()));
+        $io->success(sprintf('%d propriétaire(s) relancé(s) pour leur calendrier ou leurs tarifs.', $this->desk->remind()));
 
         return 0;
     }

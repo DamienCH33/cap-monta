@@ -322,6 +322,7 @@ final class BookingRequestApiTest extends ApiTestCase
             \App\Message\RemindOwnerOfBookingRequest::class,
             \App\Message\RemindOwnerOfBookingRequest::class,
             \App\Message\LastReminderOfBookingRequest::class,
+            \App\Message\FinalHourReminderOfBookingRequest::class,
             \App\Message\ExpireBookingRequest::class,
         ], array_map(static fn ($envelope): string => $envelope->getMessage()::class, $sent));
         foreach ($sent as $envelope) {
@@ -400,6 +401,25 @@ final class BookingRequestApiTest extends ApiTestCase
         self::assertSame([], $request->remindersAt(), 'Too close to the last one.');
         self::assertLessThan($request->getExpiresAt(), $request->lastReminderAt());
         self::assertGreaterThan($request->getCreatedAt(), $request->lastReminderAt());
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('deadlines')]
+    public function testTheFinalHourReminderLeavesRoomAfterTheLastOne(string $arrival, ?string $expected): void
+    {
+        $home = $this->createAccommodation('bungalow-ocean');
+        $request = new \App\Entity\BookingRequest($home, new \DateTimeImmutable($arrival), new \DateTimeImmutable($arrival.' +7 days'), 2, 'Damien Chauveau', 'damien@example.com');
+        (new \ReflectionProperty($request, 'createdAt'))->setValue($request, new \DateTimeImmutable('2027-07-01 12:00'));
+        (new \ReflectionProperty($request, 'expiresAt'))->setValue($request, min(new \DateTimeImmutable('2027-07-04 12:00'), new \DateTimeImmutable($arrival)));
+
+        self::assertSame($expected, $request->finalHourReminderAt()?->format('Y-m-d H:i'));
+    }
+
+    /** @return iterable<string, array{string, ?string}> */
+    public static function deadlines(): iterable
+    {
+        yield '72 heures pour répondre' => ['2027-08-07', '2027-07-04 11:00'];
+        yield 'arrivée le lendemain, 12 heures pour répondre' => ['2027-07-02', '2027-07-01 23:00'];
+        yield 'quatre heures pour répondre : un seul rappel' => ['2027-07-01 16:00', null];
     }
 
     public function testWhatTheGuestTypesCannotAddAButtonToTheOwnersEmail(): void
@@ -592,7 +612,7 @@ final class BookingRequestApiTest extends ApiTestCase
         $accommodation->setDistrict($this->testDistrict());
         // A published listing needs a photo: an entity is enough, no file is read here.
         $accommodation->addPhoto(new Photo($accommodation, 1600, 1066));
-        $accommodation->publish();
+        $accommodation->publish(hasUpcomingRate: true);
         $this->em->persist($accommodation);
         $this->em->flush();
 

@@ -8,6 +8,7 @@ use App\Entity\Accommodation;
 use App\Entity\User;
 use App\Enum\AccommodationStatus;
 use App\Factory\AccommodationFactory;
+use App\Factory\PricePeriodFactory;
 use App\Tests\ApiTestCase;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -77,6 +78,45 @@ final class CalendarReminderApiTest extends ApiTestCase
         self::assertEmailAddressContains($this->onlyMail($this->remind()), 'To', 'alice@example.com');
     }
 
+    public function testAnOnlineListingWithoutAnUpcomingRateIsRemindedThreeDaysAfterItsCreation(): void
+    {
+        $this->listing($this->owner('alice@example.com'), 'pins', '2027-02-27', priced: false, created: '2027-02-27 11:00:00');
+        $this->listing($this->owner('bob@example.com'), 'dune', '2027-02-27', AccommodationStatus::Draft, priced: false);
+
+        self::assertSame([], $this->remind(), 'Two days: she may still be filling it in.');
+
+        static::mockTime('2027-03-02 12:00:00');
+        $mail = $this->onlyMail($this->remind());
+        self::assertEmailAddressContains($mail, 'To', 'alice@example.com');
+        self::assertSame('Ajoutez vos tarifs — Cap Monta', $mail->getSubject());
+        $text = (string) $mail->getTextBody();
+        self::assertMatchesRegularExpression('#/mon-espace/logements/pins/tarifs$#m', $text);
+        self::assertStringNotContainsString('Calendrier à jour', $text, 'Her calendar is fine: nothing to confirm.');
+        self::assertStringContainsString('Ajouter mes tarifs', (string) $mail->getHtmlBody());
+        self::assertSame([], $this->remind(), 'Once a month at most.');
+
+        // The link stops both reminders.
+        $this->post(1 === preg_match('#/calendrier-a-jour/([^/\s]+)/arreter$#m', $text, $matches) ? $matches[1] : self::fail('No link to stop.'), 'stop');
+        self::assertResponseStatusCodeSame(204);
+        static::mockTime('2027-05-02 12:00:00');
+        self::assertSame([], $this->remind());
+    }
+
+    public function testTheCalendarAndTheRatesShareOneEmail(): void
+    {
+        $owner = $this->owner('alice@example.com');
+        $this->listing($owner, 'pins', '2027-01-15');
+        $this->listing($owner, 'dune', '2027-02-20', priced: false);
+
+        $mail = $this->onlyMail($this->remind());
+
+        self::assertSame('Votre calendrier et vos tarifs — Cap Monta', $mail->getSubject());
+        $text = (string) $mail->getTextBody();
+        self::assertMatchesRegularExpression('#/mon-espace/logements/pins/calendrier$#m', $text);
+        self::assertMatchesRegularExpression('#/mon-espace/logements/dune/tarifs$#m', $text);
+        self::assertSame(2, substr_count($text, "\n- "));
+    }
+
     public function testNothingLeavesAtNight(): void
     {
         $this->listing($this->owner('alice@example.com'), 'pins', '2027-01-15');
@@ -128,7 +168,7 @@ final class CalendarReminderApiTest extends ApiTestCase
         return $owner;
     }
 
-    private function listing(User $owner, string $slug, ?string $checked, AccommodationStatus $status = AccommodationStatus::Published): Accommodation
+    private function listing(User $owner, string $slug, ?string $checked, AccommodationStatus $status = AccommodationStatus::Published, bool $priced = true, string $created = '2026-10-01'): Accommodation
     {
         $home = AccommodationFactory::createOne(['owner' => $owner, 'slug' => $slug, 'status' => $status]);
 
@@ -136,8 +176,16 @@ final class CalendarReminderApiTest extends ApiTestCase
             $home->markCalendarChecked(new \DateTimeImmutable($checked));
         }
         // The factory creates it "today": before the frozen date, like a real listing.
-        $this->em()->getConnection()->executeStatement("UPDATE accommodation SET created_at = '2026-10-01' WHERE slug = ?", [$slug]);
+        $this->em()->getConnection()->executeStatement('UPDATE accommodation SET created_at = ? WHERE slug = ?', [$created, $slug]);
         $this->em()->flush();
+
+        if ($priced) {
+            PricePeriodFactory::createOne([
+                'accommodation' => $home,
+                'startDate' => new \DateTimeImmutable('2027-04-01'),
+                'endDate' => new \DateTimeImmutable('2027-10-01'),
+            ]);
+        }
 
         return $home;
     }

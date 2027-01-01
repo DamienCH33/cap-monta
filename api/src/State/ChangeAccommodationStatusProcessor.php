@@ -12,11 +12,13 @@ use App\Exception\InvalidStatusTransitionException;
 use App\Exception\PublicationRefusedException;
 use App\Reference\TermsOfUse;
 use App\Repository\AccommodationRepository;
+use App\Repository\PricePeriodRepository;
 use App\Security\Voter\AccommodationVoter;
 use App\Service\Moderation\ModerationMailer;
 use App\Service\Photo\PhotoStorage;
 use App\Service\Referral\ReferralDesk;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
@@ -43,6 +45,8 @@ final readonly class ChangeAccommodationStatusProcessor implements ProcessorInte
         private EntityManagerInterface $em,
         private Security $security,
         private PhotoStorage $photos,
+        private PricePeriodRepository $rates,
+        private ClockInterface $clock,
         private ModerationMailer $moderation,
         private ReferralDesk $referrals,
         #[Target('moderation_alerts')] private RateLimiterFactoryInterface $alerts,
@@ -65,6 +69,7 @@ final readonly class ChangeAccommodationStatusProcessor implements ProcessorInte
 
         $transition = $operation->getExtraProperties()['transition'] ?? null;
         $wasOnline = $accommodation->isPublished();
+        $hasUpcomingRate = $this->rates->hasUpcoming($accommodation, $this->clock->now()->setTime(0, 0));
 
         // Listings already online stay there; going online needs the current terms.
         // An unconfirmed address is refused first, by publish().
@@ -75,7 +80,7 @@ final readonly class ChangeAccommodationStatusProcessor implements ProcessorInte
 
         try {
             if (self::PUBLISH === $transition) {
-                $accommodation->publish();
+                $accommodation->publish($hasUpcomingRate);
             } elseif (self::ARCHIVE === $transition) {
                 $accommodation->archive();
             } else {
@@ -101,7 +106,7 @@ final readonly class ChangeAccommodationStatusProcessor implements ProcessorInte
             $this->moderation->published($accommodation);
         }
 
-        return OwnerAccommodationResource::fromEntity($accommodation, $this->photos);
+        return OwnerAccommodationResource::fromEntity($accommodation, $this->photos, $hasUpcomingRate);
     }
 
     private function explain(PublicationRefusedException $e): string
@@ -115,6 +120,7 @@ final readonly class ChangeAccommodationStatusProcessor implements ProcessorInte
                 'description' => sprintf("Ajoutez une description d'au moins %d caractères.", Accommodation::MIN_DESCRIPTION_LENGTH),
                 'district' => 'Choisissez le quartier du logement.',
                 'photos' => 'Ajoutez au moins une photo.',
+                'rates' => 'Ajoutez au moins un tarif à venir, sur la page Tarifs du logement.',
             },
             $e->missing,
         ));

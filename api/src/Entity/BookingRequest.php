@@ -369,6 +369,14 @@ class BookingRequest
         return max($this->expiresAt->modify('-6 hours'), $this->createdAt->modify(sprintf('+%d seconds', max(0, $half))));
     }
 
+    /** One hour before the deadline; null when the last reminder has just left (request for the next day). */
+    public function finalHourReminderAt(): ?\DateTimeImmutable
+    {
+        $at = $this->expiresAt->modify('-1 hour');
+
+        return $at >= $this->lastReminderAt()->modify('+2 hours') ? $at : null;
+    }
+
     /** The stay has begun or is over: nothing can be accepted or cancelled any more. */
     public function hasStarted(\DateTimeImmutable $today): bool
     {

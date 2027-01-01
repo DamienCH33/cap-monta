@@ -82,6 +82,11 @@ final class OwnerRatesController
             return self::refuse('start', 'Cette période est passée : elle reste dans l’historique.', Response::HTTP_CONFLICT);
         }
 
+        // Like the last photo: what was needed to go online stays while the listing is online.
+        if ($accommodation->isPublished() && !$this->periods->hasUpcoming($accommodation, $this->today(), except: $period)) {
+            return self::refuse('start', 'Une annonce en ligne doit garder au moins un tarif à venir : modifiez celui-ci, ou ajoutez-en un autre avant de le supprimer.', Response::HTTP_CONFLICT);
+        }
+
         $this->em->remove($period);
         $this->em->flush();
 

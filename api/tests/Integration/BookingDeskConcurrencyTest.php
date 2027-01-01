@@ -32,7 +32,7 @@ final class BookingDeskConcurrencyTest extends KernelTestCase
         $owner->verifyEmail(new \DateTimeImmutable());
         $home = new Accommodation('bungalow-alice', Resort::Euronat, AccommodationType::Bungalow, 6, 3, 'Test accommodation with a description long enough to be published.', $owner);
         $home->addPhoto(new Photo($home, 1600, 1066));
-        $home->publish();
+        $home->publish(hasUpcomingRate: true);
         $arrival = new \DateTimeImmutable('today +30 days');
         $request = new BookingRequest($home, $arrival, $arrival->modify('+7 days'), 2, 'Jeanne', 'jeanne@example.com');
         $em->persist($owner);

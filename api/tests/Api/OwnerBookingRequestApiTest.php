@@ -304,6 +304,29 @@ final class OwnerBookingRequestApiTest extends WebTestCase
         self::assertCount($before + 2, self::getMailerMessages(), 'Too late: nothing more is sent.');
     }
 
+    public function testOneHourBeforeTheEndTheOwnerIsToldOnceMore(): void
+    {
+        $waiting = $this->request($this->home, 10, 17, 'Jeanne Martin');
+        $answered = $this->request($this->home, 20, 27, 'Paul Durand');
+        $this->login();
+        $this->client->request('POST', '/api/owner/booking-requests/'.$answered->getId()->toRfc4122().'/decline');
+
+        $handler = static::getContainer()->get(\App\MessageHandler\FinalHourReminderOfBookingRequestHandler::class);
+        $before = \count(self::getMailerMessages());
+
+        $handler(new \App\Message\FinalHourReminderOfBookingRequest($waiting->getId()->toRfc4122()));
+        $handler(new \App\Message\FinalHourReminderOfBookingRequest($answered->getId()->toRfc4122()));
+
+        $messages = \array_slice(self::getMailerMessages(), $before);
+        self::assertCount(1, $messages, 'The owner only, for the request still waiting.');
+        self::assertEmailAddressContains($messages[0], 'To', 'alice@example.com');
+        self::assertEmailHeaderSame($messages[0], 'Subject', 'Dernière heure : une demande va expirer — Cap Monta');
+
+        self::mockTime('+73 hours');
+        $handler(new \App\Message\FinalHourReminderOfBookingRequest($waiting->getId()->toRfc4122()));
+        self::assertCount($before + 1, self::getMailerMessages(), 'Too late: nothing more is sent.');
+    }
+
     public function testTheCommandCatchesUpWithLostMessages(): void
     {
         $late = $this->request($this->home, 10, 17, 'Jeanne Martin');
@@ -353,7 +376,7 @@ final class OwnerBookingRequestApiTest extends WebTestCase
     {
         $accommodation = new Accommodation($slug, Resort::Euronat, AccommodationType::Bungalow, 6, 3, 'Test accommodation with a description long enough to be published.', $owner);
         $accommodation->addPhoto(new Photo($accommodation, 1600, 1066));
-        $accommodation->publish();
+        $accommodation->publish(hasUpcomingRate: true);
         $this->em->persist($accommodation);
         $this->em->flush();
 

@@ -8,6 +8,7 @@ use App\Entity\Accommodation;
 use App\Entity\BookingRequest;
 use App\I18n\Translator;
 use App\Message\ExpireBookingRequest;
+use App\Message\FinalHourReminderOfBookingRequest;
 use App\Message\LastReminderOfBookingRequest;
 use App\Message\RemindOwnerOfBookingRequest;
 use App\Repository\BookingRequestRepository;
@@ -76,13 +77,16 @@ final class BookingRequestCreator
         $this->entityManager->persist($request);
         $this->entityManager->flush();
 
-        // Delivered later: reminders to the owner at 24 and 48 hours, a last one six hours
+        // Delivered later: reminders to the owner at 24 and 48 hours, then six hours and one hour
         // before the deadline, then the expiry. Each does nothing if he has answered.
         $id = $request->getId()->toRfc4122();
         foreach ($request->remindersAt() as $at) {
             $this->bus->dispatch(new RemindOwnerOfBookingRequest($id), [DelayStamp::delayUntil($at)]);
         }
         $this->bus->dispatch(new LastReminderOfBookingRequest($id), [DelayStamp::delayUntil($request->lastReminderAt())]);
+        if (null !== $finalHour = $request->finalHourReminderAt()) {
+            $this->bus->dispatch(new FinalHourReminderOfBookingRequest($id), [DelayStamp::delayUntil($finalHour)]);
+        }
         $this->bus->dispatch(new ExpireBookingRequest($id), [DelayStamp::delayUntil($request->getExpiresAt())]);
         $this->mailer->received($request);
         $this->editor->bookingReceived($request);

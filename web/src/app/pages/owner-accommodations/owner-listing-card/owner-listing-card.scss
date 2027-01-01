@@ -118,6 +118,26 @@
   font-size: 0.85rem;
 }
 
+.card__rates {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+
+  cm-icon {
+    margin-right: 0.3rem;
+    vertical-align: -0.15em;
+  }
+
+  span {
+    margin-right: 0.35rem;
+  }
+
+  a {
+    color: var(--blue);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
 // Les messages de l'API peuvent tenir sur plusieurs lignes (un manque par ligne).
 .card__message {
   white-space: pre-line;

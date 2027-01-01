@@ -11,7 +11,7 @@ namespace App\Exception;
 final class PublicationRefusedException extends \DomainException
 {
     /**
-     * @param list<'description'|'district'|'photos'> $missing
+     * @param list<'description'|'district'|'photos'|'rates'> $missing
      */
     private function __construct(
         string $message,
@@ -27,7 +27,7 @@ final class PublicationRefusedException extends \DomainException
     }
 
     /**
-     * @param list<'description'|'district'|'photos'> $missing
+     * @param list<'description'|'district'|'photos'|'rates'> $missing
      */
     public static function incomplete(array $missing): self
     {

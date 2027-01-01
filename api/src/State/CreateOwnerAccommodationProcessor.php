@@ -48,6 +48,6 @@ final readonly class CreateOwnerAccommodationProcessor implements ProcessorInter
         $accommodation = $this->creator->create($owner, $data);
         $this->em->flush();
 
-        return OwnerAccommodationResource::fromEntity($accommodation, $this->photos);
+        return OwnerAccommodationResource::fromEntity($accommodation, $this->photos, hasUpcomingRates: false);
     }
 }

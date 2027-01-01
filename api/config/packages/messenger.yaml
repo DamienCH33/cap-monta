@@ -22,6 +22,7 @@ framework:
             App\Message\ExpireBookingRequest: async
             App\Message\RemindOwnerOfBookingRequest: async
             App\Message\LastReminderOfBookingRequest: async
+            App\Message\FinalHourReminderOfBookingRequest: async
             # La lecture d'une annonce par l'IA ne se fait jamais pendant la requête du
             # propriétaire (ADR 027). Ses nouveaux essais sont gérés par le handler lui-même.
             App\Message\RunListingImport: async

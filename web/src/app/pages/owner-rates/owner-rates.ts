@@ -2,12 +2,13 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, Observable, of } from 'rxjs';
 
 import { apiErrorMessage } from '../../core/http/api-error';
 import { typeLabel } from '../../core/models/accommodation';
+import { OwnerAccommodation } from '../../core/models/owner-accommodation';
 import {
   byYear,
   nextPeriodDates,
@@ -47,11 +48,26 @@ interface Draft {
 })
 export class OwnerRates {
   private readonly service = inject(OwnerRatesService);
+  private readonly accommodations = inject(OwnerAccommodationService);
+  private readonly flash = inject(OwnerFlash);
+  private readonly router = inject(Router);
 
   readonly slug = inject(ActivatedRoute).snapshot.paramMap.get('slug') ?? '';
 
   readonly rates = signal<Rates | null>(null);
-  readonly title = signal('');
+  private readonly listing = signal<OwnerAccommodation | null>(null);
+
+  readonly title = computed(() => {
+    const item = this.listing();
+
+    return null === item
+      ? ''
+      : `${typeLabel(item.type)} · ${item.district ?? ('chm' === item.resort ? 'CHM Montalivet' : 'Euronat')}`;
+  });
+
+  /** Brouillon ou annonce retirée : avec un tarif à venir, on peut la publier d'ici. */
+  readonly offline = computed(() => 'published' !== (this.listing()?.status ?? 'published'));
+
   readonly loadFailed = signal(false);
   readonly draft = signal<Draft | null>(null);
   readonly saving = signal(false);
@@ -87,18 +103,13 @@ export class OwnerRates {
       noindex: true,
     });
 
-    inject(OwnerAccommodationService)
-      .get(this.slug)
-      .subscribe({
-        next: (item) =>
-          this.title.set(
-            `${typeLabel(item.type)} · ${item.district ?? ('chm' === item.resort ? 'CHM Montalivet' : 'Euronat')}`,
-          ),
-        error: () => undefined,
-      });
+    this.accommodations.get(this.slug).subscribe({
+      next: (item) => this.listing.set(item),
+      error: () => undefined,
+    });
 
-    // Arrivée depuis l'import d'annonce : « tarifs ajoutés ».
-    const flash = inject(OwnerFlash).take();
+    // Arrivée depuis l'import (« tarifs ajoutés ») ou le formulaire (« ajoutez un tarif »).
+    const flash = this.flash.take();
     if (flash?.slug === this.slug) {
       this.notice.set(flash.message);
     }
@@ -186,9 +197,11 @@ export class OwnerRates {
     this.run(request, () => {
       this.draft.set(null);
       this.notice.set(
-        null === draft.id
-          ? $localize`:@@owner.rates.notice-added:Période ajoutée : elle apparaît déjà sur votre annonce.`
-          : $localize`:@@owner.rates.notice-updated:Période modifiée.`,
+        null !== draft.id
+          ? $localize`:@@owner.rates.notice-updated:Période modifiée.`
+          : this.offline()
+            ? $localize`:@@owner.rates.notice-added-offline:Période ajoutée.`
+            : $localize`:@@owner.rates.notice-added:Période ajoutée : elle apparaît déjà sur votre annonce.`,
       );
     });
   }
@@ -219,6 +232,33 @@ export class OwnerRates {
           ? $localize`:@@owner.rates.copy-none:Rien à recopier : les dates de ${to}:toYear: sont déjà couvertes.`
           : done + (skipped ? ` ${ignored}` : ''),
       );
+    });
+  }
+
+  /** Le dernier pas quand il ne manquait que le tarif. */
+  publish(): void {
+    this.saving.set(true);
+    this.error.set(null);
+    this.notice.set(null);
+
+    this.accommodations.publish(this.slug).subscribe({
+      next: () => {
+        this.flash.set({
+          slug: this.slug,
+          message: $localize`:@@owner.listings.success-published:Votre annonce est en ligne.`,
+          tone: 'ok',
+        });
+        void this.router.navigate(['/mon-espace/logements']);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.saving.set(false);
+        this.error.set(
+          apiErrorMessage(
+            error,
+            $localize`:@@owner.listings.action-failed:L'opération n'a pas abouti. Réessayez.`,
+          ),
+        );
+      },
     });
   }
 

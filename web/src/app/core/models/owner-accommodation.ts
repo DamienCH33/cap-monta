@@ -24,6 +24,8 @@ export interface OwnerAccommodation {
   calendarCheckedAt: string | null;
   /** Vérifié il y a moins de 30 jours : le badge « Calendrier à jour » s'affiche. */
   calendarUpToDate: boolean;
+  /** Au moins un tarif en cours ou à venir : sans lui, pas de prix affiché ni de publication. */
+  hasUpcomingRates: boolean;
 }
 
 /** « vérifié aujourd'hui », « vérifié il y a 34 jours », « jamais vérifié ». */

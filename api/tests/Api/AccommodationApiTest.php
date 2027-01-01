@@ -239,7 +239,7 @@ final class AccommodationApiTest extends ApiTestCase
         // A published listing needs a photo: an entity is enough, no file is read here.
         $accommodation->addPhoto(new Photo($accommodation, 1600, 1066));
         if ($published) {
-            $accommodation->publish();
+            $accommodation->publish(hasUpcomingRate: true);
         }
         $this->em->persist($accommodation);
         $this->em->flush();

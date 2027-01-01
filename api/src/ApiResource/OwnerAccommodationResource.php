@@ -106,6 +106,8 @@ final class OwnerAccommodationResource
         public string $petsPolicy = 'on_request',
         /** @var array<string, int|string|null> */
         public array $terms = [],
+        /** False: no price to show, and nothing to publish with. */
+        public bool $hasUpcomingRates = false,
     ) {
     }
 
@@ -113,7 +115,7 @@ final class OwnerAccommodationResource
      * The storage only gives the photos their public addresses: they change with it
      * (local disk in development, object storage in production).
      */
-    public static function fromEntity(Accommodation $accommodation, PhotoStorage $storage): self
+    public static function fromEntity(Accommodation $accommodation, PhotoStorage $storage, bool $hasUpcomingRates): self
     {
         return new self(
             $accommodation->getSlug(),
@@ -138,6 +140,7 @@ final class OwnerAccommodationResource
             $accommodation->isCalendarUpToDate(new \DateTimeImmutable()),
             $accommodation->getPetsPolicy()->value,
             $accommodation->getTerms()->toArray(),
+            $hasUpcomingRates,
         );
     }
 }

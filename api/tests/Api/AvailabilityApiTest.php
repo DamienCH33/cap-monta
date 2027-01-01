@@ -137,7 +137,7 @@ final class AvailabilityApiTest extends WebTestCase
         $accommodation->setDistrict($this->testDistrict());
         // A published listing needs a photo: an entity is enough, no file is read here.
         $accommodation->addPhoto(new Photo($accommodation, 1600, 1066));
-        $accommodation->publish();
+        $accommodation->publish(hasUpcomingRate: true);
         $this->em->persist($accommodation);
         $this->em->flush();
 

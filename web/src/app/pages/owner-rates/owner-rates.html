@@ -155,8 +155,8 @@
       </section>
     } @empty {
       <p class="rates-page__empty" i18n="@@owner.rates.empty">
-        Aucun tarif pour l'instant : les demandes arrivent avec un prix « à convenir ». Ajoutez vos
-        périodes, votre annonce affichera un prix « à partir de » dans la recherche.
+        Aucun tarif à venir pour l'instant. Il en faut au moins un pour mettre une annonce en ligne
+        : elle affichera un prix « à partir de » dans la recherche.
       </p>
     }
 
@@ -293,6 +293,24 @@
       <button type="button" class="button rates-page__add" (click)="add()" i18n="@@owner.rates.add">
         + Ajouter une période
       </button>
+    }
+
+    @if (offline() && upcoming().length && !draft()) {
+      <section class="copy copy--publish">
+        <p class="copy__text" i18n="@@owner.rates.publish-text">
+          <strong>Votre annonce n'est pas en ligne.</strong>
+          Elle a maintenant un tarif : vous pouvez la publier.
+        </p>
+        <button
+          type="button"
+          class="button"
+          [disabled]="saving()"
+          (click)="publish()"
+          i18n="@@owner.form.action.publish"
+        >
+          Publier l'annonce
+        </button>
+      </section>
     }
 
     @if (past().length) {

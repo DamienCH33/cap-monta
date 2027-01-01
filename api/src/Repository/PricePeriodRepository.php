@@ -65,6 +65,40 @@ class PricePeriodRepository extends ServiceEntityRepository
     }
 
     /**
+     * A rate still to come, or running. $except: the period about to be deleted.
+     */
+    public function hasUpcoming(Accommodation $accommodation, \DateTimeImmutable $from, ?PricePeriod $except = null): bool
+    {
+        return [] !== array_filter(
+            $this->findUpcoming($accommodation, $from),
+            static fn (PricePeriod $period): bool => $period !== $except,
+        );
+    }
+
+    /**
+     * Among these accommodations, those with a rate still to come: one query for a whole list.
+     *
+     * @param list<Accommodation> $accommodations
+     *
+     * @return list<string> their slugs
+     */
+    public function slugsWithUpcoming(array $accommodations, \DateTimeImmutable $from): array
+    {
+        /** @var list<string> $slugs */
+        $slugs = $this->createQueryBuilder('p')
+            ->select('DISTINCT a.slug')
+            ->join('p.accommodation', 'a')
+            ->andWhere('a IN (:accommodations)')
+            ->andWhere('p.endDate > :from')
+            ->setParameter('accommodations', $accommodations)
+            ->setParameter('from', $from, Types::DATE_IMMUTABLE)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return $slugs;
+    }
+
+    /**
      * Every period of the accommodation, oldest first.
      *
      * @return list<PricePeriod>
