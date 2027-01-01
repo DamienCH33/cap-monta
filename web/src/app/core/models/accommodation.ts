@@ -1,3 +1,4 @@
+import { currentLang } from '../i18n/lang';
 import { DistrictArea } from './district';
 import { StayTerms } from './stay-terms';
 
@@ -75,6 +76,21 @@ const TYPE_LABELS: Record<string, string> = {
 
 export function typeLabel(type: string): string {
   return TYPE_LABELS[type] ?? $localize`:@@type.other:Logement`;
+}
+
+const TYPE_PLURALS: Record<string, string> = {
+  mobile_home: $localize`:@@type.mobile_home.plural:Mobil-homes`,
+  bungalow: $localize`:@@type.bungalow.plural:Bungalows`,
+  caravan: $localize`:@@type.caravan.plural:Caravanes`,
+  chalet: $localize`:@@type.chalet.plural:Chalets`,
+  studio: $localize`:@@type.studio.plural:Studios`,
+};
+
+/** « 10 mobil-homes » dans une phrase. En allemand, un nom garde sa majuscule. */
+export function typeCount(type: string, count: number): string {
+  const label = (count > 1 ? TYPE_PLURALS[type] : null) ?? typeLabel(type);
+
+  return `${count} ${'de' === currentLang() ? label : label.toLowerCase()}`;
 }
 
 /** « Mobil-home · Pins », ou le type seul quand le quartier n'est pas connu. */

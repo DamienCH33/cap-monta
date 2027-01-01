@@ -3,7 +3,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { Accommodation, typeLabel } from '../../core/models/accommodation';
+import { currentLangOption } from '../../core/i18n/lang';
+import { Accommodation, typeCount } from '../../core/models/accommodation';
 import { District } from '../../core/models/district';
 import { ResortKey } from '../../core/models/search-filters';
 import { euros } from '../../core/models/stay-terms';
@@ -44,9 +45,7 @@ export class ResortPage implements OnInit {
   readonly people = computed(() => {
     const counts = this.homes().map((home) => home.maxCapacity);
 
-    return counts.length
-      ? [...new Set([Math.min(...counts), Math.max(...counts)])].join(' à ')
-      : '';
+    return counts.length ? [...new Set([Math.min(...counts), Math.max(...counts)])].join('–') : '';
   });
 
   /** « 10 mobil-homes et 8 bungalows », compté sur les annonces en ligne. */
@@ -56,10 +55,9 @@ export class ResortPage implements OnInit {
       counts.set(home.type, (counts.get(home.type) ?? 0) + 1);
     }
 
-    return [...counts]
-      .sort((a, b) => b[1] - a[1])
-      .map(([type, count]) => `${count} ${typeLabel(type).toLowerCase()}${count > 1 ? 's' : ''}`)
-      .join(' et ');
+    return new Intl.ListFormat(currentLangOption().tag).format(
+      [...counts].sort((a, b) => b[1] - a[1]).map(([type, count]) => typeCount(type, count)),
+    );
   });
 
   /** Les premiers prix affichés par les propriétaires : calculés, jamais écrits à l'avance. */
@@ -93,18 +91,24 @@ export class ResortPage implements OnInit {
       title: this.content.seoTitle,
       description: this.content.seoDescription,
       path: this.content.path,
-      frenchOnly: true,
     });
+    const site = environment.siteUrl + currentLangOption().prefix;
+
     this.seo.setJsonLd({
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${environment.siteUrl}/` },
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: $localize`:@@crumbs.home:Accueil`,
+          item: `${site}/`,
+        },
         {
           '@type': 'ListItem',
           position: 2,
           name: this.content.seoTitle,
-          item: `${environment.siteUrl}${this.content.path}`,
+          item: `${site}${this.content.path}`,
         },
       ],
     });

@@ -216,14 +216,16 @@ app.get('/llms.txt', (_request, response) => {
  */
 app.get('/sitemap.xml', async (_request, response) => {
   // Pages traduites : une entrée par langue, avec les alternatives hreflang.
-  const paths = ['/', '/recherche', '/comment-ca-marche', '/proprietaire', '/proprietaire/guide'];
-  // Pages des domaines et pages légales : en français seulement.
-  const frenchOnly = [
+  const paths = [
+    '/',
     ...Object.values(RESORT_PATHS),
-    '/mentions-legales',
-    '/conditions-generales',
-    '/confidentialite',
+    '/recherche',
+    '/comment-ca-marche',
+    '/proprietaire',
+    '/proprietaire/guide',
   ];
+  // Pages légales : en français seulement.
+  const frenchOnly = ['/mentions-legales', '/conditions-generales', '/confidentialite'];
   // Seulement pour les logements : une date devinée pour les autres ferait ignorer toutes les dates.
   const lastmod = new Map<string, string>();
 

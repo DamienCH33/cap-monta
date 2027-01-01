@@ -116,17 +116,15 @@
 
     <cm-pagination [page]="page()" [totalPages]="totalPages()" />
 
-    <p class="district__actions">
-      <button
-        type="button"
-        class="district__cta"
-        (click)="searchHere(quartier)"
-        i18n="@@district.search-here"
-      >
-        Chercher ici sur vos dates
-      </button>
-      <cm-resort-link [resort]="quartier.resort" />
-    </p>
+    <button
+      type="button"
+      class="district__cta"
+      (click)="searchHere(quartier)"
+      i18n="@@district.search-here"
+    >
+      Chercher ici sur vos dates
+    </button>
+    <cm-resort-link [resort]="quartier.resort" />
 
     @if (elsewhere().length > 0) {
       <section class="neighbours" aria-labelledby="elsewhere-title">

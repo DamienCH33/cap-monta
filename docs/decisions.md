@@ -466,15 +466,16 @@ C'est le score de référence de l'import, et il reste la référence : deux dé
 
 ## 039 — Une page par domaine, sans doublon (01/01/2027)
 
-**Contexte.** L'accueil parle des deux domaines à la fois, et rien sur le site n'expliquait le « séjour chez », les règles d'accès, les plages surveillées ou la venue en train. Google a laissé de côté une bonne partie des pages déjà lues : en ajouter qui se répètent ferait pire.
+**Contexte.** L'accueil parle des deux domaines à la fois, et rien sur le site n'expliquait l'entrée à payer au domaine en plus de la location, les règles d'accès, les plages surveillées ou la venue en train. Google a laissé de côté une bonne partie des pages déjà lues : en ajouter qui se répètent ferait pire.
 
 **Décision.**
-- Deux pages, **`/location-chm-montalivet`** et **`/location-euronat`**, en français seulement pour commencer. Elles ne redisent pas ce que le site dit déjà : trois annonces, puis un bouton vers la recherche ; un lien vers « Comment ça marche ».
+- Deux pages, **`/location-chm-montalivet`** et **`/location-euronat`**, dans les quatre langues du site. Elles ne redisent pas ce que le site dit déjà : trois annonces, puis un bouton vers la recherche ; un lien vers « Comment ça marche ».
 - Chaque fait vient du site officiel du domaine ou des annonces (sources et date en bas de page). Ce qui change chaque année porte son année.
+- On écrit « frais d'entrée », les mots des propriétaires, pas « séjour chez » : ce terme du CHM ne dit rien à un vacancier, il est expliqué une fois. Les montants (6 € à 20 € par personne et par nuit) viennent des annonces.
 - Le nombre d'annonces, les types et les prix sont **calculés**, jamais écrits dans le texte.
 - Depuis une annonce, le lien **s'ouvre à côté** : la demande commencée n'est pas perdue.
 - Le bouton des pages quartier vers la recherche n'est plus un lien : il créait une adresse `/recherche?quartier=…` par quartier et par langue, pour la même page.
 - Sitemap : `lastmod` pour les logements seulement, la seule date connue avec certitude. `llms.txt` résume le site pour les assistants.
 - Deux logements semblables et sans nom gardent le même titre : pas de numéro (retiré par la PR #25), c'est le nom donné par le propriétaire (décision 037) qui les distingue.
 
-**À relire chaque année** : dates de surveillance des plages, piscine et thalasso d'Euronat, ligne de bus (`web/src/app/pages/resort/resort-content.ts`).
+**À relire chaque année** : frais d'entrée, dates de surveillance des plages, piscine et thalasso d'Euronat, ligne de bus (`web/src/app/pages/resort/resort-content.ts`).

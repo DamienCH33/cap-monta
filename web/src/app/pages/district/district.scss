@@ -60,16 +60,9 @@
     color: var(--text-secondary);
   }
 
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 22px;
-    align-items: center;
-    margin: 28px 0 0;
-  }
-
   &__cta {
     display: inline-block;
+    margin-top: 28px;
     padding: 13px 22px;
     font-family: inherit;
     font-size: 15px;

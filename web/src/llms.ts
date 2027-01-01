@@ -13,7 +13,7 @@ Une demande n'est pas une réservation : le propriétaire répond sous 72 heures
 
 ## Louer
 
-- [Location au CHM Montalivet](${siteUrl}${RESORT_PATHS.chm}) : quartiers, « séjour chez », règles d'accès, venir sans voiture
+- [Location au CHM Montalivet](${siteUrl}${RESORT_PATHS.chm}) : quartiers, frais d'entrée, règles d'accès, venir sans voiture
 - [Location à Euronat](${siteUrl}${RESORT_PATHS.euronat}) : villages, plages, règles d'accès, différences avec le CHM
 - [Tous les logements](${siteUrl}/recherche) : annonces, dates libres et tarifs des propriétaires
 - [Comment ça marche](${siteUrl}/comment-ca-marche) : la demande, la réponse, le paiement

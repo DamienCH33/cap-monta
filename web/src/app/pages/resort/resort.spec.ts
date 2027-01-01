@@ -110,6 +110,14 @@ describe('ResortPage', () => {
     expect(page.querySelector('a[href="/quartier/verdure"]')).toBeNull();
   });
 
+  it("dit ce que l'entrée du CHM ajoute à la location", async () => {
+    const page = text(await open('chm', [[]]));
+
+    expect(page).toContain('L’entrée du CHM se paie en plus de la location');
+    // 2 personnes, 7 nuits, de 6 € à 20 € : 84 € à 280 €.
+    expect(page).toContain(`de ${2 * 7 * 6} € à ${2 * 7 * 20} €`);
+  });
+
   it('garde ses textes quand il n’y a aucune annonce', async () => {
     const page = text(await open('euronat', [[]]));
 
