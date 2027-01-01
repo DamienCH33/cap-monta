@@ -11,7 +11,9 @@ f=$(ls -1t backups/*.dump 2>/dev/null | head -1 || true)
 docker rm -f "$NAME" >/dev/null 2>&1 || true
 trap 'docker rm -f "$NAME" >/dev/null 2>&1 || true' EXIT
 docker run -d --name "$NAME" -e POSTGRES_PASSWORD=restore -e POSTGRES_DB=restore "$IMAGE" >/dev/null
-for _ in $(seq 1 30); do docker exec "$NAME" pg_isready -U postgres -d restore >/dev/null 2>&1 && break; sleep 1; done
+# Par le réseau (-h) : pendant son initialisation, Postgres répond déjà sur le socket local alors
+# que la base « restore » n'existe pas encore.
+for _ in $(seq 1 30); do docker exec "$NAME" pg_isready -h 127.0.0.1 -U postgres -d restore >/dev/null 2>&1 && break; sleep 1; done
 
 docker exec -i "$NAME" pg_restore -U postgres -d restore --no-owner --no-acl --exit-on-error < "$f"
 docker exec "$NAME" psql -U postgres -d restore -c \

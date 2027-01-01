@@ -204,7 +204,6 @@
     "fiche.heading": "{$type} {$people}{$rooms}",
     "seo.fiche.bedroom.one": "{$count} chambre",
     "seo.fiche.bedroom.other": "{$count} chambres",
-    "seo.fiche.number": "(n° {$number})",
     "seo.fiche.missing-title": "Logement introuvable",
     "seo.fiche.missing-description": "Ce logement n’est plus en ligne. Voir les autres logements disponibles.",
     "seo.fiche.price": "À partir de {$price} la semaine.",

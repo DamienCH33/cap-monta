@@ -10,7 +10,7 @@ import {
   petsPolicyLabel,
   typeLabel,
 } from '../../core/models/accommodation';
-import { amenityLabel } from '../../core/models/search-filters';
+import { AMENITIES, amenityLabel } from '../../core/models/search-filters';
 import { byProximity } from '../../core/models/district-summary';
 import { Availability, BusyPeriod } from '../../core/models/availability';
 import { AccommodationService } from '../../core/services/accommodation';
@@ -169,16 +169,6 @@ export class AccommodationPage implements OnInit {
     }`;
   }
 
-  /**
-   * « (n° 2) », lu à la fin de l'adresse : deux logements du même type, au même endroit, auraient
-   * le même titre et le même résumé dans Google, qui n'en garderait qu'un.
-   */
-  private number(logement: Accommodation): string {
-    const found = /-personnes-(\d+)$/.exec(logement.slug)?.[1];
-
-    return found ? ' ' + $localize`:@@seo.fiche.number:(n° ${found}:number:)` : '';
-  }
-
   /** « Mobil-home Europa » : le début du texte alternatif de chaque photo. */
   photoLabel(logement: Accommodation): string {
     return [typeLabel(logement.type), logement.district].filter(Boolean).join(' ');
@@ -297,15 +287,16 @@ export class AccommodationPage implements OnInit {
       ? ' ' +
         $localize`:@@seo.fiche.price:À partir de ${euros(logement.priceFrom)}:price: la semaine.`
       : '';
-    const name =
-      $localize`:@@seo.fiche.title:${type}:type: ${logement.maxCapacity}:count: pers.${this.rooms(logement)}:rooms: à ${place}:place:` +
-      this.number(logement);
+    // Ce que les voyageurs filtrent, et ce qui distingue deux logements par ailleurs semblables.
+    const labels = AMENITIES.filter(
+      ({ key, filter }) => filter && logement.amenities.includes(key),
+    ).map(({ label }) => label);
+    const equipment = labels.length ? ` ${labels.join(' · ')}.` : '';
+    const name = $localize`:@@seo.fiche.title:${type}:type: ${logement.maxCapacity}:count: pers.${this.rooms(logement)}:rooms: à ${place}:place:`;
 
     this.seo.apply({
       title: name,
-      description:
-        $localize`:@@seo.fiche.description:${type}:type: à louer à ${place}:place:, ${this.resortKind(logement)}:kind: : ${facts}:facts:.${price}:price: Disponibilités à jour.` +
-        this.number(logement),
+      description: $localize`:@@seo.fiche.description:${type}:type: à louer à ${place}:place:, ${this.resortKind(logement)}:kind: : ${facts}:facts:.${price + equipment}:price: Disponibilités à jour.`,
       path: `/logement/${logement.slug}`,
       // La couverture sert d'aperçu quand le lien est partagé (Facebook, WhatsApp…).
       image: logement.cover?.url,

@@ -137,7 +137,6 @@
     "seo.fiche.people": "{$count} personen",
     "seo.fiche.price": "Vanaf {$price} per week.",
     "seo.fiche.title": "{$type} voor {$count} pers.{$rooms} op {$place}",
-    "seo.fiche.number": "(nr. {$number})",
     "seo.fiche.description": "{$type} te huur op {$place}, {$kind}: {$facts}.{$price} Actuele beschikbaarheid.",
     "booking.sent-title": "Aanvraag verstuurd",
     "booking.sent-text": " De eigenaar heeft 72 uur om te antwoorden. Er is net een bevestigingsmail verstuurd naar {$INTERPOLATION}, met een link om je aanvraag te volgen of te annuleren.",
