@@ -1,0 +1,169 @@
+<div class="container">
+  <nav class="crumbs" aria-label="Fil d'Ariane">
+    <a routerLink="/">Accueil</a>
+    <span aria-hidden="true">›</span>
+    <span>{{ content.seoTitle }}</span>
+  </nav>
+
+  <header class="intro">
+    <div>
+      <p class="resort__kicker">Domaine naturiste</p>
+      <h1 class="resort__title">{{ content.title }}</h1>
+      @for (paragraph of content.intro; track paragraph) {
+        <p class="resort__text">{{ paragraph }}</p>
+      }
+    </div>
+    <cm-site-photo
+      class="intro__photo"
+      [slot]="content.photo"
+      sizes="(max-width: 799px) 100vw, 440px"
+      [decorative]="true"
+      [eager]="true"
+    />
+  </header>
+
+  @if (total()) {
+    <section class="block" aria-labelledby="homes-title">
+      <h2 id="homes-title" class="block__title">
+        @if (1 === total()) {
+          Le logement en ligne aujourd'hui
+        } @else {
+          Les {{ total() }} logements en ligne aujourd'hui
+        }
+      </h2>
+      <p class="resort__text">
+        {{ types() }}, pour {{ people() }} personnes.
+        @if (prices(); as price) {
+          Les premiers prix vont de {{ price.min }} à {{ price.max }} la semaine, pour les
+          {{ price.count }} logements qui affichent leurs tarifs. C'est leur période la moins chère
+          : l'été coûte plus.
+        }
+      </p>
+      <div class="results">
+        @for (home of shown(); track home.slug) {
+          <cm-accommodation-card [accommodation]="home" />
+        }
+      </div>
+      @if (total() > shown().length) {
+        <a
+          class="resort__cta"
+          routerLink="/recherche"
+          [queryParams]="{ domaine: resort }"
+          rel="nofollow"
+          >Voir les {{ total() }} logements</a
+        >
+      }
+    </section>
+  }
+
+  <section class="block" aria-labelledby="zones-title">
+    <h2 id="zones-title" class="block__title">{{ content.zonesTitle }}</h2>
+    <p class="resort__text">{{ content.zonesLead }}</p>
+    <div class="zones">
+      @for (zone of zones(); track zone.title) {
+        <article class="zone">
+          <h3 class="zone__title">{{ zone.title }}</h3>
+          <p class="zone__text">{{ zone.text }}</p>
+          @if (zone.districts.length) {
+            <div class="zone__links">
+              @for (district of zone.districts; track district.slug) {
+                <a [routerLink]="['/quartier', district.slug]"
+                  >{{ district.name }} · {{ district.accommodationCount }}</a
+                >
+              }
+            </div>
+          }
+        </article>
+      }
+    </div>
+  </section>
+
+  @for (section of content.sections; track section.title) {
+    <section class="block">
+      <h2 class="block__title">{{ section.title }}</h2>
+      @for (paragraph of section.paragraphs; track paragraph) {
+        <p class="resort__text">{{ paragraph }}</p>
+      }
+      @if (section.points; as points) {
+        <dl class="facts">
+          @for (point of points; track point.term) {
+            <div class="facts__row">
+              <dt>{{ point.term }}</dt>
+              <dd>{{ point.text }}</dd>
+            </div>
+          }
+        </dl>
+      }
+    </section>
+  }
+
+  @if (comparison.length) {
+    <section class="block" aria-labelledby="comparison-title">
+      <h2 id="comparison-title" class="block__title">CHM Montalivet ou Euronat ?</h2>
+      <table class="comparison">
+        <thead>
+          <tr>
+            <td></td>
+            <th scope="col">CHM</th>
+            <th scope="col">Euronat</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of comparison; track row.label) {
+            <tr>
+              <th scope="row">{{ row.label }}</th>
+              <td>{{ row.chm }}</td>
+              <td>{{ row.euronat }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+
+  <section class="block" aria-labelledby="how-title">
+    <h2 id="how-title" class="block__title">Comment réserver</h2>
+    <ol class="booking">
+      <li>
+        <b>Vous choisissez.</b> Chaque annonce montre les dates libres et les tarifs du
+        propriétaire.
+      </li>
+      <li>
+        <b>Vous envoyez une demande.</b> C'est gratuit, et ce n'est pas encore une réservation.
+      </li>
+      <li>
+        <b>Le propriétaire vous répond sous 72&nbsp;heures.</b> Vous réglez ensuite directement avec
+        lui : aucun paiement ne passe par Cap Monta.
+      </li>
+    </ol>
+  </section>
+
+  <section class="block" aria-labelledby="faq-title">
+    <h2 id="faq-title" class="block__title">Questions fréquentes</h2>
+    @for (item of content.faq; track item.question) {
+      <h3 class="question">{{ item.question }}</h3>
+      <p class="resort__text question__answer">{{ item.answer }}</p>
+    }
+  </section>
+
+  <aside class="owner">
+    <div>
+      <h2 class="owner__title">Vous louez votre logement ici ?</h2>
+      <p>Publiez votre annonce gratuitement, sans commission.</p>
+    </div>
+    <a class="resort__cta" routerLink="/proprietaire">Publier mon logement</a>
+  </aside>
+
+  <p class="resort__other">
+    À voir aussi&nbsp;: <a [routerLink]="other.path">{{ other.seoTitle }}</a>
+  </p>
+
+  <p class="sources">
+    Informations lues le 1er&nbsp;janvier 2027 sur les sites officiels&nbsp;:
+    @for (source of content.sources; track source.url; let last = $last) {
+      <a [href]="source.url" target="_blank" rel="noopener">{{ source.label }}</a
+      >{{ last ? '.' : ', ' }}
+    }
+    Les règles peuvent changer : en cas de doute, demandez au domaine.
+  </p>
+</div>

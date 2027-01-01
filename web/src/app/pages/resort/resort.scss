@@ -1,0 +1,286 @@
+// Page d'un domaine (CHM, Euronat) : même style que la page quartier.
+:host {
+  display: block;
+  padding: 24px 0 64px;
+  background: var(--surface-0);
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-size: 14px;
+  color: var(--text-secondary);
+
+  a {
+    color: inherit;
+  }
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  gap: 40px;
+  align-items: center;
+
+  &__photo {
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: 18px;
+  }
+}
+
+.resort {
+  &__kicker {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 4vw, 2.7rem);
+    font-weight: 500;
+    line-height: 1.08;
+  }
+
+  &__text {
+    max-width: 62ch;
+    margin: 14px 0 0;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--text-secondary);
+  }
+
+  &__cta {
+    display: inline-block;
+    margin-top: 28px;
+    padding: 13px 22px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;
+    background: var(--ocean);
+    border-radius: 999px;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--blue);
+    }
+  }
+
+  &__other {
+    margin: 32px 0 0;
+
+    a {
+      color: var(--blue);
+    }
+  }
+}
+
+.block {
+  margin-top: 48px;
+
+  &__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3vw, 1.9rem);
+    font-weight: 500;
+    line-height: 1.15;
+  }
+}
+
+.results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 28px 22px;
+  margin-top: 24px;
+}
+
+.zones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.zone {
+  padding: 20px;
+  background: var(--surface-2);
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--border);
+
+  &__title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  &__text {
+    margin: 8px 0 0;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+
+    a {
+      padding: 8px 14px;
+      font-size: 15px;
+      color: var(--text-primary);
+      text-decoration: none;
+      border-radius: 999px;
+      box-shadow: inset 0 0 0 1px var(--border-strong);
+
+      &:hover,
+      &:focus-visible {
+        color: var(--blue);
+        box-shadow: inset 0 0 0 1px currentColor;
+      }
+    }
+  }
+}
+
+.facts {
+  margin: 20px 0 0;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--border);
+
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(160px, 260px) 1fr;
+    gap: 4px 20px;
+    padding: 14px 18px;
+
+    & + & {
+      border-top: 1px solid var(--border);
+    }
+
+    dt {
+      font-weight: 700;
+    }
+
+    dd {
+      margin: 0;
+      line-height: 1.55;
+      color: var(--text-secondary);
+
+      &::first-letter {
+        text-transform: uppercase;
+      }
+    }
+  }
+}
+
+.comparison {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.45;
+
+  th,
+  td {
+    padding: 12px 10px 12px 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody th {
+    width: 30%;
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+}
+
+.booking {
+  max-width: 62ch;
+  margin: 16px 0 0;
+  padding-left: 22px;
+  list-style: decimal;
+  font-size: 17px;
+  line-height: 1.65;
+
+  li + li {
+    margin-top: 10px;
+  }
+}
+
+.question {
+  margin: 24px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+
+  &__answer {
+    margin-top: 6px;
+  }
+}
+
+.owner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 48px;
+  padding: 24px;
+  background: var(--surface-2);
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px var(--border);
+
+  &__title {
+    margin: 0 0 4px;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 500;
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .resort__cta {
+    margin-top: 0;
+  }
+}
+
+.sources {
+  margin: 24px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+
+  a {
+    color: inherit;
+  }
+}
+
+@media (max-width: 799px) {
+  .intro {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .intro__photo {
+    order: -1;
+  }
+}
+
+@media (max-width: 599px) {
+  .facts__row {
+    grid-template-columns: 1fr;
+  }
+}
