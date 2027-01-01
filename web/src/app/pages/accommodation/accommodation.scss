@@ -31,6 +31,7 @@
   margin: 28px 0 14px;
 
   &__title,
+  &__kind,
   &__facts {
     grid-column: 1;
   }
@@ -52,6 +53,13 @@
     font-size: clamp(1.8rem, 3.6vw, 2.5rem);
     font-weight: 500;
     line-height: 1.08;
+    overflow-wrap: anywhere;
+  }
+
+  &__kind {
+    margin: 8px 0 0;
+    font-size: 18px;
+    font-weight: 600;
   }
 
   &__facts {
@@ -214,8 +222,9 @@
   }
 
   .head__actions {
-    grid-row: 3;
+    grid-row: auto;
     grid-column: 1;
+    order: 1;
     justify-self: start;
     justify-content: flex-start;
     margin-top: 14px;

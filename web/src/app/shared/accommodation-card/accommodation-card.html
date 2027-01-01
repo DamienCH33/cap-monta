@@ -36,12 +36,12 @@
           class="card__link"
           [routerLink]="['/logement', accommodation().slug]"
           [queryParams]="stay()"
-          >{{ typeLabel(accommodation().type) }}
-          @if (accommodation().district) {
-            · {{ accommodation().district }}
-          }
-        </a>
+          >{{ homeTitle(accommodation()) }}</a
+        >
       </h2>
+      @if (accommodation().name) {
+        <p class="card__facts">{{ kindLabel(accommodation()) }}</p>
+      }
       <p class="card__facts">
         <ng-container i18n="@@count.bedrooms">{accommodation().bedrooms, plural,
           =0 {0 chambre}

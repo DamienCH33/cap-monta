@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { typeLabel } from '../../../core/models/accommodation';
 import {
   bedroomCount,
   checkedLabel,
   OwnerAccommodation,
+  ownerKind,
+  ownerTitle,
   peopleCount,
 } from '../../../core/models/owner-accommodation';
 import { Icon } from '../../../shared/icon/icon';
@@ -28,10 +29,14 @@ export class CalendarList {
   readonly checkedLabel = checkedLabel;
 
   name(item: OwnerAccommodation): string {
-    return `${typeLabel(item.type)} · ${item.district ?? ('chm' === item.resort ? 'CHM Montalivet' : 'Euronat')}`;
+    return ownerTitle(item);
   }
 
   details(item: OwnerAccommodation): string {
-    return `${peopleCount(item.capacity)} · ${bedroomCount(item.bedrooms)}`;
+    return [
+      ...(item.name ? [ownerKind(item)] : []),
+      peopleCount(item.capacity),
+      bedroomCount(item.bedrooms),
+    ].join(' · ');
   }
 }

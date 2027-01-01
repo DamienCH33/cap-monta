@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
-import { PETS_POLICIES, typeLabel } from '../../core/models/accommodation';
+import { PETS_POLICIES } from '../../core/models/accommodation';
 import {
   AssistantStatus,
   ListingImportView,
@@ -19,7 +19,7 @@ import {
   rowErrors,
   Violation,
 } from '../../core/models/listing-import';
-import { DistrictOption } from '../../core/models/owner-accommodation';
+import { DistrictOption, ownerTitle } from '../../core/models/owner-accommodation';
 import { AMENITIES, AMENITY_GROUPS } from '../../core/models/search-filters';
 import { ApplyPayload, ListingImportService } from '../../core/services/listing-import';
 import { OwnerAccommodationService } from '../../core/services/owner-accommodation';
@@ -167,8 +167,7 @@ export class OwnerImport {
 
     if (null !== this.target) {
       this.accommodations.get(this.target).subscribe({
-        next: (item) =>
-          this.targetTitle.set(`${typeLabel(item.type)} · ${item.district ?? 'Euronat'}`),
+        next: (item) => this.targetTitle.set(ownerTitle(item)),
         error: () =>
           this.error.set(
             $localize`:@@owner.import.target-not-found:Ce logement est introuvable dans votre espace.`,

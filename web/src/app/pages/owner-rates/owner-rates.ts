@@ -7,8 +7,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, Observable, of } from 'rxjs';
 
 import { apiErrorMessage } from '../../core/http/api-error';
-import { typeLabel } from '../../core/models/accommodation';
-import { OwnerAccommodation } from '../../core/models/owner-accommodation';
+import { OwnerAccommodation, ownerTitle } from '../../core/models/owner-accommodation';
 import {
   byYear,
   nextPeriodDates,
@@ -63,9 +62,7 @@ export class OwnerRates {
   readonly title = computed(() => {
     const item = this.listing();
 
-    return null === item
-      ? ''
-      : `${typeLabel(item.type)} · ${item.district ?? ('chm' === item.resort ? 'CHM Montalivet' : 'Euronat')}`;
+    return null === item ? '' : ownerTitle(item);
   });
 
   /** Brouillon ou annonce retirée : avec un tarif à venir, on peut la publier d'ici. */

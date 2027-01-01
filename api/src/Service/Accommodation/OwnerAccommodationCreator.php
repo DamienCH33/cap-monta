@@ -56,6 +56,7 @@ final readonly class OwnerAccommodationCreator
             $data->description,
             $owner,
         );
+        $accommodation->setName($data->name);
         $accommodation->setDistrict($district);
         $accommodation->setSurface($data->surface);
         $accommodation->setAmenities(array_values(array_unique($data->amenities)));

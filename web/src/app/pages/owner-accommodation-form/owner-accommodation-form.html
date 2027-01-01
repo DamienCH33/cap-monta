@@ -332,6 +332,29 @@
           Description
         </h2>
         <label class="listing-form__group">
+          <span class="listing-form__label" i18n="@@owner.form.name.label"
+            >Nom du logement <span class="listing-form__muted">(facultatif)</span></span
+          >
+          <span class="listing-form__suffix">
+            <input
+              type="text"
+              formControlName="name"
+              autocomplete="off"
+              [attr.maxlength]="nameLength.max"
+              i18n-placeholder="@@owner.form.name.placeholder"
+              placeholder="Par exemple : Le petit nid des Pins"
+              (input)="forget('name')"
+            />
+          </span>
+          <span class="listing-form__hint" i18n="@@owner.form.name.hint"
+            >Affiché en titre de votre annonce : il vous distingue des logements semblables. Sans
+            téléphone ni numéro d'emplacement.</span
+          >
+          @if (error('name'); as message) {
+            <span class="listing-form__error" role="alert">{{ message }}</span>
+          }
+        </label>
+        <label class="listing-form__group">
           <span class="listing-form__label" i18n="@@owner.form.description.label"
             >Présentez votre logement</span
           >

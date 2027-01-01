@@ -436,3 +436,17 @@ C'est le score de référence de l'import, et il reste la référence : deux dé
 - **Rappel par email** dans celui du calendrier (`app:calendars:remind`) : un seul email par mois au plus pour les deux sujets, un seul lien d'arrêt, 3 jours au moins après la création de l'annonce. Pas de nouvelle colonne, pas de nouveau cron.
 
 **Coût.** Un pas de plus avant la première publication. Une annonce dont la saison est finie reste en ligne sans prix : le rappel s'en charge.
+
+## 037 — Un nom pour chaque logement (01/01/2027)
+
+**Contexte.** « Mobil-home · Pins » désigne plusieurs annonces : ni le vacancier qui compare, ni le propriétaire de trois logements ne les distinguent.
+
+**Décision.**
+- Un nom **facultatif**, 3 à 40 caractères, choisi par le propriétaire. Sans nom, rien ne change : type et quartier en tiennent lieu.
+- Il devient le titre de la fiche, des cartes, de l'espace propriétaire, du post Facebook et du titre Google. Les emails disent « Le petit nid (Mobil-home · Pins) » (`Accommodation::title()`) : le type et le quartier restent toujours lisibles.
+- **Jamais traduit** : un nom propre, comme les quartiers.
+- **Ni lien, ni téléphone, ni email** (`AccommodationName`) : lettres, chiffres et ponctuation simple seulement. Le nom circule dans les sujets d'emails, un lien y serait cliquable.
+- **L'adresse de la page ne change pas** : les liens déjà partagés et ceux connus de Google restent valables.
+- L'assistant d'import ne le remplit pas : il viendrait d'un texte écrit pour un autre site, parfois avec un numéro d'emplacement.
+
+**Coût.** Un nom peu parlant (« Top location ») reste possible : l'éditeur le voit dans l'email de mise en ligne.

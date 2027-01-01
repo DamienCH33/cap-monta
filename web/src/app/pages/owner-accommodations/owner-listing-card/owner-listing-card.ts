@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { typeLabel } from '../../../core/models/accommodation';
 import {
   AccommodationStatus,
   bedroomCount,
   OwnerAccommodation,
+  ownerKind,
+  ownerTitle,
   peopleCount,
   statusLabel,
 } from '../../../core/models/owner-accommodation';
@@ -50,7 +51,7 @@ export class OwnerListingCard {
   /** « Voir l'annonce » le note : le lien de retour de la fiche ramènera ici. */
   readonly origin = inject(NavigationOrigin);
 
-  readonly title = computed(() => `${typeLabel(this.item().type)} · ${this.place()}`);
+  readonly title = computed(() => ownerTitle(this.item()));
   /** Nom accessible de la barre d'outils de la carte. */
   readonly toolsLabel = computed(() => {
     const title = this.title();
@@ -73,16 +74,14 @@ export class OwnerListingCard {
     const item = this.item();
     const parts = [peopleCount(item.capacity), bedroomCount(item.bedrooms)];
 
+    if (item.name) {
+      parts.unshift(ownerKind(item));
+    }
+
     if (item.surface) {
       parts.push(`${item.surface} m²`);
     }
 
     return parts.join(' · ');
   });
-
-  private place(): string {
-    const item = this.item();
-
-    return item.district ?? ('chm' === item.resort ? 'CHM Montalivet' : 'Euronat');
-  }
 }

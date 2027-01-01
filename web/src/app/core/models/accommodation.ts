@@ -3,6 +3,8 @@ import { StayTerms } from './stay-terms';
 
 export interface Accommodation {
   slug: string;
+  /** Donné par le propriétaire, jamais traduit ; null : le type et le quartier en tiennent lieu. */
+  name: string | null;
   resort: string;
   type: string;
   district: string | null;
@@ -73,6 +75,16 @@ const TYPE_LABELS: Record<string, string> = {
 
 export function typeLabel(type: string): string {
   return TYPE_LABELS[type] ?? $localize`:@@type.other:Logement`;
+}
+
+/** « Mobil-home · Pins », ou le type seul quand le quartier n'est pas connu. */
+export function kindLabel(home: Pick<Accommodation, 'type' | 'district'>): string {
+  return [typeLabel(home.type), home.district].filter(Boolean).join(' · ');
+}
+
+/** Le nom choisi par le propriétaire, sinon « Mobil-home · Pins ». */
+export function homeTitle(home: Pick<Accommodation, 'name' | 'type' | 'district'>): string {
+  return home.name ?? kindLabel(home);
 }
 
 /** Ce que le propriétaire a décidé pour les animaux. */

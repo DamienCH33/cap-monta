@@ -6,6 +6,7 @@ import { catchError, map, of, switchMap, tap } from 'rxjs';
 
 import {
   Accommodation,
+  homeTitle,
   nightlyFromWeek,
   petsPolicyLabel,
   typeLabel,
@@ -118,7 +119,7 @@ export class AccommodationPage implements OnInit {
     return travellerCount(guests) > 0 ? guests : { ...guests, adults: 1 };
   });
 
-  readonly typeLabel = typeLabel;
+  readonly homeTitle = homeTitle;
   readonly petsPolicyLabel = petsPolicyLabel;
   readonly amenityLabel = amenityLabel;
   readonly nightlyFromWeek = nightlyFromWeek;
@@ -148,12 +149,14 @@ export class AccommodationPage implements OnInit {
     () => null !== this.lastSearch || Object.keys(this.searchParams()).length > 0,
   );
 
-  /** « Mobil-home 6 personnes, 3 chambres » : deux fiches d'un même quartier se distinguent. */
+  /** « Mobil-home 6 personnes, 3 chambres · Pins » : deux fiches d'un même quartier se distinguent. */
   heading(logement: Accommodation): string {
     const type = typeLabel(logement.type);
     const people = $localize`:@@seo.fiche.people:${logement.maxCapacity}:count: personnes`;
 
-    return $localize`:@@fiche.heading:${type}:type: ${people}:people:${this.rooms(logement)}:rooms:`;
+    const heading = $localize`:@@fiche.heading:${type}:type: ${people}:people:${this.rooms(logement)}:rooms:`;
+
+    return [heading, logement.district].filter(Boolean).join(' · ');
   }
 
   /** « , 3 chambres », ou rien pour un logement sans chambre séparée. */
@@ -292,10 +295,12 @@ export class AccommodationPage implements OnInit {
       ({ key, filter }) => filter && logement.amenities.includes(key),
     ).map(({ label }) => label);
     const equipment = labels.length ? ` ${labels.join(' · ')}.` : '';
-    const name = $localize`:@@seo.fiche.title:${type}:type: ${logement.maxCapacity}:count: pers.${this.rooms(logement)}:rooms: à ${place}:place:`;
+    // Avec un nom, les chambres laissent leur place : Google coupe les titres trop longs.
+    const rooms = logement.name ? '' : this.rooms(logement);
+    const kind = $localize`:@@seo.fiche.title:${type}:type: ${logement.maxCapacity}:count: pers.${rooms}:rooms: à ${place}:place:`;
 
     this.seo.apply({
-      title: name,
+      title: [logement.name, kind].filter(Boolean).join(' · '),
       description: $localize`:@@seo.fiche.description:${type}:type: à louer à ${place}:place:, ${this.resortKind(logement)}:kind: : ${facts}:facts:.${price + equipment}:price: Disponibilités à jour.`,
       path: `/logement/${logement.slug}`,
       // La couverture sert d'aperçu quand le lien est partagé (Facebook, WhatsApp…).
@@ -305,7 +310,7 @@ export class AccommodationPage implements OnInit {
     this.seo.setJsonLd({
       '@context': 'https://schema.org',
       '@type': 'VacationRental',
-      name,
+      name: logement.name ?? kind,
       description: logement.description,
       url: `${environment.siteUrl}${currentLangOption().prefix}/logement/${logement.slug}`,
       image: logement.photos.length ? logement.photos.map((photo) => photo.url) : undefined,

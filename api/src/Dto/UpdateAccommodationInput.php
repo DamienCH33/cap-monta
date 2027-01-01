@@ -7,6 +7,7 @@ namespace App\Dto;
 use App\Enum\AccommodationType;
 use App\Enum\Amenity;
 use App\Enum\PetsPolicy;
+use App\Validator\AccommodationName;
 use App\Validator\NoContactDetails;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -39,6 +40,10 @@ final class UpdateAccommodationInput
         new Assert\Choice(callback: [Amenity::class, 'values'], message: 'Équipement inconnu : {{ value }}.'),
     ])]
     public array $amenities;
+
+    /** null removes it: the home goes back to its type and district. */
+    #[AccommodationName]
+    public ?string $name;
 
     #[Assert\Length(max: 5000, maxMessage: 'La description ne peut pas dépasser {{ limit }} caractères.')]
     #[NoContactDetails]

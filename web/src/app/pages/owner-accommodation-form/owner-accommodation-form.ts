@@ -16,7 +16,10 @@ import { catchError, EMPTY, map, Observable, of, switchMap, tap, throwError } fr
 import { apiErrorMessage } from '../../core/http/api-error';
 import {
   AccommodationChanges,
+  cleanName,
   DistrictOption,
+  isValidName,
+  NAME_LENGTH,
   NewAccommodation,
   OwnerAccommodation,
   statusLabel,
@@ -84,6 +87,10 @@ function formToTerms(form: TermsForm): StayTerms {
   };
 }
 
+function nameValidator(control: AbstractControl<string>): ValidationErrors | null {
+  return isValidName(control.value) ? null : { name: true };
+}
+
 type Field =
   | 'resort'
   | 'type'
@@ -94,6 +101,7 @@ type Field =
   | 'amenities'
   | 'petsPolicy'
   | 'terms'
+  | 'name'
   | 'description';
 
 /** Ce que veut faire le propriétaire en validant. */
@@ -109,6 +117,7 @@ const FIELDS: Field[] = [
   'amenities',
   'petsPolicy',
   'terms',
+  'name',
   'description',
 ];
 
@@ -126,6 +135,7 @@ const MESSAGES: Record<Field, string> = {
   amenities: $localize`:@@owner.form.error.amenities:Pas plus de 20 équipements.`,
   petsPolicy: $localize`:@@owner.form.error.pets-policy:Choisissez une règle pour les animaux.`,
   terms: $localize`:@@owner.form.error.terms:Vérifiez les conditions : montants en euros (par exemple 0,88), acompte entre 0 et 100 %.`,
+  name: $localize`:@@owner.form.error.name:Entre 3 et 40 caractères : lettres, chiffres, espaces, apostrophes, tirets, virgules et « & ».`,
   description: $localize`:@@owner.form.error.description-too-long:La description ne peut pas dépasser 5000 caractères.`,
 };
 
@@ -186,6 +196,7 @@ export class OwnerAccommodationForm {
   }));
   readonly petsPolicies = PETS_POLICIES;
   readonly limits = LIMITS;
+  readonly nameLength = NAME_LENGTH;
   readonly minDescription = MIN_DESCRIPTION;
   readonly statusLabel = statusLabel;
 
@@ -219,6 +230,7 @@ export class OwnerAccommodationForm {
       },
       { validators: termsValidator },
     ),
+    name: ['', nameValidator],
     description: ['', Validators.maxLength(5000)],
   });
 
@@ -526,6 +538,7 @@ export class OwnerAccommodationForm {
           amenities: item.amenities,
           petsPolicy: item.petsPolicy,
           terms: termsToForm(item.terms),
+          name: item.name ?? '',
           description: item.description,
         });
         // Un mobil-home ne change pas de domaine : pour cela, on crée un autre logement.
@@ -569,6 +582,7 @@ export class OwnerAccommodationForm {
       surface: value.surface,
       amenities: value.amenities,
       petsPolicy: value.petsPolicy,
+      name: cleanName(value.name),
       description: value.description.trim(),
       // Quartier au CHM, secteur à Euronat (facultatif) : envoyé dès qu'il est choisi.
       district: '' !== value.district ? value.district : null,
@@ -604,6 +618,10 @@ export class OwnerAccommodationForm {
     const terms = formToTerms(value.terms);
     if (JSON.stringify(terms) !== JSON.stringify({ ...NO_TERMS, ...existing.terms })) {
       changes.terms = terms;
+    }
+    const name = cleanName(value.name);
+    if (name !== existing.name) {
+      changes.name = name;
     }
     if (description !== existing.description) {
       changes.description = description;
