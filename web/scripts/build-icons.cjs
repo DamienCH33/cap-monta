@@ -11,7 +11,6 @@ const NAMES = [
   'beach',
   'brand-instagram',
   'building-store',
-  'bus',
   'calendar',
   'calendar-check',
   'camera-off',

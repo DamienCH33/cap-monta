@@ -114,8 +114,9 @@ describe('ResortPage', () => {
     const page = text(await open('chm', [[]]));
 
     expect(page).toContain('L’entrée du CHM se paie en plus de la location');
-    // 2 personnes, 7 nuits, de 6 € à 20 € : 84 € à 280 €.
-    expect(page).toContain(`${2 * 7 * 6} € à ${2 * 7 * 20} €`);
+    expect(page).toContain('Demandez le montant avant de réserver');
+    // Le tarif du CHM n'est pas public : un total calculé passerait pour officiel.
+    expect(page).not.toMatch(/280\s*€/);
   });
 
   it('garde ses textes quand il n’y a aucune annonce', async () => {

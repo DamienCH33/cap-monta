@@ -1279,8 +1279,8 @@
     "resort-page.chm.rule4-text": "wegen der Waldbrandgefahr. Auch Holzfeuer sind verboten.",
     "resort-page.chm.rule5": "Auto",
     "resort-page.chm.rule5-text": "wird an der Rezeption registriert. Es gilt 10 km/h, und zwischen 0:30 und 6:00 Uhr Fahrverbot.",
-    "resort-page.chm.rule6": "Hund",
-    "resort-page.chm.rule6-text": "angeleint, geimpft und gekennzeichnet. Hunde der Kategorien 1 und 2 (französisches Recht) sind verboten. Prüfen Sie auch, ob der Eigentümer Tiere erlaubt.",
+    "resort-page.chm.rule6": "Haustiere",
+    "resort-page.chm.rule6-text": "Hunde und Katzen müssen geimpft, gekennzeichnet und angeleint sein und dürfen nie allein bleiben. In öffentliche Bereiche dürfen sie nicht: Centre co’, Schwimmbad, Wasserpark. Hunde dürfen während der Badeaufsicht nicht an den Strand, und Hunde der Kategorien 1 und 2 (französisches Recht) sind verboten. Prüfen Sie auch, ob der Eigentümer Tiere erlaubt.",
     "resort-page.chm.rule7": "Fotos",
     "resort-page.chm.rule7-text": "nur von Ihrer eigenen Familie, niemals von anderen Personen.",
     "resort-page.chm.faq1": "Muss man Naturist sein, um in CHM Montalivet zu mieten?",
@@ -1316,7 +1316,7 @@
     "resort-page.euronat.beach2": "Südstrand",
     "resort-page.euronat.beach2-text": "bewacht vom 1. Juli bis 31. August.",
     "resort-page.euronat.beach3": "Nordstrand",
-    "resort-page.euronat.beach3-text": "nicht bewacht. Hier sind Hunde erlaubt.",
+    "resort-page.euronat.beach3-text": "nicht bewacht. Nur hier werden Haustiere geduldet.",
     "resort-page.euronat.rule1": "Kommen Sie allein?",
     "resort-page.euronat.rule1-text": "Euronat verlangt einen gültigen Naturistenausweis oder den Nachweis eines Aufenthalts in einer anderen FKK-Anlage in Frankreich.",
     "resort-page.euronat.rule2": "Bei der Ankunft",
@@ -1371,9 +1371,11 @@
     "type.caravan.plural": "Wohnwagen",
     "type.chalet.plural": "Chalets",
     "type.studio.plural": "Studios",
-    "resort-page.chm.cost-amount": "84 € bis 280 €",
-    "resort-page.chm.cost-for": "Eintritt, für 2 Personen und 7 Nächte",
-    "resort-page.chm.cost-text": "Eigentümer nennen 6 € bis 20 € pro Person und Nacht, je nach Saison. Fragen Sie vor der Buchung nach dem genauen Betrag.",
-    "resort-page.band": "Stehen Ihre Reisedaten fest?"
+    "resort-page.chm.cost-text": "Das CHM legt diesen Tarif fest, und er ändert sich je nach Saison. Als Anhaltspunkt: Eigentümer nennen zwischen 6 € und 20 € pro Person und Nacht.",
+    "resort-page.band": "Stehen Ihre Reisedaten fest?",
+    "resort-page.chm.cost-advice": "Fragen Sie vor der Buchung nach dem Betrag",
+    "resort-page.euronat.rule4": "Haustiere",
+    "resort-page.euronat.rule4-text": "melden Sie sie an der Rezeption an. Sie müssen geimpft, gekennzeichnet und angeleint sein und dürfen nie allein bleiben. Am zentralen Strand und am Südstrand sind sie verboten. Prüfen Sie auch, ob der Eigentümer sie erlaubt.",
+    "footer.pitch-more": " Bungalows, Mobilheime, Wohnwagen, Chalets und Studios. Eigentümer inserieren kostenlos und pflegen ihren Kalender selbst. "
   }
 }

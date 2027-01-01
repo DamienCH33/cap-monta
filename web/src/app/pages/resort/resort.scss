@@ -238,14 +238,10 @@
     }
   }
 
-  &__amount {
+  &__advice {
     font-family: var(--font-display);
-    font-size: 34px;
-    line-height: 1.1;
-  }
-
-  &__for {
-    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.25;
   }
 
   .cost__text {

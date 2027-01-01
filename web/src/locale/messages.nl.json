@@ -1279,8 +1279,8 @@
     "resort-page.chm.rule4-text": "vanwege het risico op bosbrand. Houtvuur is ook verboden.",
     "resort-page.chm.rule5": "Auto",
     "resort-page.chm.rule5-text": "die wordt bij de receptie geregistreerd. Je rijdt 10 km/u, en tussen 00.30 en 6.00 uur helemaal niet.",
-    "resort-page.chm.rule6": "Hond",
-    "resort-page.chm.rule6-text": "aangelijnd, gevaccineerd en geregistreerd. Honden van categorie 1 en 2 (Franse wet) zijn verboden. Kijk ook of de eigenaar huisdieren toelaat.",
+    "resort-page.chm.rule6": "Huisdieren",
+    "resort-page.chm.rule6-text": "honden en katten moeten gevaccineerd, geregistreerd en aangelijnd zijn en mogen nooit alleen blijven. Ze mogen niet in de openbare ruimtes: Centre co’, zwembad, waterpark. Honden mogen niet op het strand tijdens de uren met toezicht, en honden van categorie 1 en 2 (Franse wet) zijn verboden. Kijk ook of de eigenaar huisdieren toelaat.",
     "resort-page.chm.rule7": "Foto’s",
     "resort-page.chm.rule7-text": "alleen van je eigen gezin, nooit van andere mensen.",
     "resort-page.chm.faq1": "Moet je naturist zijn om op CHM Montalivet te huren?",
@@ -1316,7 +1316,7 @@
     "resort-page.euronat.beach2": "Zuidstrand",
     "resort-page.euronat.beach2-text": "toezicht van 1 juli tot en met 31 augustus.",
     "resort-page.euronat.beach3": "Noordstrand",
-    "resort-page.euronat.beach3-text": "geen toezicht. Hier zijn honden toegestaan.",
+    "resort-page.euronat.beach3-text": "geen toezicht. Dit is het enige strand waar huisdieren worden gedoogd.",
     "resort-page.euronat.rule1": "Kom je alleen?",
     "resort-page.euronat.rule1-text": "Euronat vraagt een geldige naturistenkaart, of een bewijs van een verblijf in een ander naturistencentrum in Frankrijk.",
     "resort-page.euronat.rule2": "Bij aankomst",
@@ -1371,9 +1371,11 @@
     "type.caravan.plural": "Caravans",
     "type.chalet.plural": "Chalets",
     "type.studio.plural": "Studio’s",
-    "resort-page.chm.cost-amount": "€ 84 tot € 280",
-    "resort-page.chm.cost-for": "aan toegang, voor 2 personen en 7 nachten",
-    "resort-page.chm.cost-text": "Eigenaren noemen € 6 tot € 20 per persoon per nacht, afhankelijk van de periode. Vraag het exacte bedrag voordat je boekt.",
-    "resort-page.band": "Weet je je data al?"
+    "resort-page.chm.cost-text": "Het CHM bepaalt dit tarief en het verschilt per periode. Ter indicatie: eigenaren noemen tussen € 6 en € 20 per persoon per nacht.",
+    "resort-page.band": "Weet je je data al?",
+    "resort-page.chm.cost-advice": "Vraag het bedrag voordat je boekt",
+    "resort-page.euronat.rule4": "Huisdieren",
+    "resort-page.euronat.rule4-text": "meld ze aan bij de receptie. Ze moeten gevaccineerd, geregistreerd en aangelijnd zijn en mogen nooit alleen blijven. Op het centrale strand en het zuidstrand zijn ze verboden. Kijk ook of de eigenaar ze toelaat.",
+    "footer.pitch-more": " Bungalows, stacaravans, caravans, chalets en studio's. Eigenaren adverteren gratis en houden hun eigen kalender bij. "
   }
 }

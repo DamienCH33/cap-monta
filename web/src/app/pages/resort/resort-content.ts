@@ -20,14 +20,13 @@ export interface ResortContent {
   zones: { photo: SitePhotoSlot; title: string; text: string; slugs: string[] }[];
   zonesTitle: string;
   zonesLead: string;
-  /** Ce que le séjour coûte en plus de la location, avec un exemple. */
+  /** Ce que le séjour coûte en plus de la location. Le tarif du CHM n’est pas public : pas de total calculé. */
   cost: {
     title: string;
     lead: string;
     parts: ResortPoint[];
-    amount: string;
-    amountFor: string;
-    amountText: string;
+    advice: string;
+    adviceText: string;
     more: ResortPoint[];
   } | null;
   beaches: { title: string; lead: string; points: ResortPoint[] } | null;
@@ -99,9 +98,8 @@ export const RESORT_CONTENT: Record<ResortKey, ResortContent> = {
           text: $localize`:@@resort-page.chm.fee2-text:vous la payez au CHM, à votre arrivée, pour chaque personne.`,
         },
       ],
-      amount: $localize`:@@resort-page.chm.cost-amount:84 € à 280 €`,
-      amountFor: $localize`:@@resort-page.chm.cost-for:d’entrée, pour 2 personnes et 7 nuits`,
-      amountText: $localize`:@@resort-page.chm.cost-text:Des propriétaires annoncent de 6 € à 20 € par personne et par nuit, selon la période. Demandez le montant exact avant de réserver.`,
+      advice: $localize`:@@resort-page.chm.cost-advice:Demandez le montant avant de réserver`,
+      adviceText: $localize`:@@resort-page.chm.cost-text:C’est le CHM qui fixe ce tarif, et il change selon la période. À titre indicatif, des propriétaires annoncent entre 6 € et 20 € par personne et par nuit.`,
       more: [
         {
           icon: 'pencil',
@@ -144,8 +142,8 @@ export const RESORT_CONTENT: Record<ResortKey, ResortContent> = {
       },
       {
         icon: 'paw',
-        term: $localize`:@@resort-page.chm.rule6:Chien`,
-        text: $localize`:@@resort-page.chm.rule6-text:tenu en laisse, vacciné et identifié. Les chiens de catégories 1 et 2 sont interdits. Vérifiez aussi que le propriétaire accepte les animaux.`,
+        term: $localize`:@@resort-page.chm.rule6:Animaux`,
+        text: $localize`:@@resort-page.chm.rule6-text:chiens et chats doivent être vaccinés, identifiés, tenus en laisse et jamais laissés seuls. Ils n’entrent pas dans les lieux publics : Centre co’, piscine, parc aquatique. Les chiens ne vont pas sur la plage aux heures de surveillance, et ceux de catégories 1 et 2 sont interdits. Vérifiez aussi que le propriétaire accepte les animaux.`,
       },
       {
         icon: 'camera-off',
@@ -245,7 +243,7 @@ export const RESORT_CONTENT: Record<ResortKey, ResortContent> = {
         {
           icon: 'paw',
           term: $localize`:@@resort-page.euronat.beach3:Plage Nord`,
-          text: $localize`:@@resort-page.euronat.beach3-text:non surveillée. C’est là que les chiens sont admis.`,
+          text: $localize`:@@resort-page.euronat.beach3-text:non surveillée. C’est la seule où les animaux sont tolérés.`,
         },
       ],
     },
@@ -264,6 +262,11 @@ export const RESORT_CONTENT: Record<ResortKey, ResortContent> = {
         icon: 'ticket',
         term: $localize`:@@resort-page.euronat.rule3:Les frais du domaine`,
         text: $localize`:@@resort-page.euronat.rule3-text:demandez au propriétaire, avant de réserver, ce qu’il vous restera à payer à Euronat en plus de la location.`,
+      },
+      {
+        icon: 'paw',
+        term: $localize`:@@resort-page.euronat.rule4:Animaux`,
+        text: $localize`:@@resort-page.euronat.rule4-text:déclarez-les à l’accueil. Ils doivent être vaccinés, identifiés, tenus en laisse et jamais laissés seuls. Ils sont interdits sur la plage centrale et la plage Sud. Vérifiez aussi que le propriétaire les accepte.`,
       },
     ],
     faq: [

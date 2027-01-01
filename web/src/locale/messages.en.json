@@ -1279,8 +1279,8 @@
     "resort-page.chm.rule4-text": "because of the risk of forest fire. Wood fires are banned too.",
     "resort-page.chm.rule5": "Car",
     "resort-page.chm.rule5-text": "it is registered at reception. The limit is 10 km/h, with no driving at all between 00:30 and 06:00.",
-    "resort-page.chm.rule6": "Dog",
-    "resort-page.chm.rule6-text": "on a lead, vaccinated and identified. Category 1 and 2 dogs (French law) are not allowed. Also check that the owner accepts pets.",
+    "resort-page.chm.rule6": "Pets",
+    "resort-page.chm.rule6-text": "dogs and cats must be vaccinated, identified, kept on a lead and never left alone. They are not allowed in public areas: Centre co’, swimming pool, water park. Dogs may not go on the beach while lifeguards are on duty, and category 1 and 2 dogs (French law) are banned. Also check that the owner accepts pets.",
     "resort-page.chm.rule7": "Photos",
     "resort-page.chm.rule7-text": "only of your own family, never of other people.",
     "resort-page.chm.faq1": "Do you have to be a naturist to rent at CHM Montalivet?",
@@ -1316,7 +1316,7 @@
     "resort-page.euronat.beach2": "South beach",
     "resort-page.euronat.beach2-text": "lifeguards from 1 July to 31 August.",
     "resort-page.euronat.beach3": "North beach",
-    "resort-page.euronat.beach3-text": "no lifeguards. This is where dogs are allowed.",
+    "resort-page.euronat.beach3-text": "no lifeguards. This is the only one where pets are tolerated.",
     "resort-page.euronat.rule1": "Coming alone?",
     "resort-page.euronat.rule1-text": "Euronat asks for a valid naturist licence, or proof of a stay at another naturist centre in France.",
     "resort-page.euronat.rule2": "On arrival",
@@ -1371,9 +1371,11 @@
     "type.caravan.plural": "Caravans",
     "type.chalet.plural": "Chalets",
     "type.studio.plural": "Studios",
-    "resort-page.chm.cost-amount": "€84 to €280",
-    "resort-page.chm.cost-for": "entry fee, for 2 people and 7 nights",
-    "resort-page.chm.cost-text": "Owners quote €6 to €20 per person per night, depending on the season. Ask for the exact amount before you book.",
-    "resort-page.band": "Got your dates?"
+    "resort-page.chm.cost-text": "The CHM sets this fee, and it changes with the season. As a guide, owners quote between €6 and €20 per person per night.",
+    "resort-page.band": "Got your dates?",
+    "resort-page.chm.cost-advice": "Ask for the amount before you book",
+    "resort-page.euronat.rule4": "Pets",
+    "resort-page.euronat.rule4-text": "register them at reception. They must be vaccinated, identified, kept on a lead and never left alone. They are not allowed on the central and south beaches. Also check that the owner accepts them.",
+    "footer.pitch-more": " Bungalows, mobile homes, caravans, chalets and studios. Owners list for free and keep their own calendar. "
   }
 }
