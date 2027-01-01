@@ -46,6 +46,14 @@ final class AuthenticationApiTest extends ApiTestCase
         self::assertArrayNotHasKey('roles', $payload);
     }
 
+    public function testAnOwnerStaysSignedInForTwelveHoursWithoutActivity(): void
+    {
+        $options = self::getContainer()->getParameter('session.storage.options');
+
+        // PHP's default, 24 minutes, lost the listing of an owner interrupted while typing.
+        self::assertSame(12 * 3600, $options['gc_maxlifetime']);
+    }
+
     public function testAWrongPasswordIsRefused(): void
     {
         $payload = $this->login('faux');

@@ -8,6 +8,10 @@ framework:
         # plusieurs instances les partagent. Dans des fichiers, chaque déploiement déconnectait
         # tous les propriétaires. Table « sessions », créée par une migration.
         handler_id: '%env(DATABASE_URL)%'
+        # Douze heures sans activité (PHP : 24 minutes par défaut). Un propriétaire interrompu
+        # pendant sa saisie était déconnecté et perdait son annonce. Fermer le navigateur
+        # déconnecte toujours : le cookie n'a pas de durée.
+        gc_maxlifetime: 43200
         cookie_secure: auto
         cookie_samesite: lax
         cookie_httponly: true

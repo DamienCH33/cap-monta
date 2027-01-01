@@ -2,13 +2,14 @@ framework:
     rate_limiter:
         # Tous les compteurs sont dans PostgreSQL (rate_limiter.cache, ADR 021), sans verrou :
         # deux requêtes simultanées peuvent passer à une près, sans importance pour un plafond.
-        # Une demande de réservation est un acte rare : cinq en un quart d'heure
-        # depuis la même adresse, c'est déjà beaucoup.
+        # Un voyageur écrit souvent à plusieurs propriétaires d'affilée, et un foyer partage la
+        # même adresse : à cinq, de vraies demandes étaient refusées. Dix par quart d'heure
+        # suffisent toujours à arrêter un script.
         booking_requests:
             policy: "sliding_window"
             cache_pool: rate_limiter.cache
             lock_factory: null
-            limit: 5
+            limit: 10
             interval: "15 minutes"
 
         # Un devis est consulté en tapotant des dates : on est plus large,

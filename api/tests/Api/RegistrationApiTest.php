@@ -113,7 +113,24 @@ final class RegistrationApiTest extends ApiTestCase
         $this->client->request('GET', $this->verificationLinkFrom($this->lastEmail()));
 
         self::assertResponseRedirects();
+        self::assertStringEndsWith('/connexion?verification=ok', (string) $this->client->getResponse()->headers->get('Location'));
         self::assertTrue($this->reload('a-verifier@example.com')->isVerified());
+    }
+
+    public function testTheLinkSkipsTheLoginPageForTheOwnerAlreadySignedIn(): void
+    {
+        $this->register('connecte@example.com');
+        $link = $this->verificationLinkFrom($this->lastEmail());
+
+        // Someone else is signed in on this browser: their space must not open.
+        $this->register('autre@example.com');
+        $this->client->loginUser($this->reload('autre@example.com'), 'main');
+        $this->client->request('GET', $link);
+        self::assertStringEndsWith('/connexion?verification=ok', (string) $this->client->getResponse()->headers->get('Location'));
+
+        $this->client->loginUser($this->reload('connecte@example.com'), 'main');
+        $this->client->request('GET', $link);
+        self::assertStringEndsWith('/mon-espace?verification=ok', (string) $this->client->getResponse()->headers->get('Location'));
     }
 
     public function testAnOwnerSigningUpInEnglishGetsHisEmailsInEnglish(): void

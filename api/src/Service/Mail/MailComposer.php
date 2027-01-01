@@ -7,6 +7,7 @@ namespace App\Service\Mail;
 use App\I18n\Locales;
 use App\I18n\Translator;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Twig\Environment;
 
@@ -74,7 +75,7 @@ final readonly class MailComposer
         $site = rtrim($this->frontUrl, '/');
 
         return (new Email())
-            ->from($this->from)
+            ->from($this->sender())
             ->to($to)
             ->subject($subject)
             ->text($text)
@@ -97,6 +98,14 @@ final readonly class MailComposer
                     'notice' => $this->translator->trans("Vous recevez ce message à la suite d'une action sur le site.", [], $locale),
                 ],
             ]));
+    }
+
+    /** "Cap Monta" in the inbox, not "noreply@…". A name already given in MAILER_FROM wins. */
+    private function sender(): Address
+    {
+        $from = Address::create($this->from);
+
+        return new Address($from->getAddress(), '' === $from->getName() ? self::SIGNATURE : $from->getName());
     }
 
     /**

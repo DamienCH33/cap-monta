@@ -42,7 +42,7 @@ final class MailComposerTest extends KernelTestCase
         $html = (string) $email->getHtmlBody();
 
         self::assertSame($text, $email->getTextBody());
-        self::assertSame('noreply@cap-monta.test', $email->getFrom()[0]->getAddress());
+        self::assertSame('"Cap Monta" <noreply@cap-monta.test>', $email->getFrom()[0]->toString());
         // What a guest types is escaped, never interpreted.
         self::assertStringContainsString('Bonjour &lt;Jeanne&gt;', $html);
         self::assertStringContainsString('&lt;b&gt;un chien&lt;/b&gt;', $html);
