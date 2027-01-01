@@ -15,7 +15,7 @@ import { SitePhoto } from '../../shared/site-photo/site-photo';
 import { RESORT_COMPARISON, RESORT_CONTENT } from './resort-content';
 
 /** Les annonces montrées sur la page ; les autres sont dans la recherche. */
-const SHOWN = 6;
+const SHOWN = 3;
 
 /** « Location au CHM Montalivet » et « Location à Euronat » : la page de présentation d'un domaine. */
 @Component({

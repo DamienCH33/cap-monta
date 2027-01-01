@@ -66,7 +66,7 @@ export const RESORT_CONTENT: Record<ResortKey, ResortContent> = {
       },
       {
         title: 'Côté avenue',
-        text: 'Vous êtes sous les pins, plus loin de l’océan. D’après les annonces, comptez une dizaine de minutes à pied jusqu’à la plage, parfois plus : un vélo est pratique.',
+        text: 'Vous êtes sous les pins, plus loin de l’océan que les autres quartiers : un vélo est pratique pour aller à la plage.',
         slugs: ['basque', 'hawai', 'medoc', 'caraibe', 'gascogne', 'guyane', 'verdure'],
       },
     ],
@@ -83,7 +83,7 @@ export const RESORT_CONTENT: Record<ResortKey, ResortContent> = {
           },
           {
             term: 'Le « séjour chez »',
-            text: 'vous le réglez au CHM. C’est l’entrée dans le domaine des personnes logées chez un propriétaire. D’après les annonces, il dépend du nombre de personnes, de la durée et de la période.',
+            text: 'vous le réglez au CHM. C’est l’entrée dans le domaine des personnes logées chez un propriétaire. D’après les annonces, il donne accès aux piscines et aux animations, et son prix dépend du nombre de personnes, de la durée et de la période.',
           },
           {
             term: 'Avant de réserver',

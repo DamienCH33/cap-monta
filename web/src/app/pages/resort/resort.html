@@ -121,23 +121,6 @@
     </section>
   }
 
-  <section class="block" aria-labelledby="how-title">
-    <h2 id="how-title" class="block__title">Comment réserver</h2>
-    <ol class="booking">
-      <li>
-        <b>Vous choisissez.</b> Chaque annonce montre les dates libres et les tarifs du
-        propriétaire.
-      </li>
-      <li>
-        <b>Vous envoyez une demande.</b> C'est gratuit, et ce n'est pas encore une réservation.
-      </li>
-      <li>
-        <b>Le propriétaire vous répond sous 72&nbsp;heures.</b> Vous réglez ensuite directement avec
-        lui : aucun paiement ne passe par Cap Monta.
-      </li>
-    </ol>
-  </section>
-
   <section class="block" aria-labelledby="faq-title">
     <h2 id="faq-title" class="block__title">Questions fréquentes</h2>
     @for (item of content.faq; track item.question) {
@@ -145,6 +128,11 @@
       <p class="resort__text question__answer">{{ item.answer }}</p>
     }
   </section>
+
+  <p class="resort__other">
+    Demande, réponse, paiement&nbsp;: tout est expliqué dans
+    <a routerLink="/comment-ca-marche">Comment ça marche</a>.
+  </p>
 
   <aside class="owner">
     <div>
