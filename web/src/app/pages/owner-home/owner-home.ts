@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { environment } from '../../../environments/environment';
 
@@ -42,6 +42,10 @@ export class OwnerHome {
   private readonly auth = inject(AuthService);
 
   readonly owner = this.auth.currentOwner;
+
+  /** Arrivé par le lien de confirmation reçu par email, déjà connecté. */
+  readonly justVerified =
+    'ok' === inject(ActivatedRoute).snapshot.queryParamMap.get('verification');
 
   /** Lien de confirmation redemandé depuis le bandeau. */
   readonly resend = signal<'idle' | 'sending' | 'sent' | 'error'>('idle');

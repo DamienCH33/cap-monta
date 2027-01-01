@@ -18,6 +18,7 @@
     font-size: 21px;
     font-weight: 500;
     color: var(--text-primary);
+    white-space: nowrap;
     text-decoration: none;
 
     .ti {
@@ -45,6 +46,7 @@
   }
 
   &__cta {
+    white-space: nowrap;
     padding: 7px 14px;
     border: 1px solid var(--border-strong);
     border-radius: 999px;
@@ -72,7 +74,7 @@
     border-color: rgb(255 255 255 / 60%);
   }
 
-  @media (min-width: 561px) {
+  @media (min-width: 861px) {
     .header__nav a,
     .header__nav cm-lang-switch,
     .header__who,
@@ -87,7 +89,7 @@
   }
 }
 
-// Bouton « Menu » : caché sur grand écran, où tous les liens tiennent sur la barre.
+// Bouton « Menu » : caché sur grand écran. Sur tablette, la barre passait sur deux lignes.
 .header__toggle {
   display: none;
   align-items: center;
@@ -154,7 +156,7 @@
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 860px) {
   .header {
     position: relative;
   }
@@ -272,7 +274,7 @@
   white-space: nowrap;
 }
 
-@media (max-width: 560px) {
+@media (max-width: 860px) {
   .header__social-label {
     position: static;
     width: auto;

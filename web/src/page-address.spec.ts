@@ -13,6 +13,13 @@ describe('correctAddress', () => {
     expect(correctAddress('/nl/logement/%E0%A4%A')).toBe('/nl/adresse-illisible');
   });
 
+  it('garde une seule barre au début : jamais de redirection vers un autre site', () => {
+    expect(correctAddress('//evil.example')).toBe('/evil.example');
+    expect(correctAddress('///evil.example/a?b=//c')).toBe('/evil.example/a?b=//c');
+    expect(correctAddress('/\\evil.example')).toBe('/evil.example');
+    expect(correctAddress('//')).toBe('/');
+  });
+
   it('laisse passer toutes les autres adresses', () => {
     for (const url of ['/', '/en/', '/english', '/recherche?q=%FF', '/logement/caf%C3%A9']) {
       expect(correctAddress(url)).toBeNull();

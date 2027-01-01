@@ -17,11 +17,13 @@ import {
   toCents,
   toEuros,
 } from '../../core/models/owner-rates';
+import { AuthService } from '../../core/services/auth';
 import { ListingImportService } from '../../core/services/listing-import';
 import { OwnerAccommodationService } from '../../core/services/owner-accommodation';
 import { OwnerFlash } from '../../core/services/owner-flash';
 import { OwnerRatesService } from '../../core/services/owner-rates';
 import { SeoService } from '../../core/services/seo';
+import { TermsNotice } from '../owner-home/terms-notice/terms-notice';
 
 /** Le formulaire d'une période, en euros : ce que le propriétaire tape. */
 interface Draft {
@@ -42,12 +44,13 @@ interface Draft {
  */
 @Component({
   selector: 'cm-owner-rates',
-  imports: [DatePipe, FormsModule, RouterLink],
+  imports: [DatePipe, FormsModule, RouterLink, TermsNotice],
   templateUrl: './owner-rates.html',
   styleUrl: './owner-rates.scss',
 })
 export class OwnerRates {
   private readonly service = inject(OwnerRatesService);
+  private readonly auth = inject(AuthService);
   private readonly accommodations = inject(OwnerAccommodationService);
   private readonly flash = inject(OwnerFlash);
   private readonly router = inject(Router);
@@ -235,8 +238,18 @@ export class OwnerRates {
     });
   }
 
+  /** Les conditions ont changé : on les accepte ici, et l'annonce part en ligne. */
+  readonly termsAsked = signal(false);
+
   /** Le dernier pas quand il ne manquait que le tarif. */
   publish(): void {
+    if (this.auth.mustAcceptTerms()) {
+      this.termsAsked.set(true);
+
+      return;
+    }
+
+    this.termsAsked.set(false);
     this.saving.set(true);
     this.error.set(null);
     this.notice.set(null);

@@ -37,14 +37,15 @@ export class Analytics {
 
     const subscription = this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
-      .subscribe((event) => this.page(Analytics.cleanPath(event.urlAfterRedirects)));
+      .subscribe((event) => this.send(Analytics.cleanPath(event.urlAfterRedirects)));
     this.destroyRef.onDestroy(() => subscription.unsubscribe());
   }
 
   /** Un événement nommé (« demande-envoyee »…), sans aucune donnée personnelle. */
   event(name: string, data?: Record<string, string | number | boolean>): void {
     if (this.isBrowser) {
-      this.whenReady((umami) => umami.track(name, data));
+      // « track(nom) » joindrait l'adresse complète de la page, donc la clé d'un lien personnel.
+      this.send(Analytics.cleanPath(this.router.url), { name, data });
     }
   }
 
@@ -58,10 +59,12 @@ export class Analytics {
       .replace(/\/calendrier-a-jour\/[^/]+/, '/calendrier-a-jour/:lien');
   }
 
-  private page(path: string): void {
+  /** Le seul chemin vers Umami : pages vues et événements partent avec une adresse nettoyée. */
+  private send(path: string, event: UmamiPayload = {}): void {
     this.whenReady((umami) =>
       umami.track((props) => ({
         ...props,
+        ...event,
         url: path,
         referrer: Analytics.referrer(props['referrer']),
       })),

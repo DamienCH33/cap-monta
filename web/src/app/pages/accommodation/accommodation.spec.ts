@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
@@ -67,6 +68,35 @@ describe('AccommodationPage', () => {
     expect(harness.routeNativeElement?.querySelector('.others__title')?.textContent).toContain(
       "D'autres logements à découvrir",
     );
+  });
+
+  it('numbers the title and summary of a second home that would read the same', async () => {
+    const title = TestBed.inject(Title);
+    const show = async (slug: string) => {
+      const harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl(`/logement/${slug}`, AccommodationPage);
+      http
+        .expectOne((r) => r.url.endsWith(`/api/accommodations/${slug}`))
+        .flush({ ...listing, slug });
+      http.expectOne((r) => r.url.endsWith('/availability')).flush({ slug, busy: [] });
+      http
+        .expectOne((r) => r.url.endsWith('/api/accommodations'))
+        .flush({ member: [], totalItems: 0 });
+    };
+
+    await show('bungalow-hawai-4-personnes-2');
+    expect(title.getTitle()).toBe(
+      'Bungalow 4 pers., 2 chambres à Hawaï, CHM Montalivet (n° 2) | Cap Monta',
+    );
+    expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toMatch(
+      /\(n° 2\)$/,
+    );
+  });
+
+  it('leaves the title of the first home alone', async () => {
+    await open();
+
+    expect(TestBed.inject(Title).getTitle()).not.toContain('n°');
   });
 
   it('shows the booking form to a visitor, even after opening it from the owner space in the same tab', async () => {
