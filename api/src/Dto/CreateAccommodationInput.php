@@ -8,6 +8,7 @@ use App\Enum\AccommodationType;
 use App\Enum\Amenity;
 use App\Enum\PetsPolicy;
 use App\Enum\Resort;
+use App\Validator\AccommodationName;
 use App\Validator\NoContactDetails;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -35,6 +36,10 @@ final class CreateAccommodationInput
     #[Assert\NotNull(message: 'Indiquez le nombre de chambres.')]
     #[Assert\Range(notInRangeMessage: 'Le nombre de chambres doit être compris entre {{ min }} et {{ max }}.', min: 0, max: 6)]
     public ?int $bedrooms = null;
+
+    /** Optional, even to publish. */
+    #[AccommodationName]
+    public ?string $name = null;
 
     /** Optional for a draft, required at publication (3b-5). */
     #[Assert\Length(max: 5000, maxMessage: 'La description ne peut pas dépasser {{ limit }} caractères.')]

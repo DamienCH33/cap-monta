@@ -108,6 +108,7 @@ final class OwnerAccommodationResource
         public array $terms = [],
         /** False: no price to show, and nothing to publish with. */
         public bool $hasUpcomingRates = false,
+        public ?string $name = null,
     ) {
     }
 
@@ -141,6 +142,7 @@ final class OwnerAccommodationResource
             $accommodation->getPetsPolicy()->value,
             $accommodation->getTerms()->toArray(),
             $hasUpcomingRates,
+            $accommodation->getName(),
         );
     }
 }

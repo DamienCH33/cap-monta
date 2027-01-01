@@ -36,6 +36,10 @@ class Accommodation
     #[ORM\Column(length: 255, unique: true)]
     private string $slug;
 
+    /** Given by the owner ("Le petit nid des Pins"), never translated; null: type and district. */
+    #[ORM\Column(length: self::MAX_NAME_LENGTH, nullable: true)]
+    private ?string $name = null;
+
     #[ORM\Column(enumType: Resort::class)]
     private Resort $resort;
 
@@ -154,6 +158,25 @@ class Accommodation
         $this->slug = $slug;
 
         return $this;
+    }
+
+    public function getName(): ?string
+    {
+        return $this->name;
+    }
+
+    public function setName(?string $name): static
+    {
+        $name = self::normalizeName($name ?? '');
+        $this->name = '' === $name ? null : $name;
+
+        return $this;
+    }
+
+    /** On one line, without double spaces: what is validated is what is saved. */
+    public static function normalizeName(string $name): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', $name));
     }
 
     public function getResort(): Resort
@@ -402,13 +425,16 @@ class Accommodation
     }
 
     /**
-     * "Mobil-home · Europa", or the resort when no district is known. As on the site.
-     * In another language only the type changes ("Mobilheim · Europa"): districts and resorts
-     * are proper names.
+     * "Mobil-home · Europa", or the resort when no district is known. As on the site. With the
+     * owner's name first when there is one: "Le petit nid (Mobil-home · Europa)".
+     * In another language only the type changes ("Mobilheim · Europa"): names, districts and
+     * resorts are proper names.
      */
     public function title(string $locale = Locales::SOURCE): string
     {
-        return $this->type->labelIn($locale).' · '.($this->district?->getName() ?? $this->resort->label());
+        $kind = $this->type->labelIn($locale).' · '.($this->district?->getName() ?? $this->resort->label());
+
+        return null === $this->name ? $kind : sprintf('%s (%s)', $this->name, $kind);
     }
 
     public function isPublished(): bool
@@ -417,6 +443,8 @@ class Accommodation
     }
 
     public const int MIN_DESCRIPTION_LENGTH = 50;
+    public const int MIN_NAME_LENGTH = 3;
+    public const int MAX_NAME_LENGTH = 40;
 
     /**
      * What is still missing for this accommodation to be, or stay, public.

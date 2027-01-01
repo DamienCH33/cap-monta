@@ -71,6 +71,7 @@ export function facebookPost(
   const resort = 'chm' === accommodation.resort ? 'CHM Montalivet' : 'Euronat';
   const place = accommodation.district ? `${accommodation.district}, ${resort}` : resort;
   const lines: string[] = [
+    ...(accommodation.name ? [accommodation.name] : []),
     $localize`:@@owner.listings.fb-heading:${typeLabel(accommodation.type)}:type: à louer, ${place}:place:`,
     [
       peopleCount(accommodation.capacity),

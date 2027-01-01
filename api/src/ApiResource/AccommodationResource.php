@@ -130,6 +130,8 @@ final class AccommodationResource
          * @var array<string, int|string|null>
          */
         public array $terms = [],
+        /** Given by the owner, as written in every language; null: type and district say it. */
+        public ?string $name = null,
     ) {
     }
 
@@ -156,6 +158,7 @@ final class AccommodationResource
             calendarUpToDate: $accommodation->isCalendarUpToDate(new \DateTimeImmutable()),
             petsPolicy: $accommodation->getPetsPolicy()->value,
             terms: $accommodation->getTerms()->toArray(),
+            name: $accommodation->getName(),
         );
     }
 }

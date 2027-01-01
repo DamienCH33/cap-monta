@@ -40,6 +40,16 @@ describe('OwnerListingCard', () => {
     );
   });
 
+  it('affiche le nom choisi, et garde le type et le quartier dessous', () => {
+    const named = card({ name: 'Le petit nid' });
+
+    expect(named.querySelector('.card__title')?.textContent).toBe('Le petit nid');
+    expect(named.querySelector('.card__details')?.textContent).toBe(
+      'Bungalow · Pins · 4 personnes · 2 chambres',
+    );
+    expect(card({ name: null }).querySelector('.card__title')?.textContent).toBe('Bungalow · Pins');
+  });
+
   it('ne dit rien quand un tarif est à venir', () => {
     expect(card({ hasUpcomingRates: true }).querySelector('.card__rates')).toBeNull();
   });

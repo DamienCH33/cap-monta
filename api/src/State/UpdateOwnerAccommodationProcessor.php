@@ -84,6 +84,9 @@ final readonly class UpdateOwnerAccommodationProcessor implements ProcessorInter
         if (array_key_exists('terms', $sent)) {
             $accommodation->setTerms($data->terms?->toTerms() ?? new StayTerms());
         }
+        if (array_key_exists('name', $sent)) {
+            $accommodation->setName($data->name);
+        }
         if (array_key_exists('description', $sent)) {
             $accommodation->setDescription(trim($data->description));
         }

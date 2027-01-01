@@ -1,4 +1,36 @@
-import { byCalendarUrgency, checkedLabel, OwnerAccommodation } from './owner-accommodation';
+import {
+  byCalendarUrgency,
+  checkedLabel,
+  cleanName,
+  isValidName,
+  OwnerAccommodation,
+  ownerTitle,
+} from './owner-accommodation';
+
+describe('the name an owner gives his home', () => {
+  it('is saved on one line, and can be left empty', () => {
+    expect(cleanName('  Le petit  nid\nd’Évelyne ')).toBe('Le petit nid d’Évelyne');
+    expect(cleanName('   ')).toBeNull();
+    expect(isValidName('')).toBe(true);
+  });
+
+  it('holds neither a link, nor an email, nor markup', () => {
+    for (const name of ["L'été & la mer", 'Saint-Émilion, côté plage', 'Villa 12']) {
+      expect(isValidName(name), name).toBe(true);
+    }
+    for (const name of ['ab', 'a'.repeat(41), 'www.site.fr', 'a@b.fr', '<b>Promo</b>', '- nid']) {
+      expect(isValidName(name), name).toBe(false);
+    }
+  });
+
+  it('replaces the type and district in the owner space', () => {
+    const item = { name: null, type: 'mobile_home', district: 'Pins', resort: 'chm' };
+
+    expect(ownerTitle(item)).toBe('Mobil-home · Pins');
+    expect(ownerTitle({ ...item, district: null })).toBe('Mobil-home · CHM Montalivet');
+    expect(ownerTitle({ ...item, name: 'Le petit nid' })).toBe('Le petit nid');
+  });
+});
 
 describe('calendar status of an owner accommodation', () => {
   const now = new Date(2027, 6, 15, 10, 0);

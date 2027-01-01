@@ -11,7 +11,7 @@ import { euros } from '../../core/models/stay-terms';
 import { Icon } from '../icon/icon';
 import { IconName } from '../icon/icons';
 
-import { Accommodation, typeLabel } from '../../core/models/accommodation';
+import { Accommodation, homeTitle, kindLabel } from '../../core/models/accommodation';
 
 @Component({
   selector: 'cm-accommodation-card',
@@ -43,7 +43,8 @@ export class AccommodationCard {
     central: 'trees',
     roadside: 'building-store',
   };
-  readonly typeLabel = typeLabel;
+  readonly homeTitle = homeTitle;
+  readonly kindLabel = kindLabel;
 
   readonly freeLabel = computed(() => {
     const free = this.accommodation().availability.filter((week) => week.free).length;

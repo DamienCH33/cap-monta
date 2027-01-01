@@ -15,6 +15,7 @@ use App\Factory\DistrictFactory;
 use App\Reference\TermsOfUse;
 use Doctrine\Common\DataFixtures\Purger\ORMPurger;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -277,6 +278,70 @@ final class OwnerAccommodationApiTest extends WebTestCase
         // A distance or a surface is not a phone number.
         $this->patch('alice-draft', ['description' => 'Plage à 150 m, 32 m² et terrasse de 12 m², arrivée à 16 h.']);
         self::assertResponseIsSuccessful();
+    }
+
+    public function testTheOwnerNamesHisHomeAndVisitorsSeeIt(): void
+    {
+        $alice = $this->createOwner('alice@example.com');
+        $this->createAccommodation('alice-home', $alice, published: true);
+        $this->em->flush();
+        $this->client->loginUser($alice, 'main');
+
+        // Spaces typed by mistake do not reach the page.
+        $this->patch('alice-home', ['name' => "  Le petit nid  d’Évelyne, n° 2 & Cie\n"]);
+        self::assertResponseStatusCodeSame(422);
+        $this->patch('alice-home', ['name' => "  Le petit nid  d’Évelyne & Cie\n"]);
+        self::assertResponseIsSuccessful();
+        self::assertSame('Le petit nid d’Évelyne & Cie', $this->json()['name']);
+
+        $this->client->request('GET', '/api/accommodations/alice-home');
+        self::assertSame('Le petit nid d’Évelyne & Cie', $this->json()['name']);
+        $this->client->request('GET', '/api/accommodations');
+        self::assertSame(['Le petit nid d’Évelyne & Cie'], array_column($this->json()['member'], 'name'));
+
+        // Another edit keeps it; null removes it.
+        $this->patch('alice-home', ['capacity' => 5]);
+        self::assertSame('Le petit nid d’Évelyne & Cie', $this->json()['name']);
+        $this->patch('alice-home', ['name' => null]);
+        self::assertResponseIsSuccessful();
+        self::assertNull($this->json()['name']);
+    }
+
+    public function testANameCanBeGivenAtCreationWithoutChangingTheAddress(): void
+    {
+        $this->client->loginUser($this->createOwnerAndFlush(), 'main');
+        $this->post([...self::VALID_PAYLOAD, 'name' => 'La cabane bleue']);
+
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame('La cabane bleue', $this->json()['name']);
+        self::assertSame('mobil-home-euronat-6-personnes', $this->json()['slug']);
+    }
+
+    #[DataProvider('refusedNames')]
+    public function testANameHoldsNoContactNorLink(string $name, string $message): void
+    {
+        $alice = $this->createOwner('alice@example.com');
+        $this->createAccommodation('alice-draft', $alice, published: false);
+        $this->em->flush();
+
+        $this->client->loginUser($alice, 'main');
+        $this->patch('alice-draft', ['name' => $name]);
+
+        self::assertResponseStatusCodeSame(422);
+        $violations = $this->json()['violations'];
+        self::assertSame(['name'], array_values(array_unique(array_column($violations, 'propertyPath'))));
+        self::assertStringContainsString($message, implode("\n", array_column($violations, 'message')));
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function refusedNames(): iterable
+    {
+        yield 'too short' => [' ab ', 'au moins 3 caractères'];
+        yield 'too long' => [str_repeat('a', 41), 'dépasser 40 caractères'];
+        yield 'phone' => ['Appelez 06 12 34 56 78', '« 06 12 34 56 78 »'];
+        yield 'email' => ['alice.martin@gmail.com', '« alice.martin@gmail.com »'];
+        yield 'link' => ['www.mon-site.fr', 'accepte seulement les lettres'];
+        yield 'markup' => ['<b>Promo</b>', 'accepte seulement les lettres'];
     }
 
     public function testAnAmenityOutsideTheListIsRejected(): void

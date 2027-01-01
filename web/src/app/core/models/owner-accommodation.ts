@@ -1,4 +1,4 @@
-import { PetsPolicy } from './accommodation';
+import { kindLabel, PetsPolicy } from './accommodation';
 import { StayTerms } from './stay-terms';
 
 /** Un logement vu par son propriétaire, dans son espace : tous les statuts. */
@@ -6,6 +6,7 @@ export type AccommodationStatus = 'draft' | 'published' | 'archived';
 
 export interface OwnerAccommodation {
   slug: string;
+  name: string | null;
   status: AccommodationStatus;
   resort: string;
   type: string;
@@ -26,6 +27,40 @@ export interface OwnerAccommodation {
   calendarUpToDate: boolean;
   /** Au moins un tarif en cours ou à venir : sans lui, pas de prix affiché ni de publication. */
   hasUpcomingRates: boolean;
+}
+
+/** Mêmes règles que l'API (AccommodationName), qui a le dernier mot. */
+export const NAME_LENGTH = { min: 3, max: 40 } as const;
+
+/** Le nom tel qu'il est enregistré : sur une ligne, sans espaces en double ; null s'il est vide. */
+export function cleanName(text: string): string | null {
+  return text.trim().replace(/\s+/g, ' ') || null;
+}
+
+/** Facultatif : vide convient. Ni lien ni email possibles, faute de « . », « / » et « @ ». */
+export function isValidName(text: string): boolean {
+  const name = cleanName(text);
+
+  return (
+    null === name ||
+    (name.length >= NAME_LENGTH.min &&
+      name.length <= NAME_LENGTH.max &&
+      /^[\p{L}\p{N}][\p{L}\p{M}\p{N} '’,&-]*$/u.test(name))
+  );
+}
+
+type Named = Pick<OwnerAccommodation, 'name' | 'type' | 'district' | 'resort'>;
+
+/** « Mobil-home · Pins », ou le domaine tant que le quartier n'est pas choisi. */
+export function ownerKind(item: Named): string {
+  const place = item.district ?? ('chm' === item.resort ? 'CHM Montalivet' : 'Euronat');
+
+  return kindLabel({ type: item.type, district: place });
+}
+
+/** Un logement dans l'espace propriétaire : son nom, sinon « Mobil-home · Pins ». */
+export function ownerTitle(item: Named): string {
+  return item.name ?? ownerKind(item);
 }
 
 /** « vérifié aujourd'hui », « vérifié il y a 34 jours », « jamais vérifié ». */
@@ -67,6 +102,7 @@ export interface OwnerPhoto {
 
 /** Création : tout peut être envoyé d'une traite. Le serveur décide du slug et du statut. */
 export interface NewAccommodation {
+  name?: string | null;
   resort: string;
   type: string;
   capacity: number;
@@ -79,8 +115,9 @@ export interface NewAccommodation {
   terms?: StayTerms;
 }
 
-/** Édition : seulement les champs modifiés. null efface le quartier ou la surface. */
+/** Édition : seulement les champs modifiés. null efface le nom, le quartier ou la surface. */
 export interface AccommodationChanges {
+  name?: string | null;
   type?: string;
   capacity?: number;
   bedrooms?: number;

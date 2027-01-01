@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { apiErrorMessage } from '../../core/http/api-error';
-import { typeLabel } from '../../core/models/accommodation';
+import { ownerTitle } from '../../core/models/owner-accommodation';
 import {
   DayRange,
   isoDay,
@@ -167,10 +167,7 @@ export class OwnerCalendar {
     });
 
     accommodations.get(this.slug).subscribe({
-      next: (item) =>
-        this.title.set(
-          `${typeLabel(item.type)} · ${item.district ?? ('chm' === item.resort ? 'CHM Montalivet' : 'Euronat')}`,
-        ),
+      next: (item) => this.title.set(ownerTitle(item)),
       error: () => undefined,
     });
 

@@ -39,20 +39,16 @@
       <div class="head__actions">
         <cm-share-button
           [path]="'/logement/' + logement.slug"
-          [title]="
-            typeLabel(logement.type) +
-            (logement.district ? ' · ' + logement.district : '') +
-            ' | Cap Monta'
-          "
+          [title]="homeTitle(logement) + ' | Cap Monta'"
         />
         <cm-favorite-button [slug]="logement.slug" [labelled]="true" />
       </div>
-      <h1 class="head__title">
-        {{ heading(logement) }}
-        @if (logement.district) {
-          · {{ logement.district }}
-        }
-      </h1>
+      @if (logement.name) {
+        <h1 class="head__title">{{ logement.name }}</h1>
+        <p class="head__kind">{{ heading(logement) }}</p>
+      } @else {
+        <h1 class="head__title">{{ heading(logement) }}</h1>
+      }
 
       <p class="head__facts">
         @if (logement.surface) {
@@ -294,9 +290,7 @@
           </div>
         } @else {
           <cm-booking-form
-            [title]="
-              typeLabel(logement.type) + (logement.district ? ' · ' + logement.district : '')
-            "
+            [title]="homeTitle(logement)"
             [slug]="logement.slug"
             [initialArrival]="initialArrival()"
             [initialDeparture]="initialDeparture()"

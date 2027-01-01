@@ -64,7 +64,10 @@ describe('facebookPost', () => {
       '2026-10-21',
     );
 
-    expect(text).toContain('Mobil-home à louer, Pins, CHM Montalivet');
+    expect(text.startsWith('Mobil-home à louer, Pins, CHM Montalivet')).toBe(true);
+    expect(facebookPost({ ...pins, name: 'Le petit nid' }, [], 'https://x', '2026-10-21')).toMatch(
+      /^Le petit nid\nMobil-home à louer/,
+    );
     expect(text).toContain('6 personnes · 2 chambres · 32 m²');
     // Un tarif passé n'apparaît pas.
     expect(text).not.toContain('600 €');

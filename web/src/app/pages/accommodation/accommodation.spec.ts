@@ -14,6 +14,7 @@ describe('AccommodationPage', () => {
 
   const listing = {
     slug: 'bungalow-hawai',
+    name: null as string | null,
     resort: 'chm',
     type: 'bungalow',
     district: 'Hawaï',
@@ -44,10 +45,12 @@ describe('AccommodationPage', () => {
 
   afterEach(() => http.verify());
 
-  async function open(): Promise<RouterTestingHarness> {
+  async function open(changes: Partial<typeof listing> = {}): Promise<RouterTestingHarness> {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/logement/bungalow-hawai', AccommodationPage);
-    http.expectOne((r) => r.url.endsWith('/api/accommodations/bungalow-hawai')).flush(listing);
+    http
+      .expectOne((r) => r.url.endsWith('/api/accommodations/bungalow-hawai'))
+      .flush({ ...listing, ...changes });
     http
       .expectOne((r) => r.url.endsWith('/availability'))
       .flush({ slug: 'bungalow-hawai', busy: [] });
@@ -96,6 +99,33 @@ describe('AccommodationPage', () => {
       'Bungalow 4 pers., 2 chambres à Hawaï, CHM Montalivet | Cap Monta',
     );
     expect(summary).toContain('69 m². Climatisation · Place de parking. ');
+  });
+
+  it('puts the name given by the owner in the title, what the home is below', async () => {
+    // Posé par index.html, absent de la page de test.
+    const jsonLd = document.head.appendChild(document.createElement('script'));
+    jsonLd.id = 'cm-json-ld';
+    jsonLd.type = 'application/ld+json';
+
+    const harness = await open({ name: 'Le petit nid' });
+    const page = harness.routeNativeElement;
+
+    expect(page?.querySelector('h1')?.textContent).toBe('Le petit nid');
+    expect(page?.querySelector('.head__kind')?.textContent).toBe(
+      'Bungalow 4 personnes, 2 chambres · Hawaï',
+    );
+    expect(TestBed.inject(Title).getTitle()).toContain(
+      'Le petit nid · Bungalow 4 pers. à Hawaï, CHM Montalivet',
+    );
+    expect(JSON.parse(jsonLd.textContent ?? '').name).toBe('Le petit nid');
+    jsonLd.remove();
+  });
+
+  it('keeps the title as before when the owner gave no name', async () => {
+    const page = (await open()).routeNativeElement;
+
+    expect(page?.querySelector('h1')?.textContent).toBe('Bungalow 4 personnes, 2 chambres · Hawaï');
+    expect(page?.querySelector('.head__kind')).toBeNull();
   });
 
   it('keeps the summary tidy when a home has no equipment to show', async () => {
