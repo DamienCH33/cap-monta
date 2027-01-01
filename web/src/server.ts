@@ -11,6 +11,7 @@ import { apiProxy } from './api-proxy';
 import { APP_PATHS } from './app/app.paths';
 import { LangOption, LANGS, pathIn } from './app/core/i18n/lang';
 import { correctAddress } from './page-address';
+import { officialAddress } from './site-address';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -115,6 +116,25 @@ app.use((request, response, next) => {
  * Pas tout « /media » : Angular y range aussi les polices du site, que ce serveur sert lui-même.
  */
 app.use(apiProxy(apiUrl));
+
+/**
+ * Une seule adresse publique (décision 038). Après le relais : un lien de confirmation déjà envoyé
+ * par email est signé avec l'adresse de l'époque, il ne marcherait plus sur la nouvelle. Jamais
+ * gardé en mémoire par le navigateur : changer SITE_URL ne doit enfermer personne dans une boucle.
+ */
+app.use((request, response, next) => {
+  const official = ['GET', 'HEAD'].includes(request.method)
+    ? officialAddress(request.headers.host, request.originalUrl, siteUrl, siteHosts)
+    : null;
+
+  if (null === official) {
+    next();
+
+    return;
+  }
+
+  response.set('Cache-Control', 'no-store').redirect(301, official);
+});
 
 interface AccommodationSummary {
   slug: string;
