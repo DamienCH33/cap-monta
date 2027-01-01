@@ -85,7 +85,7 @@ Les valeurs `${{…}}` sont des références Railway : elles se mettent à jour 
 `capmonta.fr`, acheté chez **OVH** le 01/01/2027 (2 ans), avec une adresse email Zimbra. La zone DNS est chez **Cloudflare** (gratuit) : Railway ne donne qu'un nom à viser, pas d'adresse IP, et OVH ne sait pas faire pointer un domaine sans « www » vers un nom.
 
 1. **Cloudflare** : ajouter `capmonta.fr`, offre Free. Vérifier que les enregistrements email d'OVH (`MX`, `TXT` SPF) ont été repris.
-2. **OVH** : désactiver DNSSEC **d'abord**, puis remplacer les serveurs DNS par les deux de Cloudflare.
+2. **OVH** : désactiver DNSSEC **d'abord** et attendre que ce soit terminé (jusqu'à 24 h), sinon le domaine ne répond plus. Puis remplacer les serveurs DNS par les deux de Cloudflare.
 3. **Railway** : service `web` → *Settings* → *Networking* → *Custom Domain*, `capmonta.fr` puis `www.capmonta.fr`, port 4000. Recopier chez Cloudflare le `CNAME` et le `TXT` donnés pour chacun.
 4. Chez Cloudflare, ces `CNAME` restent en **« DNS only » (nuage gris)**. En orange, toutes les visites arriveraient avec l'adresse de Cloudflare : les limiteurs de débit bloqueraient tout le monde ensemble.
 5. Quand Railway affiche les deux domaines en vert : changer **en une fois** les variables ci-dessus (`APP_FRONT_URL`, `DEFAULT_URI`, `CORS_ALLOW_ORIGIN`, `PHOTOS_BASE_URL`, `SITE_URL`, `NG_ALLOWED_HOSTS`), puis déployer.
