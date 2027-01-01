@@ -29,6 +29,17 @@
       <p class="card__hint">{{ hint() }}</p>
     }
   </div>
+  @if (!listing.hasUpcomingRates) {
+    <p class="card__rates">
+      <cm-icon name="alert-circle" />
+      <span>{{ ratesNotice() }}</span>
+      <a
+        [routerLink]="['/mon-espace/logements', listing.slug, 'tarifs']"
+        i18n="@@owner.listings.add-rate"
+        >Ajouter un tarif</a
+      >
+    </p>
+  }
 </div>
 
 <div class="card__primary">

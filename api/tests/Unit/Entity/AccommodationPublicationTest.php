@@ -22,7 +22,7 @@ final class AccommodationPublicationTest extends TestCase
     public function testACompleteDraftCanBePublished(): void
     {
         $accommodation = $this->accommodation();
-        $accommodation->publish();
+        $accommodation->publish(hasUpcomingRate: true);
 
         self::assertSame(AccommodationStatus::Published, $accommodation->getStatus());
     }
@@ -32,7 +32,7 @@ final class AccommodationPublicationTest extends TestCase
         $accommodation = $this->accommodation(verifiedOwner: false);
 
         try {
-            $accommodation->publish();
+            $accommodation->publish(hasUpcomingRate: true);
             self::fail('Publishing should have been refused.');
         } catch (PublicationRefusedException $e) {
             self::assertTrue($e->ownerUnverified);
@@ -46,7 +46,7 @@ final class AccommodationPublicationTest extends TestCase
         $accommodation = $this->accommodation(description: 'Trop court', withDistrict: false);
 
         try {
-            $accommodation->publish();
+            $accommodation->publish(hasUpcomingRate: true);
             self::fail('Publishing should have been refused.');
         } catch (PublicationRefusedException $e) {
             self::assertSame(['description', 'district'], $e->missing);
@@ -64,12 +64,28 @@ final class AccommodationPublicationTest extends TestCase
         self::assertSame(['photos'], $accommodation->missingForPublication());
     }
 
+    public function testAListingWithoutAnUpcomingRateCannotGoOnline(): void
+    {
+        $accommodation = $this->accommodation();
+
+        try {
+            $accommodation->publish(hasUpcomingRate: false);
+            self::fail('Publishing should have been refused.');
+        } catch (PublicationRefusedException $e) {
+            self::assertSame(['rates'], $e->missing);
+        }
+
+        self::assertSame(AccommodationStatus::Draft, $accommodation->getStatus());
+        // Not asked to edit a listing already online: the season may simply be over.
+        self::assertSame([], $accommodation->missingForPublication());
+    }
+
     public function testAnArchivedListingCanBePublishedAgain(): void
     {
         $accommodation = $this->accommodation();
-        $accommodation->publish();
+        $accommodation->publish(hasUpcomingRate: true);
         $accommodation->archive();
-        $accommodation->publish();
+        $accommodation->publish(hasUpcomingRate: true);
 
         self::assertSame(AccommodationStatus::Published, $accommodation->getStatus());
     }
@@ -84,8 +100,8 @@ final class AccommodationPublicationTest extends TestCase
     public function testPublishingOrArchivingTwiceChangesNothing(): void
     {
         $accommodation = $this->accommodation();
-        $accommodation->publish();
-        $accommodation->publish();
+        $accommodation->publish(hasUpcomingRate: true);
+        $accommodation->publish(hasUpcomingRate: true);
         self::assertSame(AccommodationStatus::Published, $accommodation->getStatus());
 
         $accommodation->archive();

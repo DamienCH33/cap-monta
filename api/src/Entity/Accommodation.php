@@ -421,6 +421,8 @@ class Accommodation
     /**
      * What is still missing for this accommodation to be, or stay, public.
      * One definition, used when editing a published accommodation and when publishing.
+     * Publishing also needs an upcoming rate (see publish()): not asked here, so that listings
+     * put online before that rule, or whose season is over, can still be edited.
      *
      * @return list<'description'|'district'|'photos'>
      */
@@ -445,7 +447,10 @@ class Accommodation
         return $missing;
     }
 
-    public function publish(): void
+    /**
+     * @param bool $hasUpcomingRate rates live outside this entity: the caller looks them up
+     */
+    public function publish(bool $hasUpcomingRate): void
     {
         // Draft or archived -> published. Publishing twice changes nothing (double click).
         if (AccommodationStatus::Published === $this->status) {
@@ -457,6 +462,10 @@ class Accommodation
         }
 
         $missing = $this->missingForPublication();
+
+        if (!$hasUpcomingRate) {
+            $missing[] = 'rates';
+        }
 
         if ([] !== $missing) {
             throw PublicationRefusedException::incomplete($missing);

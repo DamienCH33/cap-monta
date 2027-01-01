@@ -476,16 +476,22 @@ export class OwnerAccommodationForm {
 
     save$
       .pipe(
-        switchMap((saved) =>
-          'publish' === intent
-            ? this.service.publish(saved.slug).pipe(
-                catchError((error: HttpErrorResponse) => {
-                  this.publishRefused(saved, error, null === existing);
-                  return EMPTY;
-                }),
-              )
-            : of(saved),
-        ),
+        switchMap((saved) => {
+          if ('publish' !== intent) {
+            return of(saved);
+          }
+          if (!saved.hasUpcomingRates) {
+            this.ratesNeeded(saved);
+            return EMPTY;
+          }
+
+          return this.service.publish(saved.slug).pipe(
+            catchError((error: HttpErrorResponse) => {
+              this.publishRefused(saved, error, null === existing);
+              return EMPTY;
+            }),
+          );
+        }),
       )
       .subscribe({
         next: (saved) => this.done(saved, intent),
@@ -600,6 +606,16 @@ export class OwnerAccommodationForm {
   private done(saved: OwnerAccommodation, intent: Intent): void {
     this.flash.set({ slug: saved.slug, message: SUCCESS[intent], tone: 'ok' });
     void this.router.navigate(['/mon-espace/logements']);
+  }
+
+  /** Enregistré, et il ne manque que le tarif : la page Tarifs permet de publier ensuite. */
+  private ratesNeeded(saved: OwnerAccommodation): void {
+    this.flash.set({
+      slug: saved.slug,
+      message: $localize`:@@owner.form.rates-needed:Votre annonce est enregistrée. Ajoutez au moins un tarif à venir, puis publiez-la.`,
+      tone: 'ok',
+    });
+    void this.router.navigate(['/mon-espace/logements', saved.slug, 'tarifs']);
   }
 
   /** Enregistré, mais la publication a été refusée (email non confirmé, par exemple). */

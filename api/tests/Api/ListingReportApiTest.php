@@ -40,7 +40,7 @@ final class ListingReportApiTest extends WebTestCase
             $home = new Accommodation($slug, Resort::Euronat, AccommodationType::Bungalow, 6, 3, 'Test accommodation with a description long enough to be published.', $owner);
             $home->addPhoto(new Photo($home, 1600, 1066));
             if ($published) {
-                $home->publish();
+                $home->publish(hasUpcomingRate: true);
             }
             $this->em->persist($home);
         }

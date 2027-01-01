@@ -10,7 +10,9 @@ use App\ApiResource\OwnerAccommodationResource;
 use App\Entity\Accommodation;
 use App\Entity\User;
 use App\Repository\AccommodationRepository;
+use App\Repository\PricePeriodRepository;
 use App\Service\Photo\PhotoStorage;
+use Psr\Clock\ClockInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 
 /**
@@ -24,6 +26,8 @@ final readonly class OwnerAccommodationCollectionProvider implements ProviderInt
         private AccommodationRepository $accommodations,
         private Security $security,
         private PhotoStorage $photos,
+        private PricePeriodRepository $rates,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -42,9 +46,16 @@ final readonly class OwnerAccommodationCollectionProvider implements ProviderInt
             return [];
         }
 
+        $accommodations = $this->accommodations->findByOwner($owner);
+        $priced = $this->rates->slugsWithUpcoming($accommodations, $this->clock->now()->setTime(0, 0));
+
         return array_map(
-            fn (Accommodation $accommodation): OwnerAccommodationResource => OwnerAccommodationResource::fromEntity($accommodation, $this->photos),
-            $this->accommodations->findByOwner($owner),
+            fn (Accommodation $accommodation): OwnerAccommodationResource => OwnerAccommodationResource::fromEntity(
+                $accommodation,
+                $this->photos,
+                \in_array($accommodation->getSlug(), $priced, true),
+            ),
+            $accommodations,
         );
     }
 }

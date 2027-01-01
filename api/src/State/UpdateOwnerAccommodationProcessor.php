@@ -15,9 +15,11 @@ use App\Enum\PetsPolicy;
 use App\Enum\Resort;
 use App\Repository\AccommodationRepository;
 use App\Repository\DistrictRepository;
+use App\Repository\PricePeriodRepository;
 use App\Security\Voter\AccommodationVoter;
 use App\Service\Photo\PhotoStorage;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
@@ -39,6 +41,8 @@ final readonly class UpdateOwnerAccommodationProcessor implements ProcessorInter
         private EntityManagerInterface $em,
         private Security $security,
         private PhotoStorage $photos,
+        private PricePeriodRepository $rates,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -100,7 +104,7 @@ final readonly class UpdateOwnerAccommodationProcessor implements ProcessorInter
         $accommodation->touch();
         $this->em->flush();
 
-        return OwnerAccommodationResource::fromEntity($accommodation, $this->photos);
+        return OwnerAccommodationResource::fromEntity($accommodation, $this->photos, $this->rates->hasUpcoming($accommodation, $this->clock->now()->setTime(0, 0)));
     }
 
     private function resolveDistrict(?string $slug, Resort $resort): ?District

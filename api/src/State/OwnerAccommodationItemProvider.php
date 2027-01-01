@@ -8,8 +8,10 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\OwnerAccommodationResource;
 use App\Repository\AccommodationRepository;
+use App\Repository\PricePeriodRepository;
 use App\Security\Voter\AccommodationVoter;
 use App\Service\Photo\PhotoStorage;
+use Psr\Clock\ClockInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 
 /**
@@ -26,6 +28,8 @@ final readonly class OwnerAccommodationItemProvider implements ProviderInterface
         private AccommodationRepository $accommodations,
         private Security $security,
         private PhotoStorage $photos,
+        private PricePeriodRepository $rates,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -47,6 +51,6 @@ final readonly class OwnerAccommodationItemProvider implements ProviderInterface
             return null;
         }
 
-        return OwnerAccommodationResource::fromEntity($accommodation, $this->photos);
+        return OwnerAccommodationResource::fromEntity($accommodation, $this->photos, $this->rates->hasUpcoming($accommodation, $this->clock->now()->setTime(0, 0)));
     }
 }

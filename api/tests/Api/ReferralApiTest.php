@@ -11,6 +11,7 @@ use App\Enum\AccommodationStatus;
 use App\Enum\HeardFrom;
 use App\Factory\AccommodationFactory;
 use App\Factory\DistrictFactory;
+use App\Factory\PricePeriodFactory;
 use App\Reference\TermsOfUse;
 use App\Tests\ApiTestCase;
 use Doctrine\ORM\EntityManagerInterface;
@@ -138,6 +139,7 @@ final class ReferralApiTest extends ApiTestCase
             'district' => DistrictFactory::createOne(),
         ]);
         $this->em()->persist(new Photo($home, 1200, 800));
+        PricePeriodFactory::createOne(['accommodation' => $home, 'startDate' => new \DateTimeImmutable('2027-04-01'), 'endDate' => new \DateTimeImmutable('2027-10-01')]);
         $this->em()->flush();
         $this->em()->refresh($home);
 

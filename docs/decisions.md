@@ -421,3 +421,16 @@ C'est le score de référence de l'import, et il reste la référence : deux dé
 - Les demandes déjà en cours gardent leur échéance (`expires_at` est enregistré à la création).
 
 **Coût.** Le voyageur attend un jour de plus. À revoir avant l'été : en haute saison, 48 h serait préférable.
+
+## 036 — Un tarif à venir pour publier, et un rappel (01/01/2027)
+
+**Contexte.** Le 1er janvier, 6 annonces en ligne sur 19 n'avaient aucun tarif : le vacancier ne peut ni comparer, ni savoir ce que coûte son séjour.
+
+**Décision.**
+- Publier, ou remettre en ligne, demande **au moins un tarif en cours ou à venir**. Un seul suffit : beaucoup de propriétaires fixent l'été plus tard, et exiger toute la saison les ferait partir.
+- Les annonces **déjà en ligne y restent** et se modifient comme avant. La règle est dans `Accommodation::publish()`, pas dans `missingForPublication()`, qui sert aussi à l'édition.
+- Le dernier tarif à venir ne se supprime pas tant que l'annonce est en ligne (comme la dernière photo).
+- Le formulaire enregistre puis mène à la page Tarifs, d'où l'annonce se publie. « Mon espace » et « Mes logements » signalent les annonces sans prix.
+- **Rappel par email** dans celui du calendrier (`app:calendars:remind`) : un seul email par mois au plus pour les deux sujets, un seul lien d'arrêt, 3 jours au moins après la création de l'annonce. Pas de nouvelle colonne, pas de nouveau cron.
+
+**Coût.** Un pas de plus avant la première publication. Une annonce dont la saison est finie reste en ligne sans prix : le rappel s'en charge.

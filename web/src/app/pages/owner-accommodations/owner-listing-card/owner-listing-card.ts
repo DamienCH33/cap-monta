@@ -59,6 +59,12 @@ export class OwnerListingCard {
   });
   readonly status = computed(() => statusLabel(this.item().status));
   readonly hint = computed(() => HINTS[this.item().status]);
+  /** Affiché seulement sans tarif à venir : ce que cela empêche. */
+  readonly ratesNotice = computed(() =>
+    'published' === this.item().status
+      ? $localize`:@@owner.listings.no-rate-online:En ligne sans prix : les vacanciers ne voient pas ce que coûte leur séjour.`
+      : $localize`:@@owner.listings.no-rate-offline:Il faut au moins un tarif à venir pour publier.`,
+  );
   readonly cover = computed(() => this.item().photos[0]?.thumbUrl ?? null);
   readonly working = computed(() => this.busy() === this.item().slug);
   readonly locked = computed(() => null !== this.busy());

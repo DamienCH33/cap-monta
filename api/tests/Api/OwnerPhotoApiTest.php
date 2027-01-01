@@ -145,7 +145,7 @@ final class OwnerPhotoApiTest extends WebTestCase
         [$id] = $this->uploadMany('alice-home', 1);
         $this->em->refresh($home);
         $home->setDescription(str_repeat('Bungalow lumineux sous les pins. ', 3));
-        $home->publish();
+        $home->publish(hasUpcomingRate: true);
         $this->em->flush();
 
         $this->client->request('DELETE', '/api/owner/accommodations/alice-home/photos/'.$id);

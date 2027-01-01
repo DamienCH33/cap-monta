@@ -134,7 +134,7 @@ final class StayTermsApiTest extends WebTestCase
         $accommodation = new Accommodation($slug, Resort::Euronat, AccommodationType::Bungalow, 6, 3, 'Test accommodation with a description long enough to be published.', $this->owner);
         $accommodation->setTerms($terms);
         $accommodation->addPhoto(new Photo($accommodation, 1600, 1066));
-        $accommodation->publish();
+        $accommodation->publish(hasUpcomingRate: true);
         $this->em->persist($accommodation);
 
         $period = new PricePeriod($accommodation, new \DateTimeImmutable($this->arrival), new \DateTimeImmutable($this->departure));

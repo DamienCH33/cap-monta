@@ -66,7 +66,7 @@
         </div>
       }
 
-      @if (requestNotice() || draftNotice() || !me.phone) {
+      @if (requestNotice() || ratesNotice() || draftNotice() || !me.phone) {
         <section class="section" aria-labelledby="todo-title">
           <h2 id="todo-title" class="section__title" i18n="@@owner.home.todo-title">À faire</h2>
           <div class="tasks">
@@ -80,6 +80,18 @@
                 <span class="task__action" i18n="@@owner.home.task-answer">Répondre →</span>
               </a>
             }
+            @if (ratesNotice(); as notice) {
+              <a class="task" [routerLink]="notice.link">
+                <cm-icon name="currency-euro" class="task__icon" />
+                <span class="task__text">
+                  <strong>{{ notice.text }}</strong>
+                  <span class="task__detail" i18n="@@owner.home.task-rates-detail"
+                    >Une période et un prix suffisent : les vacanciers pourront comparer.</span
+                  >
+                </span>
+                <span class="task__action" i18n="@@owner.home.task-rates">Ajouter un tarif →</span>
+              </a>
+            }
             @if (draftNotice(); as notice) {
               <a
                 class="task"
@@ -90,7 +102,8 @@
                 <span class="task__text">
                   <strong>{{ notice }}</strong>
                   <span class="task__detail" i18n="@@owner.home.task-drafts-detail"
-                    >Photos, description et quartier : il ne manque souvent pas grand-chose.</span
+                    >Photos, description, quartier et tarif : il ne manque souvent pas
+                    grand-chose.</span
                   >
                 </span>
                 <span class="task__action" i18n="@@owner.home.task-continue">Continuer →</span>

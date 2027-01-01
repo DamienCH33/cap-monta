@@ -353,7 +353,7 @@ final class OwnerBookingRequestApiTest extends WebTestCase
     {
         $accommodation = new Accommodation($slug, Resort::Euronat, AccommodationType::Bungalow, 6, 3, 'Test accommodation with a description long enough to be published.', $owner);
         $accommodation->addPhoto(new Photo($accommodation, 1600, 1066));
-        $accommodation->publish();
+        $accommodation->publish(hasUpcomingRate: true);
         $this->em->persist($accommodation);
         $this->em->flush();
 

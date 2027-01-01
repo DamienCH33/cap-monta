@@ -39,7 +39,7 @@ final class OwnerRatesApiTest extends WebTestCase
         $this->em->persist($this->alice);
         $this->home = new Accommodation('bungalow-alice', Resort::Euronat, AccommodationType::Bungalow, 6, 3, 'Test accommodation with a description long enough to be published.', $this->alice);
         $this->home->addPhoto(new Photo($this->home, 1600, 1066));
-        $this->home->publish();
+        $this->home->publish(hasUpcomingRate: true);
         $this->em->persist($this->home);
         $this->em->flush();
     }
@@ -112,7 +112,26 @@ final class OwnerRatesApiTest extends WebTestCase
         self::assertSame($this->year.'-07-17', $this->json()['periods'][0]['end']);
         self::assertSame(9000, $this->json()['periods'][0]['nightlyPrice']);
 
+        // The last one to come stays while the listing is online.
         $this->client->request('DELETE', '/api/owner/accommodations/bungalow-alice/rates/'.$id);
+        self::assertResponseStatusCodeSame(409);
+        self::assertStringContainsString('au moins un tarif à venir', (string) $this->json()['detail']);
+
+        $this->send('POST', '', $this->period('08-07', '08-14', weekly: 60000));
+        $this->client->request('DELETE', '/api/owner/accommodations/bungalow-alice/rates/'.$id);
+        self::assertResponseIsSuccessful();
+        self::assertSame([$this->year.'-08-07'], array_column($this->json()['periods'], 'start'));
+    }
+
+    public function testAListingTakenOfflineCanLoseItsLastRate(): void
+    {
+        $this->home->archive();
+        $this->em->flush();
+        $this->login();
+        $this->send('POST', '', $this->period('07-03', '07-10', weekly: 50000));
+
+        $this->client->request('DELETE', '/api/owner/accommodations/bungalow-alice/rates/'.$this->json()['periods'][0]['id']);
+
         self::assertResponseIsSuccessful();
         self::assertSame([], $this->json()['periods']);
     }

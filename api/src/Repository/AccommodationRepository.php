@@ -339,6 +339,37 @@ class AccommodationRepository extends ServiceEntityRepository
     }
 
     /**
+     * Online listings without any rate to come, created before $createdBefore (time to finish
+     * them), for the owners who still want the reminder and had none since $limit.
+     *
+     * @return list<Accommodation> grouped by owner
+     */
+    public function findToRemindAboutRates(\DateTimeImmutable $limit, \DateTimeImmutable $createdBefore, \DateTimeImmutable $today): array
+    {
+        /** @var list<Accommodation> $homes */
+        $homes = $this->createQueryBuilder('a')
+            ->addSelect('o', 'd')
+            ->join('a.owner', 'o')
+            ->leftJoin('a.district', 'd')
+            ->where('a.status = :published')
+            ->andWhere('a.createdAt < :createdBefore')
+            ->andWhere('NOT EXISTS (SELECT p.id FROM '.PricePeriod::class.' p WHERE p.accommodation = a AND p.endDate > :today)')
+            ->andWhere('o.emailVerifiedAt IS NOT NULL')
+            ->andWhere('o.calendarRemindersStoppedAt IS NULL')
+            ->andWhere('o.calendarRemindedAt IS NULL OR o.calendarRemindedAt < :limit')
+            ->setParameter('published', AccommodationStatus::Published)
+            ->setParameter('createdBefore', $createdBefore, Types::DATETIMETZ_IMMUTABLE)
+            ->setParameter('today', $today, Types::DATE_IMMUTABLE)
+            ->setParameter('limit', $limit, Types::DATETIMETZ_IMMUTABLE)
+            ->orderBy('o.createdAt', 'ASC')
+            ->addOrderBy('a.createdAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return $homes;
+    }
+
+    /**
      * Online listings of the owners put forward on the home page, the oldest of each first.
      *
      * @return list<Accommodation>

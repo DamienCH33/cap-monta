@@ -101,6 +101,25 @@ export class OwnerHome {
       : $localize`:@@owner.home.draft-notice.one:1 brouillon attend d'être publié.`;
   });
 
+  /** Les annonces en ligne sans aucun tarif à venir : une seule, on va droit à ses tarifs. */
+  readonly ratesNotice = computed(() => {
+    const unpriced = this.calendars().filter((a) => !a.hasUpcomingRates);
+
+    if (0 === unpriced.length) {
+      return null;
+    }
+
+    return unpriced.length > 1
+      ? {
+          text: $localize`:@@owner.home.rates-notice.other:${unpriced.length}:count: annonces en ligne n'affichent aucun prix.`,
+          link: ['/mon-espace/logements'],
+        }
+      : {
+          text: $localize`:@@owner.home.rates-notice.one:Une annonce en ligne n'affiche aucun prix.`,
+          link: ['/mon-espace/logements', unpriced[0].slug, 'tarifs'],
+        };
+  });
+
   /** Les logements en ligne : c'est sur eux que le badge « Calendrier à jour » se voit. */
   private readonly requests = signal<OwnerBookingRequest[]>([]);
 

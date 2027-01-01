@@ -7,6 +7,7 @@ namespace App\Tests\Api;
 use App\Entity\Accommodation;
 use App\Entity\District;
 use App\Entity\Photo;
+use App\Entity\PricePeriod;
 use App\Entity\User;
 use App\Enum\AccommodationType;
 use App\Enum\Resort;
@@ -207,7 +208,7 @@ final class OwnerAccommodationApiTest extends WebTestCase
         $description = str_repeat('Vue sur la pinède. ', 4);
         $accommodation = new Accommodation('alice-euronat', Resort::Euronat, AccommodationType::Bungalow, 6, 3, $description, $alice);
         $accommodation->addPhoto(new Photo($accommodation, 1600, 1066));
-        $accommodation->publish();
+        $accommodation->publish(hasUpcomingRate: true);
         $this->em->persist($accommodation);
         $this->em->flush();
 
@@ -371,6 +372,53 @@ final class OwnerAccommodationApiTest extends WebTestCase
         self::assertSame(3, $alerts);
     }
 
+    public function testADraftWithoutAnUpcomingRateIsRefusedUntilOneIsAdded(): void
+    {
+        $alice = $this->createOwner('alice@example.com');
+        $home = $this->createAccommodation('alice-draft', $alice, published: false, priced: false);
+        $today = new \DateTimeImmutable('today');
+        $this->em->persist($this->rate($home, $today->modify('-2 months'), $today));
+        $this->em->flush();
+
+        $this->client->loginUser($alice, 'main');
+        $this->transition('alice-draft', 'publish');
+
+        self::assertResponseStatusCodeSame(422, 'A rate that ends today is over: nobody can book it.');
+        self::assertSame('Ajoutez au moins un tarif à venir, sur la page Tarifs du logement.', $this->json()['detail']);
+        $this->client->request('GET', '/api/owner/accommodations/alice-draft');
+        self::assertFalse($this->json()['hasUpcomingRates']);
+
+        $home = $this->em->getRepository(Accommodation::class)->findOneBy(['slug' => 'alice-draft']);
+        self::assertNotNull($home);
+        $this->em->persist($this->rate($home, $today->modify('+6 months'), $today->modify('+7 months')));
+        $this->em->flush();
+        $this->transition('alice-draft', 'publish');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('published', $this->json()['status']);
+        self::assertTrue($this->json()['hasUpcomingRates']);
+    }
+
+    public function testAListingOnlineWithoutRatesStaysOnlineAndCanBeEdited(): void
+    {
+        $alice = $this->createOwner('alice@example.com');
+        $this->createAccommodation('sans-tarif', $alice, published: true, priced: false);
+        $this->createAccommodation('avec-tarif', $alice, published: true);
+        $this->em->flush();
+
+        $this->client->loginUser($alice, 'main');
+        $this->patch('sans-tarif', ['bedrooms' => 1]);
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('published', $this->json()['status']);
+
+        // « Mon espace » shows the owner which ones to complete.
+        $this->client->request('GET', '/api/owner/accommodations');
+        $priced = array_column($this->json()['member'], 'hasUpcomingRates', 'slug');
+        ksort($priced);
+        self::assertSame(['avec-tarif' => true, 'sans-tarif' => false], $priced);
+    }
+
     public function testNoAlertWhenPublicationIsRefused(): void
     {
         $alice = $this->createOwner('alice@example.com');
@@ -508,6 +556,7 @@ final class OwnerAccommodationApiTest extends WebTestCase
         $home = $this->em->getRepository(Accommodation::class)->findOneBy(['slug' => $created['slug']]);
         self::assertNotNull($home);
         $home->addPhoto(new Photo($home, 1600, 1066));
+        $this->em->persist($this->rate($home, new \DateTimeImmutable('today'), new \DateTimeImmutable('+3 months')));
         $this->em->flush();
 
         $this->transition((string) $created['slug'], 'publish');
@@ -547,7 +596,14 @@ final class OwnerAccommodationApiTest extends WebTestCase
         return $this->sharedDistrict = $district;
     }
 
-    private function createAccommodation(string $slug, User $owner, bool $published): void
+    private function rate(Accommodation $home, \DateTimeImmutable $start, \DateTimeImmutable $end): PricePeriod
+    {
+        $rate = new PricePeriod($home, $start, $end);
+
+        return $rate->setWeeklyPrice(50000);
+    }
+
+    private function createAccommodation(string $slug, User $owner, bool $published, bool $priced = true): Accommodation
     {
         $accommodation = new Accommodation($slug, Resort::Chm, AccommodationType::MobileHome, 4, 2, 'Test accommodation with a description long enough to be published.', $owner);
         $accommodation->setDistrict($this->testDistrict());
@@ -555,10 +611,16 @@ final class OwnerAccommodationApiTest extends WebTestCase
         $accommodation->addPhoto(new Photo($accommodation, 1600, 1066));
 
         if ($published) {
-            $accommodation->publish();
+            $accommodation->publish(hasUpcomingRate: true);
         }
 
         $this->em->persist($accommodation);
+
+        if ($priced) {
+            $this->em->persist($this->rate($accommodation, new \DateTimeImmutable('today'), new \DateTimeImmutable('+3 months')));
+        }
+
+        return $accommodation;
     }
 
     /**

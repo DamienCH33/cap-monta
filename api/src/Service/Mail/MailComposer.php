@@ -27,6 +27,7 @@ final readonly class MailComposer
         '#/connexion#' => 'Me connecter',
         '#/inscription#' => 'Créer un compte',
         '#/calendrier$#' => 'Mettre à jour mon calendrier',
+        '#/tarifs$#' => 'Ajouter mes tarifs',
         '#/mon-espace/demandes#' => 'Voir mes demandes',
         '#/mon-espace$#' => 'Ouvrir mon espace',
         '#/conditions-generales$#' => 'Lire les conditions générales',
