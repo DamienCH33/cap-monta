@@ -114,9 +114,10 @@ describe('ResortPage', () => {
     const page = text(await open('chm', [[]]));
 
     expect(page).toContain('L’entrée du CHM se paie en plus de la location');
-    // L'année est écrite : un tarif périmé se voit, et personne ne le prend pour celui de 2027.
-    expect(page).toContain('Entrée 2026 du CHM');
-    expect(page).toMatch(/Été, du 26 juin au 30 août\s*18\s*€/);
+    // L'année est écrite : un tarif périmé se voit.
+    expect(page).toContain('Entrée du CHM en 2027');
+    expect(page).toMatch(/Été, du 25 juin au 29 août\s*20\s*€/);
+    expect(page).toContain('Prix indicatifs');
   });
 
   it('garde ses textes quand il n’y a aucune annonce', async () => {

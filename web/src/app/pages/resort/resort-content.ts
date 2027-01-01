@@ -21,8 +21,9 @@ export interface ResortContent {
   zonesTitle: string;
   zonesLead: string;
   /**
-   * Ce que le séjour coûte en plus de la location. Le CHM ne publie pas ce tarif : grille 2026 relevée
-   * le 01/01/2027 dans des annonces de propriétaires concordantes. À mettre à jour chaque année.
+   * Ce que le séjour coûte en plus de la location. Le CHM ne publie pas ce tarif : grille 2027
+   * « séjour chez » diffusée par des propriétaires, recoupée le 02/01/2027 avec leurs annonces. À
+   * mettre à jour chaque année.
    */
   cost: {
     title: string;
@@ -103,11 +104,11 @@ export const RESORT_CONTENT: Record<ResortKey, ResortContent> = {
           text: $localize`:@@resort-page.chm.fee2-text:vous la payez au CHM, à votre arrivée, pour chaque personne.`,
         },
       ],
-      ratesTitle: $localize`:@@resort-page.chm.rates:Entrée 2026 du CHM`,
+      ratesTitle: $localize`:@@resort-page.chm.rates:Entrée du CHM en 2027`,
       rates: [
         {
-          season: $localize`:@@resort-page.chm.rate1:Été, du 26 juin au 30 août`,
-          price: $localize`:@@resort-page.chm.rate1-price:18 €`,
+          season: $localize`:@@resort-page.chm.rate1:Été, du 25 juin au 29 août`,
+          price: $localize`:@@resort-page.chm.rate1-price:20 €`,
         },
         {
           season: $localize`:@@resort-page.chm.rate2:Printemps et automne`,
@@ -118,8 +119,8 @@ export const RESORT_CONTENT: Record<ResortKey, ResortContent> = {
           price: $localize`:@@resort-page.chm.rate3-price:6 €`,
         },
       ],
-      ratesUnit: $localize`:@@resort-page.chm.rates-unit:Par personne et par jour, gratuit avant 11 ans. La voiture et les animaux peuvent être en plus.`,
-      ratesNote: $localize`:@@resort-page.chm.rates-note:Tarifs relevés dans des annonces de propriétaires. Ceux de 2027 peuvent être plus élevés : demandez-les avant de réserver.`,
+      ratesUnit: $localize`:@@resort-page.chm.rates-unit:Par personne et par jour, gratuit avant 11 ans. Comptez 5 € par jour pour un chien. La voiture peut aussi être facturée.`,
+      ratesNote: $localize`:@@resort-page.chm.rates-note:Prix indicatifs, à confirmer auprès du CHM avant de réserver.`,
       more: [
         {
           icon: 'pencil',
