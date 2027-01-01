@@ -57,24 +57,6 @@
       <p class="flag" role="alert">{{ error() }}</p>
     }
 
-    @if (offline() && upcoming().length && !draft()) {
-      <section class="copy">
-        <p class="copy__text" i18n="@@owner.rates.publish-text">
-          <strong>Votre annonce n'est pas en ligne.</strong>
-          Elle a maintenant un tarif : vous pouvez la publier.
-        </p>
-        <button
-          type="button"
-          class="button"
-          [disabled]="saving()"
-          (click)="publish()"
-          i18n="@@owner.form.action.publish"
-        >
-          Publier l'annonce
-        </button>
-      </section>
-    }
-
     @if (copy(); as suggestion) {
       <section class="copy">
         <p class="copy__text" i18n="@@owner.rates.copy-text">
@@ -311,6 +293,24 @@
       <button type="button" class="button rates-page__add" (click)="add()" i18n="@@owner.rates.add">
         + Ajouter une période
       </button>
+    }
+
+    @if (offline() && upcoming().length && !draft()) {
+      <section class="copy copy--publish">
+        <p class="copy__text" i18n="@@owner.rates.publish-text">
+          <strong>Votre annonce n'est pas en ligne.</strong>
+          Elle a maintenant un tarif : vous pouvez la publier.
+        </p>
+        <button
+          type="button"
+          class="button"
+          [disabled]="saving()"
+          (click)="publish()"
+          i18n="@@owner.form.action.publish"
+        >
+          Publier l'annonce
+        </button>
+      </section>
     }
 
     @if (past().length) {

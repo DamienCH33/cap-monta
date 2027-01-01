@@ -119,15 +119,22 @@
 }
 
 .card__rates {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.5rem;
-  align-items: center;
   margin: 0.4rem 0 0;
   font-size: 0.85rem;
 
+  cm-icon {
+    margin-right: 0.3rem;
+    vertical-align: -0.15em;
+  }
+
+  span {
+    margin-right: 0.35rem;
+  }
+
   a {
+    color: var(--blue);
     font-weight: 600;
+    white-space: nowrap;
   }
 }
 

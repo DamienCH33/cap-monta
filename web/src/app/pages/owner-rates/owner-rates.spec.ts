@@ -57,7 +57,7 @@ describe('OwnerRates', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const { page } = open('draft', [period]);
 
-    page.querySelector<HTMLButtonElement>('.copy button')?.click();
+    page.querySelector<HTMLButtonElement>('.copy--publish button')?.click();
     http
       .expectOne((r) => 'POST' === r.method && r.url.endsWith('/accommodations/pins/publish'))
       .flush({ slug: 'pins', status: 'published' });
@@ -69,7 +69,7 @@ describe('OwnerRates', () => {
   it('dit ce qui manque encore quand la publication est refusée', () => {
     const { page, fixture } = open('draft', [period]);
 
-    page.querySelector<HTMLButtonElement>('.copy button')?.click();
+    page.querySelector<HTMLButtonElement>('.copy--publish button')?.click();
     http
       .expectOne((r) => r.url.endsWith('/publish'))
       .flush(
@@ -79,11 +79,11 @@ describe('OwnerRates', () => {
     fixture.detectChanges();
 
     expect(page.textContent).toContain('Ajoutez au moins une photo.');
-    expect(page.querySelector<HTMLButtonElement>('.copy button')?.disabled).toBe(false);
+    expect(page.querySelector<HTMLButtonElement>('.copy--publish button')?.disabled).toBe(false);
   });
 
   it('ne propose pas de publier sans tarif, ni une annonce déjà en ligne', () => {
-    expect(open('draft', []).page.querySelector('.copy')).toBeNull();
-    expect(open('published', [period]).page.querySelector('.copy')).toBeNull();
+    expect(open('draft', []).page.querySelector('.copy--publish')).toBeNull();
+    expect(open('published', [period]).page.querySelector('.copy--publish')).toBeNull();
   });
 });

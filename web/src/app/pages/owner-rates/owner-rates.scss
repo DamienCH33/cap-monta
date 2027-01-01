@@ -102,6 +102,11 @@
     margin: 0;
     font-size: 0.875rem;
   }
+
+  // Sous la liste : c'est là qu'on est après avoir enregistré un tarif, surtout au téléphone.
+  &--publish {
+    margin: 1.25rem 0 0;
+  }
 }
 
 .season {
