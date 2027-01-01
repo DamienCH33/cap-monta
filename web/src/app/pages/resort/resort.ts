@@ -12,6 +12,9 @@ import { AccommodationService } from '../../core/services/accommodation';
 import { DistrictService } from '../../core/services/district';
 import { SeoService } from '../../core/services/seo';
 import { AccommodationCard } from '../../shared/accommodation-card/accommodation-card';
+import { Fold } from '../../shared/fold/fold';
+import { Icon } from '../../shared/icon/icon';
+import { RESORT_LABELS } from '../../shared/resort-link/resort-link';
 import { SitePhoto } from '../../shared/site-photo/site-photo';
 import { RESORT_COMPARISON, RESORT_CONTENT } from './resort-content';
 
@@ -21,7 +24,7 @@ const SHOWN = 3;
 /** « Location au CHM Montalivet » et « Location à Euronat » : la page de présentation d'un domaine. */
 @Component({
   selector: 'cm-resort',
-  imports: [AccommodationCard, RouterLink, SitePhoto],
+  imports: [AccommodationCard, Fold, Icon, RouterLink, SitePhoto],
   templateUrl: './resort.html',
   styleUrl: './resort.scss',
 })
@@ -34,6 +37,7 @@ export class ResortPage implements OnInit {
   readonly resort = inject(ActivatedRoute).snapshot.data['resort'] as ResortKey;
   readonly content = RESORT_CONTENT[this.resort];
   readonly other = RESORT_CONTENT['chm' === this.resort ? 'euronat' : 'chm'];
+  readonly otherText = RESORT_LABELS['chm' === this.resort ? 'euronat' : 'chm'].text;
   readonly comparison = 'euronat' === this.resort ? RESORT_COMPARISON : [];
 
   private readonly homes = signal<Accommodation[]>([]);
