@@ -10,6 +10,8 @@ import { join } from 'node:path';
 import { apiProxy } from './api-proxy';
 import { APP_PATHS } from './app/app.paths';
 import { LangOption, LANGS, pathIn } from './app/core/i18n/lang';
+import { RESORT_PATHS } from './app/core/models/resort-paths';
+import { llmsText } from './llms';
 import { correctAddress } from './page-address';
 import { officialAddress } from './site-address';
 
@@ -138,6 +140,8 @@ app.use((request, response, next) => {
 
 interface AccommodationSummary {
   slug: string;
+  /** Jour de la dernière modification (AAAA-MM-JJ). */
+  updatedAt?: string;
 }
 
 interface JsonLdCollection {
@@ -146,8 +150,8 @@ interface JsonLdCollection {
 }
 
 /** Tous les logements en ligne : la liste est paginée, on suit les pages jusqu'au bout. */
-async function listSlugs(): Promise<string[]> {
-  const slugs: string[] = [];
+async function listHomes(): Promise<AccommodationSummary[]> {
+  const homes: AccommodationSummary[] = [];
   let next: string | undefined = '/api/accommodations?page=1';
 
   for (let pages = 0; next && pages < 200; pages++) {
@@ -161,11 +165,11 @@ async function listSlugs(): Promise<string[]> {
     }
 
     const payload = (await response.json()) as JsonLdCollection;
-    slugs.push(...payload.member.map((accommodation) => accommodation.slug));
+    homes.push(...payload.member);
     next = payload.view?.next;
   }
 
-  return slugs;
+  return homes;
 }
 
 /**
@@ -201,19 +205,38 @@ app.get('/robots.txt', (_request, response) => {
     );
 });
 
+/** Le résumé du site pour les assistants (ChatGPT, Claude…) : llmstxt.org. */
+app.get('/llms.txt', (_request, response) => {
+  response.type('text/plain').set('Cache-Control', 'public, max-age=3600').send(llmsText(siteUrl));
+});
+
 /**
  * Sitemap construit à la demande : la liste des logements change dès qu'un
  * propriétaire publie, un fichier statique serait périmé le lendemain.
  */
 app.get('/sitemap.xml', async (_request, response) => {
   // Pages traduites : une entrée par langue, avec les alternatives hreflang.
-  const paths = ['/', '/recherche', '/comment-ca-marche', '/proprietaire', '/proprietaire/guide'];
+  const paths = [
+    '/',
+    ...Object.values(RESORT_PATHS),
+    '/recherche',
+    '/comment-ca-marche',
+    '/proprietaire',
+    '/proprietaire/guide',
+  ];
   // Pages légales : en français seulement.
   const frenchOnly = ['/mentions-legales', '/conditions-generales', '/confidentialite'];
+  // Seulement pour les logements : une date devinée pour les autres ferait ignorer toutes les dates.
+  const lastmod = new Map<string, string>();
 
   try {
-    for (const slug of await listSlugs()) {
-      paths.push(`/logement/${encodeURIComponent(slug)}`);
+    for (const home of await listHomes()) {
+      const path = `/logement/${encodeURIComponent(home.slug)}`;
+      paths.push(path);
+
+      if (home.updatedAt) {
+        lastmod.set(path, home.updatedAt);
+      }
     }
 
     for (const slug of await listDistrictSlugs()) {
@@ -263,9 +286,14 @@ app.get('/sitemap.xml', async (_request, response) => {
       `    <xhtml:link rel="alternate" hreflang="x-default" href="${siteUrl}${path}"/>`,
     );
 
-    return [`  <url><loc>${siteUrl}${pathIn(lang, path)}</loc>`, ...alternates, '  </url>'].join(
-      '\n',
-    );
+    const date = lastmod.get(path);
+
+    return [
+      `  <url><loc>${siteUrl}${pathIn(lang, path)}</loc>`,
+      ...(date ? [`    <lastmod>${date}</lastmod>`] : []),
+      ...alternates,
+      '  </url>',
+    ].join('\n');
   }
 
   response.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(xml);

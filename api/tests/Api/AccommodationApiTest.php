@@ -40,6 +40,18 @@ final class AccommodationApiTest extends ApiTestCase
         self::assertSame(['bungalow-dunes', 'mobile-home-pins'], $slugs);
     }
 
+    /** Read by the sitemap: a date Google can trust. */
+    public function testTheCollectionGivesTheDayOfTheLastChange(): void
+    {
+        $accommodation = $this->createAccommodation('mobile-home-pins');
+
+        $this->client->request('GET', '/api/accommodations', server: ['HTTP_ACCEPT' => 'application/ld+json']);
+
+        self::assertResponseIsSuccessful();
+        $payload = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertSame($accommodation->getUpdatedAt()->format('Y-m-d'), $payload['member'][0]['updatedAt']);
+    }
+
     public function testTheCollectionHidesWhatIsBookedForTheRequestedStay(): void
     {
         $booked = $this->createAccommodation('mobile-home-occupe');

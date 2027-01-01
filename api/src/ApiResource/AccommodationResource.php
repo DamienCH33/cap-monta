@@ -132,6 +132,8 @@ final class AccommodationResource
         public array $terms = [],
         /** Given by the owner, as written in every language; null: type and district say it. */
         public ?string $name = null,
+        /** Day of the last change (Y-m-d), for the sitemap. */
+        public ?string $updatedAt = null,
     ) {
     }
 
@@ -159,6 +161,7 @@ final class AccommodationResource
             petsPolicy: $accommodation->getPetsPolicy()->value,
             terms: $accommodation->getTerms()->toArray(),
             name: $accommodation->getName(),
+            updatedAt: $accommodation->getUpdatedAt()->format('Y-m-d'),
         );
     }
 }

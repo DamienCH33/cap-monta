@@ -39,6 +39,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/district/district').then((m) => m.DistrictPage),
   },
   {
+    path: 'location-chm-montalivet',
+    data: { resort: 'chm' },
+    loadComponent: () => import('./pages/resort/resort').then((m) => m.ResortPage),
+  },
+  {
+    path: 'location-euronat',
+    data: { resort: 'euronat' },
+    loadComponent: () => import('./pages/resort/resort').then((m) => m.ResortPage),
+  },
+  {
     path: 'connexion',
     loadComponent: () => import('./pages/login/login').then((m) => m.Login),
   },

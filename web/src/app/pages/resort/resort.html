@@ -1,0 +1,178 @@
+<div class="container">
+  <nav class="crumbs" aria-label="Fil d'Ariane" i18n-aria-label="@@crumbs.label">
+    <a routerLink="/" i18n="@@crumbs.home">Accueil</a>
+    <span aria-hidden="true">›</span>
+    <span>{{ content.seoTitle }}</span>
+  </nav>
+
+  <header class="intro">
+    <div>
+      <p class="resort__kicker" i18n="@@resort-page.kicker">Domaine naturiste</p>
+      <h1 class="resort__title">{{ content.title }}</h1>
+      @for (paragraph of content.intro; track paragraph) {
+        <p class="resort__text">{{ paragraph }}</p>
+      }
+    </div>
+    <cm-site-photo
+      class="intro__photo"
+      [slot]="content.photo"
+      sizes="(max-width: 799px) 100vw, 440px"
+      [decorative]="true"
+      [eager]="true"
+    />
+  </header>
+
+  @if (total()) {
+    <section class="block" aria-labelledby="homes-title">
+      <h2 id="homes-title" class="block__title">
+        @if (1 === total()) {
+          <ng-container i18n="@@resort-page.homes.one"
+            >Le logement en ligne aujourd'hui</ng-container
+          >
+        } @else {
+          <ng-container i18n="@@resort-page.homes.other"
+            >Les {{ total() }} logements en ligne aujourd'hui</ng-container
+          >
+        }
+      </h2>
+      <p class="resort__text">
+        <ng-container i18n="@@resort-page.homes.text"
+          >{{ types() }}, pour {{ people() }} personnes.</ng-container
+        >
+        @if (prices(); as price) {
+          &ngsp;<ng-container i18n="@@resort-page.homes.prices"
+            >Les premiers prix vont de {{ price.min }} à {{ price.max }} la semaine, pour les
+            {{ price.count }} logements qui affichent leurs tarifs. C'est leur période la moins
+            chère&nbsp;: l'été coûte plus.</ng-container
+          >
+        }
+      </p>
+      <div class="results">
+        @for (home of shown(); track home.slug) {
+          <cm-accommodation-card [accommodation]="home" />
+        }
+      </div>
+      @if (total() > shown().length) {
+        <button type="button" class="resort__cta" (click)="seeAll()" i18n="@@resort-page.see-all">
+          Voir les {{ total() }} logements
+        </button>
+      }
+    </section>
+  }
+
+  <section class="block" aria-labelledby="zones-title">
+    <h2 id="zones-title" class="block__title">{{ content.zonesTitle }}</h2>
+    <p class="resort__text">{{ content.zonesLead }}</p>
+    <div class="zones">
+      @for (zone of zones(); track zone.title) {
+        <article class="zone">
+          <h3 class="zone__title">{{ zone.title }}</h3>
+          <p class="zone__text">{{ zone.text }}</p>
+          @if (zone.districts.length) {
+            <div class="zone__links">
+              @for (district of zone.districts; track district.slug) {
+                <a [routerLink]="['/quartier', district.slug]"
+                  >{{ district.name }} · {{ district.accommodationCount }}</a
+                >
+              }
+            </div>
+          }
+        </article>
+      }
+    </div>
+  </section>
+
+  @for (section of content.sections; track section.title) {
+    <section class="block">
+      <h2 class="block__title">{{ section.title }}</h2>
+      @for (paragraph of section.paragraphs; track paragraph) {
+        <p class="resort__text">{{ paragraph }}</p>
+      }
+      @if (section.points; as points) {
+        <dl class="facts">
+          @for (point of points; track point.term) {
+            <div class="facts__row">
+              <dt>{{ point.term }}</dt>
+              <dd>{{ point.text }}</dd>
+            </div>
+          }
+        </dl>
+      }
+    </section>
+  }
+
+  @if (comparison.length) {
+    <section class="block" aria-labelledby="comparison-title">
+      <h2 id="comparison-title" class="block__title" i18n="@@resort-page.comparison">
+        CHM Montalivet ou Euronat&nbsp;?
+      </h2>
+      <table class="comparison">
+        <thead>
+          <tr>
+            <td></td>
+            <th scope="col">CHM</th>
+            <th scope="col">Euronat</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of comparison; track row.label) {
+            <tr>
+              <th scope="row">{{ row.label }}</th>
+              <td>{{ row.chm }}</td>
+              <td>{{ row.euronat }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+
+  <section class="block" aria-labelledby="faq-title">
+    <h2 id="faq-title" class="block__title" i18n="@@resort-page.faq">Questions fréquentes</h2>
+    @for (item of content.faq; track item.question) {
+      <h3 class="question">{{ item.question }}</h3>
+      <p class="resort__text question__answer">{{ item.answer }}</p>
+    }
+  </section>
+
+  <p class="resort__other">
+    <ng-container i18n="@@resort-page.how"
+      >Demande, réponse, paiement&nbsp;: tout est expliqué dans
+      <a routerLink="/comment-ca-marche">Comment ça marche</a>.</ng-container
+    >
+    &ngsp;<ng-container i18n="@@resort-page.also">À voir aussi&nbsp;:</ng-container> &ngsp;<a
+      [routerLink]="other.path"
+      >{{ other.title }}</a
+    >.
+  </p>
+
+  <button type="button" class="resort__cta" (click)="seeAll()" i18n="@@resort-page.search">
+    Chercher sur vos dates
+  </button>
+
+  <aside class="owner">
+    <div>
+      <h2 class="owner__title" i18n="@@resort-page.owner.title">
+        Vous louez votre logement ici&nbsp;?
+      </h2>
+      <p i18n="@@resort-page.owner.text">Publiez votre annonce gratuitement, sans commission.</p>
+    </div>
+    <a class="resort__cta" routerLink="/proprietaire" i18n="@@footer.publish"
+      >Publier un logement</a
+    >
+  </aside>
+
+  <p class="sources">
+    <ng-container i18n="@@resort-page.sources"
+      >Informations lues le 1er&nbsp;janvier 2027 sur les sites officiels&nbsp;:</ng-container
+    >
+    &ngsp;
+    @for (source of content.sources; track source.url; let last = $last) {
+      <a [href]="source.url" target="_blank" rel="noopener">{{ source.label }}</a
+      >{{ last ? '.' : ', ' }}
+    }
+    <ng-container i18n="@@resort-page.sources-note"
+      >Les règles peuvent changer&nbsp;: en cas de doute, demandez au domaine.</ng-container
+    >
+  </p>
+</div>

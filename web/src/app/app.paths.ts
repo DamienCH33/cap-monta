@@ -9,6 +9,8 @@ export const APP_PATHS: readonly string[] = [
   'recherche',
   'logement/:slug',
   'comment-ca-marche',
+  'location-chm-montalivet',
+  'location-euronat',
   'mentions-legales',
   'conditions-generales',
   'confidentialite',
