@@ -106,9 +106,18 @@
             </div>
           }
         </div>
-        <div class="cost__example">
-          <p class="cost__advice">{{ cost.advice }}</p>
-          <p class="cost__text">{{ cost.adviceText }}</p>
+        <div class="cost__rates">
+          <h3 class="cost__rates-title">{{ cost.ratesTitle }}</h3>
+          <dl>
+            @for (rate of cost.rates; track rate.season) {
+              <div class="cost__rate">
+                <dt>{{ rate.season }}</dt>
+                <dd>{{ rate.price }}</dd>
+              </div>
+            }
+          </dl>
+          <p>{{ cost.ratesUnit }}</p>
+          <p>{{ cost.ratesNote }}</p>
         </div>
       </div>
       <div class="folds">

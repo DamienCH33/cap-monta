@@ -114,9 +114,9 @@ describe('ResortPage', () => {
     const page = text(await open('chm', [[]]));
 
     expect(page).toContain('L’entrée du CHM se paie en plus de la location');
-    expect(page).toContain('Demandez le montant avant de réserver');
-    // Le tarif du CHM n'est pas public : un total calculé passerait pour officiel.
-    expect(page).not.toMatch(/280\s*€/);
+    // L'année est écrite : un tarif périmé se voit, et personne ne le prend pour celui de 2027.
+    expect(page).toContain('Entrée 2026 du CHM');
+    expect(page).toMatch(/Été, du 26 juin au 30 août\s*18\s*€/);
   });
 
   it('garde ses textes quand il n’y a aucune annonce', async () => {

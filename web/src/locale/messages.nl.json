@@ -1371,11 +1371,18 @@
     "type.caravan.plural": "Caravans",
     "type.chalet.plural": "Chalets",
     "type.studio.plural": "Studio’s",
-    "resort-page.chm.cost-text": "Het CHM bepaalt dit tarief en het verschilt per periode. Ter indicatie: eigenaren noemen tussen € 6 en € 20 per persoon per nacht.",
     "resort-page.band": "Weet je je data al?",
-    "resort-page.chm.cost-advice": "Vraag het bedrag voordat je boekt",
     "resort-page.euronat.rule4": "Huisdieren",
     "resort-page.euronat.rule4-text": "meld ze aan bij de receptie. Ze moeten gevaccineerd, geregistreerd en aangelijnd zijn en mogen nooit alleen blijven. Op het centrale strand en het zuidstrand zijn ze verboden. Kijk ook of de eigenaar ze toelaat.",
-    "footer.pitch-more": " Bungalows, stacaravans, caravans, chalets en studio's. Eigenaren adverteren gratis en houden hun eigen kalender bij. "
+    "footer.pitch-more": " Bungalows, stacaravans, caravans, chalets en studio's. Eigenaren adverteren gratis en houden hun eigen kalender bij. ",
+    "resort-page.chm.rates": "Toegang tot het CHM in 2026",
+    "resort-page.chm.rate1": "Zomer, 26 juni tot 30 augustus",
+    "resort-page.chm.rate1-price": "€ 18",
+    "resort-page.chm.rate2": "Voorjaar en najaar",
+    "resort-page.chm.rate2-price": "€ 10",
+    "resort-page.chm.rate3": "Winter, november tot maart",
+    "resort-page.chm.rate3-price": "€ 6",
+    "resort-page.chm.rates-unit": "Per persoon per dag, gratis onder de 11 jaar. Voor de auto en huisdieren kan extra worden gerekend.",
+    "resort-page.chm.rates-note": "Tarieven uit advertenties van eigenaren. De tarieven voor 2027 kunnen hoger zijn: vraag ernaar voordat je boekt."
   }
 }

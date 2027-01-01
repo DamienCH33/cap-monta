@@ -1371,11 +1371,18 @@
     "type.caravan.plural": "Wohnwagen",
     "type.chalet.plural": "Chalets",
     "type.studio.plural": "Studios",
-    "resort-page.chm.cost-text": "Das CHM legt diesen Tarif fest, und er ändert sich je nach Saison. Als Anhaltspunkt: Eigentümer nennen zwischen 6 € und 20 € pro Person und Nacht.",
     "resort-page.band": "Stehen Ihre Reisedaten fest?",
-    "resort-page.chm.cost-advice": "Fragen Sie vor der Buchung nach dem Betrag",
     "resort-page.euronat.rule4": "Haustiere",
     "resort-page.euronat.rule4-text": "melden Sie sie an der Rezeption an. Sie müssen geimpft, gekennzeichnet und angeleint sein und dürfen nie allein bleiben. Am zentralen Strand und am Südstrand sind sie verboten. Prüfen Sie auch, ob der Eigentümer sie erlaubt.",
-    "footer.pitch-more": " Bungalows, Mobilheime, Wohnwagen, Chalets und Studios. Eigentümer inserieren kostenlos und pflegen ihren Kalender selbst. "
+    "footer.pitch-more": " Bungalows, Mobilheime, Wohnwagen, Chalets und Studios. Eigentümer inserieren kostenlos und pflegen ihren Kalender selbst. ",
+    "resort-page.chm.rates": "CHM-Eintritt 2026",
+    "resort-page.chm.rate1": "Sommer, 26. Juni bis 30. August",
+    "resort-page.chm.rate1-price": "18 €",
+    "resort-page.chm.rate2": "Frühling und Herbst",
+    "resort-page.chm.rate2-price": "10 €",
+    "resort-page.chm.rate3": "Winter, November bis März",
+    "resort-page.chm.rate3-price": "6 €",
+    "resort-page.chm.rates-unit": "Pro Person und Tag, unter 11 Jahren kostenlos. Auto und Haustiere können extra kosten.",
+    "resort-page.chm.rates-note": "Preise aus Inseraten von Eigentümern. Für 2027 können sie höher sein: Fragen Sie vor der Buchung danach."
   }
 }

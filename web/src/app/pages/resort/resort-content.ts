@@ -20,13 +20,18 @@ export interface ResortContent {
   zones: { photo: SitePhotoSlot; title: string; text: string; slugs: string[] }[];
   zonesTitle: string;
   zonesLead: string;
-  /** Ce que le séjour coûte en plus de la location. Le tarif du CHM n’est pas public : pas de total calculé. */
+  /**
+   * Ce que le séjour coûte en plus de la location. Le CHM ne publie pas ce tarif : grille 2026 relevée
+   * le 01/01/2027 dans des annonces de propriétaires concordantes. À mettre à jour chaque année.
+   */
   cost: {
     title: string;
     lead: string;
     parts: ResortPoint[];
-    advice: string;
-    adviceText: string;
+    ratesTitle: string;
+    rates: { season: string; price: string }[];
+    ratesUnit: string;
+    ratesNote: string;
     more: ResortPoint[];
   } | null;
   beaches: { title: string; lead: string; points: ResortPoint[] } | null;
@@ -98,8 +103,23 @@ export const RESORT_CONTENT: Record<ResortKey, ResortContent> = {
           text: $localize`:@@resort-page.chm.fee2-text:vous la payez au CHM, à votre arrivée, pour chaque personne.`,
         },
       ],
-      advice: $localize`:@@resort-page.chm.cost-advice:Demandez le montant avant de réserver`,
-      adviceText: $localize`:@@resort-page.chm.cost-text:C’est le CHM qui fixe ce tarif, et il change selon la période. À titre indicatif, des propriétaires annoncent entre 6 € et 20 € par personne et par nuit.`,
+      ratesTitle: $localize`:@@resort-page.chm.rates:Entrée 2026 du CHM`,
+      rates: [
+        {
+          season: $localize`:@@resort-page.chm.rate1:Été, du 26 juin au 30 août`,
+          price: $localize`:@@resort-page.chm.rate1-price:18 €`,
+        },
+        {
+          season: $localize`:@@resort-page.chm.rate2:Printemps et automne`,
+          price: $localize`:@@resort-page.chm.rate2-price:10 €`,
+        },
+        {
+          season: $localize`:@@resort-page.chm.rate3:Hiver, de novembre à mars`,
+          price: $localize`:@@resort-page.chm.rate3-price:6 €`,
+        },
+      ],
+      ratesUnit: $localize`:@@resort-page.chm.rates-unit:Par personne et par jour, gratuit avant 11 ans. La voiture et les animaux peuvent être en plus.`,
+      ratesNote: $localize`:@@resort-page.chm.rates-note:Tarifs relevés dans des annonces de propriétaires. Ceux de 2027 peuvent être plus élevés : demandez-les avant de réserver.`,
       more: [
         {
           icon: 'pencil',

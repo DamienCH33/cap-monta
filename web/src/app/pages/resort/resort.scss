@@ -223,32 +223,53 @@
 
   &__parts {
     display: grid;
-    grid-template-columns: 1fr 1fr;
     gap: 14px;
   }
 
-  &__example {
+  &__rates {
     padding: 20px;
     color: #fff;
     background: var(--ocean);
     border-radius: 16px;
 
+    dl {
+      margin: 10px 0 0;
+    }
+
     p {
-      margin: 0;
+      margin: 10px 0 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: rgb(255 255 255 / 82%);
     }
   }
 
-  &__advice {
+  &__rates-title {
+    margin: 0;
     font-family: var(--font-display);
     font-size: 22px;
+    font-weight: 500;
     line-height: 1.25;
   }
 
-  .cost__text {
-    margin-top: 10px;
-    font-size: 15px;
-    line-height: 1.5;
-    color: rgb(255 255 255 / 82%);
+  &__rate {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid rgb(255 255 255 / 18%);
+
+    dt {
+      font-size: 15px;
+    }
+
+    dd {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 22px;
+      white-space: nowrap;
+    }
   }
 }
 
@@ -430,6 +451,10 @@
 }
 
 @media (max-width: 799px) {
+  .cost__parts {
+    grid-template-columns: 1fr 1fr;
+  }
+
   :host {
     padding-bottom: 8px; // le pied de page a déjà sa marge
   }
