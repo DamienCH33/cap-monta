@@ -1,3 +1,4 @@
+import { RESORT_PATHS } from '../../core/models/resort-paths';
 import { ResortKey } from '../../core/models/search-filters';
 import { SitePhotoSlot } from '../../core/models/site-photo';
 
@@ -30,11 +31,11 @@ export interface ResortContent {
  */
 export const RESORT_CONTENT: Record<ResortKey, ResortContent> = {
   chm: {
-    path: '/location-chm-montalivet',
+    path: RESORT_PATHS.chm,
     title: 'Louer au CHM Montalivet, entre particuliers',
     seoTitle: 'Location au CHM Montalivet entre particuliers',
     seoDescription:
-      'Bungalows et mobil-homes de particuliers au CHM Montalivet, domaine naturiste du Médoc : dates libres, quartiers, séjour chez, règles d’accès. Sans commission.',
+      'Bungalows et mobil-homes de particuliers au CHM Montalivet, domaine naturiste du Médoc : dates libres, quartiers, « séjour chez », règles d’accès. Demande directe au propriétaire.',
     photo: 'hero',
     intro: [
       'Le CHM Montalivet est un domaine naturiste de 200 hectares, entre la forêt et l’océan, à Vendays-Montalivet, en Gironde. Il existe depuis 1950 et donne sur deux kilomètres de plage naturiste.',
@@ -83,7 +84,7 @@ export const RESORT_CONTENT: Record<ResortKey, ResortContent> = {
           },
           {
             term: 'Le « séjour chez »',
-            text: 'vous le réglez au CHM. C’est l’entrée dans le domaine des personnes logées chez un propriétaire. D’après les annonces, il donne accès aux piscines et aux animations, et son prix dépend du nombre de personnes, de la durée et de la période.',
+            text: 'vous le réglez au CHM. C’est l’entrée dans le domaine des personnes logées chez un propriétaire. D’après les annonces, il donne accès aux piscines et aux animations, et son prix dépend du nombre de personnes, de la durée et de la période. Sur une annonce, il peut s’appeler « redevance du domaine ».',
           },
           {
             term: 'Avant de réserver',
@@ -137,6 +138,11 @@ export const RESORT_CONTENT: Record<ResortKey, ResortContent> = {
           'Oui. Le règlement du CHM réserve le domaine aux naturistes, y compris quand on loge chez un propriétaire. Si c’est votre première fois, dites-le à l’accueil : le CHM accompagne les débutants.',
       },
       {
+        question: 'Les prix sont-ils les mêmes que ceux du CHM ?',
+        answer:
+          'Pas forcément : chaque propriétaire fixe les siens. Pour comparer, prenez les mêmes dates et ajoutez le « séjour chez » au prix de la location.',
+      },
+      {
         question: 'Comment venir sans voiture ?',
         answer:
           'Prenez le train TER de Bordeaux Saint-Jean à Lesparre-Médoc, puis le bus 4213 en direction de Grayan jusqu’à l’arrêt « Vendays-Montalivet – CHM ». Vérifiez les horaires avant de partir. Sur place, on trouve des commerces, des restaurants et un loueur de vélos.',
@@ -162,11 +168,11 @@ export const RESORT_CONTENT: Record<ResortKey, ResortContent> = {
     ],
   },
   euronat: {
-    path: '/location-euronat',
+    path: RESORT_PATHS.euronat,
     title: 'Louer à Euronat, entre particuliers',
     seoTitle: 'Location à Euronat entre particuliers',
     seoDescription:
-      'Louer un chalet de particulier à Euronat, village naturiste du Médoc : villages, plages, règles d’accès et différences avec le CHM Montalivet. Sans commission.',
+      'Louer un chalet de particulier à Euronat, village naturiste du Médoc : villages, plages, règles d’accès et différences avec le CHM Montalivet.',
     photo: 'euronat-beach',
     intro: [
       'Euronat est un village naturiste de 335 hectares, dans une pinède de Grayan-et-l’Hôpital, en Gironde. Il donne sur 1,5 km de plage naturiste, à 4 km de Montalivet.',
