@@ -463,3 +463,18 @@ C'est le score de référence de l'import, et il reste la référence : deux dé
 - L'adresse change dans les CGU sans nouvelle version : aucun droit ni engagement ne bouge.
 
 **Coût.** Les propriétaires se reconnectent une fois. Les favoris et la liste « Mes demandes » gardés dans le navigateur ne suivent pas : les liens de suivi reçus par email marchent toujours.
+
+## 039 — Une page par domaine, sans doublon (01/01/2027)
+
+**Contexte.** L'accueil parle des deux domaines à la fois, et rien sur le site n'expliquait le « séjour chez », les règles d'accès, les plages surveillées ou la venue en train. Google a laissé de côté une bonne partie des pages déjà lues : en ajouter qui se répètent ferait pire.
+
+**Décision.**
+- Deux pages, **`/location-chm-montalivet`** et **`/location-euronat`**, en français seulement pour commencer. Elles ne redisent pas ce que le site dit déjà : trois annonces, puis un bouton vers la recherche ; un lien vers « Comment ça marche ».
+- Chaque fait vient du site officiel du domaine ou des annonces (sources et date en bas de page). Ce qui change chaque année porte son année.
+- Le nombre d'annonces, les types et les prix sont **calculés**, jamais écrits dans le texte.
+- Depuis une annonce, le lien **s'ouvre à côté** : la demande commencée n'est pas perdue.
+- Le bouton des pages quartier vers la recherche n'est plus un lien : il créait une adresse `/recherche?quartier=…` par quartier et par langue, pour la même page.
+- Sitemap : `lastmod` pour les logements seulement, la seule date connue avec certitude. `llms.txt` résume le site pour les assistants.
+- Deux logements semblables et sans nom gardent le même titre : pas de numéro (retiré par la PR #25), c'est le nom donné par le propriétaire (décision 037) qui les distingue.
+
+**À relire chaque année** : dates de surveillance des plages, piscine et thalasso d'Euronat, ligne de bus (`web/src/app/pages/resort/resort-content.ts`).

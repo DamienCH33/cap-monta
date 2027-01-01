@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, combineLatest, map, of, switchMap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
@@ -11,6 +11,7 @@ import { AccommodationService } from '../../core/services/accommodation';
 import { DistrictService } from '../../core/services/district';
 import { SeoService } from '../../core/services/seo';
 import { AccommodationCard } from '../../shared/accommodation-card/accommodation-card';
+import { ResortLink } from '../../shared/resort-link/resort-link';
 import { Pagination } from '../../shared/pagination/pagination';
 import { HttpStatus } from '../../core/services/http-status';
 import { SITE_PHOTOS } from '../../core/site-photos';
@@ -49,7 +50,7 @@ const FEW_LISTINGS = 3;
 
 @Component({
   selector: 'cm-district',
-  imports: [AccommodationCard, Pagination, RouterLink, SitePhoto],
+  imports: [AccommodationCard, Pagination, ResortLink, RouterLink, SitePhoto],
   templateUrl: './district.html',
   styleUrl: './district.scss',
 })
@@ -61,6 +62,7 @@ export class DistrictPage implements OnInit {
   readonly euros = euros;
 
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly districtApi = inject(DistrictService);
   private readonly accommodations = inject(AccommodationService);
   private readonly seo = inject(SeoService);
@@ -141,6 +143,14 @@ export class DistrictPage implements OnInit {
 
     return $localize`:@@district.others-in:Autres quartiers ${inSentence(zone.label)}:zone:`;
   });
+
+  /**
+   * Un bouton et pas un lien : chaque page de quartier donnait à Google une adresse
+   * « /recherche?quartier=… » de plus à lire, pour la même page de recherche.
+   */
+  searchHere(district: District): void {
+    void this.router.navigate(['/recherche'], { queryParams: { quartier: district.slug } });
+  }
 
   ngOnInit(): void {
     this.districtApi.list().subscribe((districts) => this.allDistricts.set(districts));

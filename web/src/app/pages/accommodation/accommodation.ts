@@ -28,6 +28,7 @@ import { FavoriteButton } from '../../shared/favorite-button/favorite-button';
 import { ShareButton } from '../../shared/share-button/share-button';
 import { Icon } from '../../shared/icon/icon';
 import { AccommodationCard } from '../../shared/accommodation-card/accommodation-card';
+import { ResortLink } from '../../shared/resort-link/resort-link';
 import { NavigationOrigin } from '../../core/services/navigation-origin';
 import { AuthService } from '../../core/services/auth';
 import { OwnerAccommodationService } from '../../core/services/owner-accommodation';
@@ -47,6 +48,7 @@ import { ReportListing } from './report-listing/report-listing';
     PhotoGallery,
     ReportListing,
     AccommodationCard,
+    ResortLink,
   ],
   templateUrl: './accommodation.html',
   styleUrl: './accommodation.scss',

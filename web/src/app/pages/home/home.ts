@@ -9,6 +9,7 @@ import { DistrictService } from '../../core/services/district';
 import { AccommodationCard } from '../../shared/accommodation-card/accommodation-card';
 import { SearchBar } from '../../shared/search-bar/search-bar';
 import { Icon } from '../../shared/icon/icon';
+import { ResortLink } from '../../shared/resort-link/resort-link';
 import { SitePhoto } from '../../shared/site-photo/site-photo';
 import { SITE_PHOTOS } from '../../core/site-photos';
 import { SitePhotoSlot } from '../../core/models/site-photo';
@@ -85,7 +86,7 @@ const HIGHLIGHTS = 3;
 
 @Component({
   selector: 'cm-home',
-  imports: [RouterLink, SearchBar, AccommodationCard, Icon, SitePhoto],
+  imports: [RouterLink, SearchBar, AccommodationCard, Icon, ResortLink, SitePhoto],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
@@ -175,7 +176,7 @@ export class Home implements OnInit {
           name: 'Cap Monta',
           url: environment.siteUrl,
           ...(environment.instagramUrl ? { sameAs: [environment.instagramUrl] } : {}),
-          description: $localize`:@@seo.org.description:Mise en relation entre propriétaires et locataires de bungalows, mobil-homes, caravanes, chalets et studios au CHM Montalivet et à Euronat. Sans commission.`,
+          description: $localize`:@@seo.org.description:Cap Monta est un site indépendant de location entre particuliers au CHM Montalivet et à Euronat, deux domaines naturistes : bungalows, mobil-homes, caravanes, chalets et studios. Les propriétaires publient gratuitement et tiennent leur calendrier.`,
           areaServed: [
             { '@type': 'Place', name: 'CHM Montalivet' },
             { '@type': 'Place', name: 'Euronat' },

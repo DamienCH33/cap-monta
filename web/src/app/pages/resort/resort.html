@@ -1,4 +1,4 @@
-<div class="container">
+<div class="container" lang="fr">
   <nav class="crumbs" aria-label="Fil d'Ariane">
     <a routerLink="/">Accueil</a>
     <span aria-hidden="true">›</span>
@@ -45,13 +45,9 @@
         }
       </div>
       @if (total() > shown().length) {
-        <a
-          class="resort__cta"
-          routerLink="/recherche"
-          [queryParams]="{ domaine: resort }"
-          rel="nofollow"
-          >Voir les {{ total() }} logements</a
-        >
+        <button type="button" class="resort__cta" (click)="seeAll()">
+          Voir les {{ total() }} logements
+        </button>
       }
     </section>
   }
@@ -131,8 +127,12 @@
 
   <p class="resort__other">
     Demande, réponse, paiement&nbsp;: tout est expliqué dans
-    <a routerLink="/comment-ca-marche">Comment ça marche</a>.
+    <a routerLink="/comment-ca-marche">Comment ça marche</a>. À voir aussi&nbsp;:
+    <a [routerLink]="other.path">{{ other.seoTitle }}</a
+    >.
   </p>
+
+  <button type="button" class="resort__cta" (click)="seeAll()">Chercher sur vos dates</button>
 
   <aside class="owner">
     <div>
@@ -141,10 +141,6 @@
     </div>
     <a class="resort__cta" routerLink="/proprietaire">Publier mon logement</a>
   </aside>
-
-  <p class="resort__other">
-    À voir aussi&nbsp;: <a [routerLink]="other.path">{{ other.seoTitle }}</a>
-  </p>
 
   <p class="sources">
     Informations lues le 1er&nbsp;janvier 2027 sur les sites officiels&nbsp;:

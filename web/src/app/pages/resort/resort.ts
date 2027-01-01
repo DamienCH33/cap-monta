@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
@@ -28,6 +28,7 @@ export class ResortPage implements OnInit {
   private readonly accommodations = inject(AccommodationService);
   private readonly districtApi = inject(DistrictService);
   private readonly seo = inject(SeoService);
+  private readonly router = inject(Router);
 
   readonly resort = inject(ActivatedRoute).snapshot.data['resort'] as ResortKey;
   readonly content = RESORT_CONTENT[this.resort];
@@ -81,6 +82,11 @@ export class ResortPage implements OnInit {
       ),
     })),
   );
+
+  /** Un bouton et pas un lien : même raison que sur la page quartier (searchHere). */
+  seeAll(): void {
+    void this.router.navigate(['/recherche'], { queryParams: { domaine: this.resort } });
+  }
 
   ngOnInit(): void {
     this.seo.apply({

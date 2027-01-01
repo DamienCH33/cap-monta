@@ -253,6 +253,10 @@
               annulation). Posez-lui la question dans votre demande.
             </p>
           }
+          <cm-resort-link
+            [resort]="'euronat' === logement.resort ? 'euronat' : 'chm'"
+            [aside]="true"
+          />
         </section>
 
         <section class="block">
