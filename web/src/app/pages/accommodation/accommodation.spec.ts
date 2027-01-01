@@ -70,33 +70,40 @@ describe('AccommodationPage', () => {
     );
   });
 
-  it('numbers the title and summary of a second home that would read the same', async () => {
-    const title = TestBed.inject(Title);
-    const show = async (slug: string) => {
+  it('tells two similar homes apart by their equipment, without numbering them', async () => {
+    const show = async (slug: string, amenities: string[]) => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl(`/logement/${slug}`, AccommodationPage);
       http
         .expectOne((r) => r.url.endsWith(`/api/accommodations/${slug}`))
-        .flush({ ...listing, slug });
+        .flush({ ...listing, slug, amenities });
       http.expectOne((r) => r.url.endsWith('/availability')).flush({ slug, busy: [] });
       http
         .expectOne((r) => r.url.endsWith('/api/accommodations'))
         .flush({ member: [], totalItems: 0 });
+
+      return document.querySelector('meta[name="description"]')?.getAttribute('content');
     };
 
-    await show('bungalow-hawai-4-personnes-2');
-    expect(title.getTitle()).toBe(
-      'Bungalow 4 pers., 2 chambres à Hawaï, CHM Montalivet (n° 2) | Cap Monta',
+    // « Chauffage » n'est pas un filtre de recherche : il ne prend pas de place dans le résumé.
+    const summary = await show('bungalow-hawai-4-personnes-2', [
+      'parking',
+      'chauffage',
+      'climatisation',
+    ]);
+
+    expect(TestBed.inject(Title).getTitle()).toBe(
+      'Bungalow 4 pers., 2 chambres à Hawaï, CHM Montalivet | Cap Monta',
     );
-    expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toMatch(
-      /\(n° 2\)$/,
-    );
+    expect(summary).toContain('69 m². Climatisation · Place de parking. ');
   });
 
-  it('leaves the title of the first home alone', async () => {
+  it('keeps the summary tidy when a home has no equipment to show', async () => {
     await open();
 
-    expect(TestBed.inject(Title).getTitle()).not.toContain('n°');
+    const summary = document.querySelector('meta[name="description"]')?.getAttribute('content');
+    expect(summary).toContain('69 m². Disponibilités à jour.');
+    expect(summary).not.toMatch(/\.\s*\./);
   });
 
   it('shows the booking form to a visitor, even after opening it from the owner space in the same tab', async () => {

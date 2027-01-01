@@ -137,7 +137,6 @@
     "seo.fiche.people": "{$count} people",
     "seo.fiche.price": "From {$price} per week.",
     "seo.fiche.title": "{$type} for {$count}{$rooms} at {$place}",
-    "seo.fiche.number": "(no. {$number})",
     "seo.fiche.description": "{$type} to rent at {$place}, {$kind}: {$facts}.{$price} Up-to-date availability.",
     "booking.sent-title": "Request sent",
     "booking.sent-text": " The owner has 72 hours to reply. A confirmation email has just been sent to {$INTERPOLATION}, with a link to follow or cancel your request.",

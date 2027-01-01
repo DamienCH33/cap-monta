@@ -137,7 +137,6 @@
     "seo.fiche.people": "{$count} Personen",
     "seo.fiche.price": "Ab {$price} pro Woche.",
     "seo.fiche.title": "{$type} für {$count} Pers.{$rooms} in {$place}",
-    "seo.fiche.number": "(Nr. {$number})",
     "seo.fiche.description": "{$type} zur Miete in {$place}, {$kind}: {$facts}.{$price} Aktuelle Verfügbarkeit.",
     "booking.sent-title": "Anfrage gesendet",
     "booking.sent-text": " Der Eigentümer hat 72 Stunden Zeit zu antworten. Eine Bestätigung wurde an {$INTERPOLATION} gesendet, mit einem Link, um Ihre Anfrage zu verfolgen oder zu stornieren.",
