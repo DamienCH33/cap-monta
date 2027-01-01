@@ -72,3 +72,11 @@ when@test:
         # Le client de test de Symfony envoie « Accept-Language: en-us », que l'API prendrait
         # pour un visiteur anglais : voir la classe.
         App\Tests\Support\SyntheticAcceptLanguageListener: ~
+        # Depuis Symfony 8.2, les assertions d'emails additionnent ceux de toutes les requêtes du
+        # test. Les nôtres portent sur la dernière : même service, sans « kernel.test_state ».
+        mailer.message_logger_listener:
+            class: Symfony\Component\Mailer\EventListener\MessageLoggerListener
+            autoconfigure: false
+            tags:
+                - kernel.event_subscriber
+                - { name: kernel.reset, method: reset }

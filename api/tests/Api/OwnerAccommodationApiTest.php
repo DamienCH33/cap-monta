@@ -388,10 +388,12 @@ final class OwnerAccommodationApiTest extends WebTestCase
         $this->client->request('GET', '/api/owner/accommodations/alice-draft');
         self::assertFalse($this->json()['hasUpcomingRates']);
 
-        $home = $this->em->getRepository(Accommodation::class)->findOneBy(['slug' => 'alice-draft']);
+        // The client rebooted the kernel: the manager of setUp() no longer knows the listing.
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $home = $em->getRepository(Accommodation::class)->findOneBy(['slug' => 'alice-draft']);
         self::assertNotNull($home);
-        $this->em->persist($this->rate($home, $today->modify('+6 months'), $today->modify('+7 months')));
-        $this->em->flush();
+        $em->persist($this->rate($home, $today->modify('+6 months'), $today->modify('+7 months')));
+        $em->flush();
         $this->transition('alice-draft', 'publish');
 
         self::assertResponseIsSuccessful();
