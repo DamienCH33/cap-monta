@@ -27,6 +27,12 @@
 
   <div class="container layout">
     <div class="layout__main">
+      @if (justVerified && me.verified) {
+        <p class="auth__notice auth__notice--ok" role="status" i18n="@@owner.home.verified">
+          Votre adresse est confirmée : vous pouvez publier vos logements.
+        </p>
+      }
+
       @if (!me.termsAccepted) {
         <cm-terms-notice />
       }

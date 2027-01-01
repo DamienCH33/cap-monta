@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Entity\User;
 use App\I18n\Locales;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,6 +28,7 @@ final class VerifyEmailController
         private readonly UserRepository $users,
         private readonly EntityManagerInterface $em,
         private readonly ClockInterface $clock,
+        private readonly Security $security,
         #[Autowire('%app.front_url%')] private readonly string $frontUrl,
     ) {
     }
@@ -47,7 +50,12 @@ final class VerifyEmailController
         $user->verifyEmail($this->clock->now());
         $this->em->flush();
 
-        // La page de connexion dans la langue du compte, celle de l'email qui portait le lien.
-        return new RedirectResponse($this->frontUrl.Locales::pathPrefix($user->getLocale()).'/connexion?verification=ok');
+        // Déjà connecté avec ce compte : son espace, sans redemander le mot de passe. Un lien ouvert
+        // ailleurs (autre appareil, autre compte) passe toujours par la connexion.
+        $current = $this->security->getUser();
+        $page = $current instanceof User && $current->getId()->equals($user->getId()) ? '/mon-espace' : '/connexion';
+
+        // Dans la langue du compte, celle de l'email qui portait le lien.
+        return new RedirectResponse($this->frontUrl.Locales::pathPrefix($user->getLocale()).$page.'?verification=ok');
     }
 }

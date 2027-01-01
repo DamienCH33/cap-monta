@@ -12,10 +12,12 @@ import {
   statusFromParam,
   summarize,
 } from '../../core/models/owner-accommodation';
+import { AuthService } from '../../core/services/auth';
 import { ListingImportService } from '../../core/services/listing-import';
 import { OwnerAccommodationService } from '../../core/services/owner-accommodation';
 import { OwnerFlash } from '../../core/services/owner-flash';
 import { SeoService } from '../../core/services/seo';
+import { TermsNotice } from '../owner-home/terms-notice/terms-notice';
 import { OwnerListingCard } from './owner-listing-card/owner-listing-card';
 import { FirstListing } from '../../shared/first-listing/first-listing';
 
@@ -43,12 +45,13 @@ interface Filter {
 
 @Component({
   selector: 'cm-owner-accommodations',
-  imports: [RouterLink, OwnerListingCard, FirstListing],
+  imports: [RouterLink, OwnerListingCard, FirstListing, TermsNotice],
   templateUrl: './owner-accommodations.html',
   styleUrl: './owner-accommodations.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OwnerAccommodations {
+  private readonly auth = inject(AuthService);
   private readonly service = inject(OwnerAccommodationService);
   private readonly route = inject(ActivatedRoute);
 
@@ -170,7 +173,17 @@ export class OwnerAccommodations {
     return { statut: null === status ? null : STATUS_PARAMS[status] };
   }
 
+  /** Annonce qu'on voulait publier quand les conditions ont changé : on les accepte sur place. */
+  readonly termsFor = signal<string | null>(null);
+
   publish(item: OwnerAccommodation): void {
+    if (this.auth.mustAcceptTerms()) {
+      this.termsFor.set(item.slug);
+
+      return;
+    }
+
+    this.termsFor.set(null);
     this.run(item, this.service.publish(item.slug));
   }
 

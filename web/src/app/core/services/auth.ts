@@ -95,6 +95,16 @@ export class AuthService {
       .pipe(tap((owner) => this.remember(owner)));
   }
 
+  /**
+   * Publier attend l'accord sur les conditions en vigueur. Sans adresse confirmée, l'API refuse
+   * d'abord pour cette raison : inutile de faire accepter pour rien.
+   */
+  readonly mustAcceptTerms = computed(() => {
+    const owner = this.owner();
+
+    return null !== owner && owner.verified && !owner.termsAccepted;
+  });
+
   /** Les conditions générales ont changé depuis l'inscription ; les photos sont un choix à part. */
   acceptTerms(socialPhotos: boolean): Observable<Owner> {
     return this.http

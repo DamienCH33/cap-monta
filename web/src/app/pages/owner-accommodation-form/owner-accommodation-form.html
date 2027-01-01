@@ -533,6 +533,10 @@
         }
       </section>
 
+      @if (termsAsked()) {
+        <cm-terms-notice [publishing]="true" (accepted)="submit('publish')" />
+      }
+
       <div class="listing-form__actions">
         @if (primary(); as action) {
           <button type="submit" class="listing-form__button" [disabled]="null !== saving()">

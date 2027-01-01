@@ -27,6 +27,7 @@ import { AuthService } from '../../core/services/auth';
 import { OwnerAccommodationService } from '../../core/services/owner-accommodation';
 import { OwnerFlash } from '../../core/services/owner-flash';
 import { SeoService } from '../../core/services/seo';
+import { TermsNotice } from '../owner-home/terms-notice/terms-notice';
 import { PhotoManager } from './photo-manager/photo-manager';
 import {
   NO_TERMS,
@@ -145,7 +146,7 @@ const LIMITS = {
  */
 @Component({
   selector: 'cm-owner-accommodation-form',
-  imports: [ReactiveFormsModule, RouterLink, PhotoManager],
+  imports: [ReactiveFormsModule, RouterLink, PhotoManager, TermsNotice],
   templateUrl: './owner-accommodation-form.html',
   styleUrl: './owner-accommodation-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -154,7 +155,8 @@ export class OwnerAccommodationForm {
   private readonly service = inject(OwnerAccommodationService);
   private readonly router = inject(Router);
   private readonly flash = inject(OwnerFlash);
-  private readonly owner = inject(AuthService).currentOwner;
+  private readonly auth = inject(AuthService);
+  private readonly owner = this.auth.currentOwner;
 
   /** null : création. Sinon, le logement à continuer ou à modifier. */
   readonly slug = inject(ActivatedRoute).snapshot.paramMap.get('slug');
@@ -299,6 +301,8 @@ export class OwnerAccommodationForm {
   });
 
   readonly saving = signal<Intent | null>(null);
+  /** Les conditions ont changé : on les accepte ici, avant de publier. */
+  readonly termsAsked = signal(false);
 
   /** Passe à vrai à la première tentative : avant, on n'accuse personne. */
   readonly submitted = signal(false);
@@ -466,6 +470,14 @@ export class OwnerAccommodationForm {
       return;
     }
 
+    // Avant d'enregistrer quoi que ce soit : accepter relance la publication, rien n'est perdu.
+    if ('publish' === intent && this.auth.mustAcceptTerms()) {
+      this.termsAsked.set(true);
+
+      return;
+    }
+
+    this.termsAsked.set(false);
     this.saving.set(intent);
 
     const existing = this.existing();

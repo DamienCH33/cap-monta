@@ -89,6 +89,9 @@
               (publish)="publish(item)"
               (archive)="archive(item)"
             />
+            @if (termsFor() === item.slug) {
+              <cm-terms-notice [publishing]="true" (accepted)="publish(item)" />
+            }
           </li>
         }
       </ul>

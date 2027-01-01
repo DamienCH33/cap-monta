@@ -21,6 +21,7 @@
     <div class="rates-page__links">
       @if (assistantAvailable()) {
         <a
+          class="rates-page__calendar"
           routerLink="/mon-espace/importer"
           [queryParams]="{ logement: slug }"
           i18n="@@owner.rates.import-link"
@@ -311,6 +312,9 @@
           Publier l'annonce
         </button>
       </section>
+      @if (termsAsked()) {
+        <cm-terms-notice [publishing]="true" (accepted)="publish()" />
+      }
     }
 
     @if (past().length) {

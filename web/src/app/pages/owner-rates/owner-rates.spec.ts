@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { AuthService } from '../../core/services/auth';
 import { OwnerFlash } from '../../core/services/owner-flash';
 import { OwnerRates } from './owner-rates';
 
@@ -64,6 +65,33 @@ describe('OwnerRates', () => {
 
     expect(navigate).toHaveBeenCalledWith(['/mon-espace/logements']);
     expect(TestBed.inject(OwnerFlash).take()?.message).toBe('Votre annonce est en ligne.');
+  });
+
+  it('fait accepter les nouvelles conditions sur place, puis publie', () => {
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const alice = { displayName: 'Alice', verified: true, termsAccepted: false };
+    TestBed.inject(AuthService).login('alice@example.com', 'x').subscribe();
+    http.expectOne((r) => r.url.endsWith('/api/login')).flush(alice);
+    const { page, fixture } = open('draft', [period]);
+
+    page.querySelector<HTMLButtonElement>('.copy--publish button')?.click();
+    fixture.detectChanges();
+
+    // Rien n'est parti : l'API aurait refusé.
+    http.expectNone((r) => r.url.endsWith('/publish'));
+    const accept = page.querySelector<HTMLButtonElement>('cm-terms-notice button');
+    expect(accept?.textContent).toContain('Accepter et publier');
+
+    accept?.click();
+    http
+      .expectOne((r) => r.url.endsWith('/owner/me/terms'))
+      .flush({ ...alice, termsAccepted: true });
+    http
+      .expectOne((r) => 'POST' === r.method && r.url.endsWith('/accommodations/pins/publish'))
+      .flush({ slug: 'pins', status: 'published' });
+    fixture.detectChanges();
+
+    expect(page.querySelector('cm-terms-notice')).toBeNull();
   });
 
   it('dit ce qui manque encore quand la publication est refusée', () => {

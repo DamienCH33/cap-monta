@@ -33,7 +33,7 @@ Tous depuis le même dépôt GitHub, région **EU West (Amsterdam)**. Railway a 
 |---|---|---|---|
 | `web` | `/web` | Healthcheck `/robots.txt`, restart On Failure ×5, variable `PORT=4000` | `cap-monta.up.railway.app`, port 4000 |
 | `api` | `/api` | Pre-deploy `sh -c 'php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration && php bin/console app:districts:sync'`, healthcheck `/api/health`, restart On Failure ×5, variable `PORT=8080` | **non** |
-| `worker` | `/api` | Start `php bin/console messenger:consume async --time-limit=3600 --memory-limit=200M -vv`, restart Always, pas de healthcheck | non |
+| `worker` | `/api` | Start `php bin/console messenger:consume async --time-limit=3600 --memory-limit=200M` (sans `-vv` : Railway classait chaque message traité en erreur), restart Always, pas de healthcheck | non |
 | `cron` | `/api` | Start `sh -c 'php bin/console app:booking-requests:expire && php bin/console app:stay-alerts:notify && php bin/console app:calendars:remind && php bin/console app:privacy:purge && php bin/console cache:pool:prune && php bin/console app:stats:weekly'`, Cron Schedule `17 * * * *`, restart Never | non |
 | `Postgres` | modèle PostgreSQL de Railway | — | non |
 | `Redis` | modèle Redis de Railway | — | non |
@@ -64,7 +64,7 @@ Les valeurs `${{…}}` sont des références Railway : elles se mettent à jour 
 | `DEFAULT_URI` | `https://cap-monta.up.railway.app` |
 | `APP_FRONT_URL` | `https://cap-monta.up.railway.app` |
 | `MAILER_DSN` | `smtp://bb76d4001%40smtp-brevo.com:CLE_SMTP@smtp-relay.brevo.com:587` (clé `cap-monta` de Brevo, jamais dans le dépôt) |
-| `MAILER_FROM` | `noreply@damienchauveau-dev.fr` (domaine authentifié chez Brevo) |
+| `MAILER_FROM` | `noreply@damienchauveau-dev.fr` (domaine authentifié chez Brevo). Le nom « Cap Monta » est ajouté par le code |
 | `APP_MODERATION_EMAIL` | ton adresse |
 | `HEALTH_TOKEN` | aléatoire, pour voir le détail de `/api/health` |
 | `PHOTOS_DIR` | `public/media/photos` |
@@ -147,14 +147,15 @@ Si le test 4 renvoie six 200 : `TRUSTED_PROXIES` est trop large. Si tous les vis
   ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_railway -C "railway cap-monta"   # si ta clé habituelle sert déjà à un autre compte Railway
   railway ssh --service Postgres -- true                                     # enregistre la clé (répondre oui)
 
-  make backup-prod        # backups/cap-monta-AAAA-MM-JJ.dump, contrôlée par pg_restore, les 12 dernières gardées
+  make backup-prod        # base (backups/cap-monta-AAAA-MM-JJ.dump, 12 gardées) et photos (backups/photos-AAAA-MM-JJ.tar, 3 gardées)
   make restore-check      # restaure dans un Postgres 18 jetable et compte comptes / logements / demandes
   ```
   La prod est en **PostgreSQL 18** (image `postgres-ssl:18`) : le contrôle local utilise `postgres:18-alpine`. `railway connect --tunnel-only` ne marche pas (Railway refuse la redirection de port sans commande). Restaurer en prod, seulement en cas de perte :
   ```bash
   railway ssh --service Postgres -- pg_restore -h /var/run/postgresql -U postgres -d railway --clean --if-exists --no-owner --no-acl < backups/cap-monta-AAAA-MM-JJ.dump
+  railway ssh --service api -- tar -xf - -C /app/public/media < backups/photos-AAAA-MM-JJ.tar
   ```
-  `backups/` est ignoré par Git : données personnelles, elles ne quittent pas le PC. Les photos (volume de `api`) ne sont pas dans cette sauvegarde : un propriétaire peut les renvoyer, pas ses demandes.
+  `backups/` est ignoré par Git : données personnelles, elles ne quittent pas le PC. Les photos viennent du volume de `api`. Si leur copie échoue, la base du jour est gardée quand même et la commande le dit.
 - **Surveillance** : UptimeRobot (gratuit) sur `https://cap-monta.up.railway.app/api/health`, alerte si le code n'est pas 200 ou si la réponse contient `degraded`.
 - **Worker** : s'il s'arrête, les emails et les expirations attendent. `/api/health` le signale (`worker`). La tâche horaire rattrape les expirations.
 - **Emails en échec** : `php bin/console messenger:failed:show` (shell Railway sur `worker`). Purgés après 30 jours.
