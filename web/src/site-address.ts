@@ -3,7 +3,7 @@ const SEARCH_CONSOLE = /^\/google[0-9a-f]+\.html$/;
 
 /**
  * Le site n'a qu'une adresse, celle de SITE_URL. Les autres noms qui mènent ici (l'ancienne adresse
- * de Railway, « www ») renvoient vers elle, sur la même page : un lien déjà partagé continue de
+ * de Railway) renvoient vers elle, sur la même page : un lien déjà partagé continue de
  * marcher, et Google ne voit pas le site en double.
  *
  * Seulement pour un nom connu : le contrôle de santé de Railway arrive avec le sien.

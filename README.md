@@ -2,7 +2,7 @@
 
 Location de bungalows, mobil-homes et chalets entre particuliers au **CHM Montalivet** et à **Euronat**, avec les semaines libres visibles d'un coup d'œil.
 
-**En ligne : [capmonta.fr](https://capmonta.fr)**
+**En ligne : [www.capmonta.fr](https://www.capmonta.fr)**
 
 [![API](https://github.com/DamienCH33/cap-monta/actions/workflows/api.yml/badge.svg)](https://github.com/DamienCH33/cap-monta/actions/workflows/api.yml)
 [![Web](https://github.com/DamienCH33/cap-monta/actions/workflows/web.yml/badge.svg)](https://github.com/DamienCH33/cap-monta/actions/workflows/web.yml)
