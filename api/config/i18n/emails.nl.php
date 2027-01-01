@@ -68,6 +68,7 @@ return [
     'Une demande pour votre %title% attend toujours votre réponse.' => 'Een aanvraag voor uw %title% wacht nog steeds op uw antwoord.',
     "Sans réponse avant le %until%, elle expirera et le voyageur ira voir\nailleurs. Accepter ou refuser prend un clic :" => 'Zonder antwoord vóór %until% vervalt de aanvraag en zoekt de gast verder. Accepteren of weigeren kost maar één klik:',
     'Dernier rappel : une demande va expirer' => 'Laatste herinnering: een aanvraag vervalt bijna',
+    'Dernière heure : une demande va expirer' => 'Laatste uur: een aanvraag vervalt bijna',
     "La demande pour votre %title% expire le %until%.\nSans réponse de votre part, le voyageur ira voir ailleurs." => 'De aanvraag voor uw %title% vervalt op %until%. Zonder antwoord zoekt de gast verder.',
     'Accepter ou refuser prend un clic :' => 'Accepteren of weigeren kost maar één klik:',
 

@@ -420,6 +420,8 @@ C'est le score de référence de l'import, et il reste la référence : deux dé
 - Le site annonce « réponse sous 72 heures » partout, dans les 4 langues.
 - Les demandes déjà en cours gardent leur échéance (`expires_at` est enregistré à la création).
 
+**Mise à jour du 01/01/2027.** Un rappel de plus au propriétaire, **1 h avant la fin** (`FinalHourReminderOfBookingRequest`), sauf s'il reste trop peu de temps après celui des 6 h. L'éditeur n'est pas prévenu une seconde fois. Les demandes envoyées avant cette version ne l'ont pas : les rappels sont programmés à la création.
+
 **Coût.** Le voyageur attend un jour de plus. À revoir avant l'été : en haute saison, 48 h serait préférable.
 
 ## 036 — Un tarif à venir pour publier, et un rappel (01/01/2027)

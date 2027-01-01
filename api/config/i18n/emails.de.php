@@ -67,6 +67,7 @@ return [
     'Une demande pour votre %title% attend toujours votre réponse.' => 'Eine Anfrage für %title% wartet noch auf Ihre Antwort.',
     "Sans réponse avant le %until%, elle expirera et le voyageur ira voir\nailleurs. Accepter ou refuser prend un clic :" => 'Ohne Antwort bis %until% verfällt sie, und der Gast sucht woanders. Annehmen oder Ablehnen ist mit einem Klick erledigt:',
     'Dernier rappel : une demande va expirer' => 'Letzte Erinnerung: Eine Anfrage läuft bald ab',
+    'Dernière heure : une demande va expirer' => 'Letzte Stunde: Eine Anfrage läuft bald ab',
     "La demande pour votre %title% expire le %until%.\nSans réponse de votre part, le voyageur ira voir ailleurs." => 'Die Anfrage für %title% verfällt am %until%. Ohne Ihre Antwort sucht der Gast woanders.',
     'Accepter ou refuser prend un clic :' => 'Annehmen oder Ablehnen ist mit einem Klick erledigt:',
 

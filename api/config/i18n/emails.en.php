@@ -67,6 +67,7 @@ return [
     'Une demande pour votre %title% attend toujours votre réponse.' => 'A request for your %title% is still awaiting your reply.',
     "Sans réponse avant le %until%, elle expirera et le voyageur ira voir\nailleurs. Accepter ou refuser prend un clic :" => 'Without a reply by %until%, it will expire and the guest will look elsewhere. Accepting or declining takes one click:',
     'Dernier rappel : une demande va expirer' => 'Last reminder: a request is about to expire',
+    'Dernière heure : une demande va expirer' => 'Final hour: a request is about to expire',
     "La demande pour votre %title% expire le %until%.\nSans réponse de votre part, le voyageur ira voir ailleurs." => 'The request for your %title% expires on %until%. Without a reply from you, the guest will look elsewhere.',
     'Accepter ou refuser prend un clic :' => 'Accepting or declining takes one click:',
 

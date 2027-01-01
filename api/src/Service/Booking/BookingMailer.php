@@ -134,6 +134,18 @@ final readonly class BookingMailer
     public function lastReminder(BookingRequest $request): void
     {
         $owner = $request->getAccommodation()->getOwner()->getLocale();
+        $this->aboutToExpire($request, $this->t('Dernier rappel : une demande va expirer', $owner), $owner);
+    }
+
+    /** One hour before: the same email, with a subject that says it is now. */
+    public function finalHourReminder(BookingRequest $request): void
+    {
+        $owner = $request->getAccommodation()->getOwner()->getLocale();
+        $this->aboutToExpire($request, $this->t('Dernière heure : une demande va expirer', $owner), $owner);
+    }
+
+    private function aboutToExpire(BookingRequest $request, string $subject, string $owner): void
+    {
         $title = $request->getAccommodation()->title($owner);
         $deadline = $this->t("La demande pour votre %title% expire le %until%.\nSans réponse de votre part, le voyageur ira voir ailleurs.", $owner, [
             '%title%' => $title,
@@ -142,7 +154,7 @@ final readonly class BookingMailer
 
         $this->send(
             $request->getAccommodation()->getOwner()->getEmail(),
-            $this->t('Dernier rappel : une demande va expirer', $owner),
+            $subject,
             <<<TXT
                 {$this->t('Bonjour,', $owner)}
 
