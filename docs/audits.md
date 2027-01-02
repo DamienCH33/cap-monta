@@ -118,7 +118,7 @@ Les deux bloquants :
 | Délai maximal sur les appels à Mistral | **Corrigé** — 30 s / 90 s ; un appel bloqué ne tient plus le worker (qui envoie aussi les emails) |
 | Numéros de téléphone étrangers envoyés à Mistral | **Corrigé** — masqués comme les français |
 | Un texte piégé pouvait mettre l'assistant en pause pour tout le monde | **Corrigé** |
-| Usage des données par Mistral pour l'entraînement | **Au déploiement** — à désactiver dans la console Mistral |
+| Usage des textes pour l'entraînement | **OK** — exclu par Cloudflare, qui remplace Mistral depuis le 02/01/2027 (ADR 041) |
 
 # 7 — Accessibilité
 

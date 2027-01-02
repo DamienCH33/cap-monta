@@ -20,7 +20,7 @@ final class AssistantAvailabilityTest extends TestCase
 {
     public function testNoKeyMeansNoAssistant(): void
     {
-        $availability = new AssistantAvailability(new ArrayAdapter(), new MockClock(), '  ');
+        $availability = new AssistantAvailability(new ArrayAdapter(), new MockClock(), '  ', 'compte');
 
         self::assertFalse($availability->isEnabled());
         self::assertFalse($availability->isAvailable());
@@ -30,7 +30,7 @@ final class AssistantAvailabilityTest extends TestCase
     {
         // The real present: the cache pool expires items on the real clock, not on the mock one.
         $clock = new MockClock();
-        $availability = new AssistantAvailability(new ArrayAdapter(), $clock, 'cle');
+        $availability = new AssistantAvailability(new ArrayAdapter(), $clock, 'cle', 'compte');
 
         $availability->pauseAfter(ListingImportFailure::Configuration); // 1 hour
         $availability->pauseAfter(ListingImportFailure::Unavailable); // 5 minutes: ignored
@@ -42,7 +42,7 @@ final class AssistantAvailabilityTest extends TestCase
 
     public function testAnUnreadableAnswerDoesNotPauseAnyone(): void
     {
-        $availability = new AssistantAvailability(new ArrayAdapter(), new MockClock(), 'cle');
+        $availability = new AssistantAvailability(new ArrayAdapter(), new MockClock(), 'cle', 'compte');
 
         $availability->pauseAfter(ListingImportFailure::Unreadable);
 

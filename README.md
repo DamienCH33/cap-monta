@@ -35,7 +35,7 @@ Cap Monta fait l'inverse : chaque logement a un vrai calendrier, les semaines li
 | Base | PostgreSQL 18 en prod (17 en dev et CI) |
 | Front | Angular 22, rendu serveur (SSR), `$localize` en 4 langues |
 | Asynchrone | Symfony Messenger (emails), tâche planifiée horaire |
-| IA | Symfony AI + Mistral (`ministral-14b`, formule gratuite) |
+| IA | Symfony AI + Cloudflare Workers AI (`gemma-4-26b`, formule gratuite) |
 | Cache, verrous | Redis (confort uniquement, voir plus bas) |
 | Emails | Brevo (API HTTP) |
 | Hébergement | Railway, région EU (Amsterdam) : 6 services |
@@ -69,11 +69,11 @@ Chaque décision est écrite avec son contexte et son coût dans [`docs/decision
 
 **Redis n'est jamais indispensable** (ADR 021). Ce qui protège (limiteurs de débit) ou décide (réservations) vit dans PostgreSQL. Redis ne porte que le confort : cache du calendrier, verrou. Testé : Redis coupé, le site continue.
 
-**L'IA assiste, elle ne décide pas** (ADR 008, 023, 025, 028).
+**L'IA assiste, elle ne décide pas** (ADR 008, 023, 025, 028, 041).
 - Le jeu d'évaluation a été écrit **avant** l'agent : de vraies annonces avec la réponse attendue, écrite à la main, et une commande qui note chaque version.
 - Règle dure : **aucun prix absent du texte**, vérifiée automatiquement à chaque passage. Résultat : 0 prix inventé sur tous les passages.
-- Score honnête sur 10 annonces jamais vues pendant les réglages : 2/10 parfaites, 11/17 périodes justes. Le réglage s'est arrêté là : c'est le plafond d'un petit modèle gratuit, et l'écran de vérification fait le reste. Le propriétaire corrige, son texte sous les yeux ; rien n'est enregistré sans lui.
-- Téléphones et emails masqués avant l'envoi au modèle ; si Mistral tombe, le site continue sans import.
+- Score honnête sur 14 annonces jamais vues pendant les réglages : 40 tarifs justes sur 43, 4 annonces parfaites, une correction par annonce en moyenne. L'écran de vérification fait le reste. Le propriétaire corrige, son texte sous les yeux ; rien n'est enregistré sans lui.
+- Téléphones et emails masqués avant l'envoi au modèle ; si le fournisseur tombe, le site continue sans import.
 
 **Une demande a un cycle de vie strict** (ADR 012) : machine à états (Symfony Workflow) `envoyée → acceptée / refusée / expirée / annulée`, une seule porte d'entrée pour chaque transition, verrou optimiste contre deux réponses simultanées.
 
@@ -114,7 +114,7 @@ make qa        # php-cs-fixer, PHPStan, PHPUnit, tests web : la même chose que 
 make           # liste toutes les commandes
 ```
 
-L'import d'annonce demande une clé Mistral (`MISTRAL_API_KEY` dans `api/.env.local`) ; sans elle, le reste du site fonctionne.
+L'import d'annonce demande un compte Cloudflare gratuit (`CLOUDFLARE_ACCOUNT_ID` et `CLOUDFLARE_API_TOKEN` dans `api/.env.local`) ; sans elle, le reste du site fonctionne.
 
 ## Structure
 

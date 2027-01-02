@@ -70,7 +70,8 @@ Les valeurs `${{…}}` sont des références Railway : elles se mettent à jour 
 | `HEALTH_TOKEN` | aléatoire, pour voir le détail de `/api/health` |
 | `PHOTOS_DIR` | `public/media/photos` |
 | `PHOTOS_BASE_URL` | `https://www.capmonta.fr/media/photos` |
-| `MISTRAL_API_KEY` | la clé Mistral |
+| `CLOUDFLARE_ACCOUNT_ID` | le numéro du compte Cloudflare (dans l'adresse du tableau de bord), pour l'import d'annonce |
+| `CLOUDFLARE_API_TOKEN` | un jeton Cloudflare avec le seul droit « Workers AI » (lecture et écriture) |
 | `SUPPORT_URL` | `https://ko-fi.com/capmonta` |
 
 ### web
@@ -94,8 +95,8 @@ Les valeurs `${{…}}` sont des références Railway : elles se mettent à jour 
 
 ## Avant la première mise en ligne
 
-1. `cd api && composer remove symfony/ai-generic-platform` (paquet inutilisé, sa configuration est déjà retirée ; le proxy du bac à sable n'a pas pu le faire).
-2. Chez Mistral (admin.mistral.ai) : **désactiver l'usage des données pour l'entraînement**, et fixer un plafond de dépense.
+1. Chez Cloudflare (dash.cloudflare.com) : compte gratuit, **sans carte bancaire**. Le quota du jour épuisé, l'assistant s'arrête jusqu'au lendemain, rien n'est facturé.
+2. Créer le jeton avec le seul droit « Workers AI ».
 3. Tester les deux images en local :
    ```bash
    docker build -t cap-monta-api api && docker build -t cap-monta-web web
@@ -178,4 +179,4 @@ Si le test 4 renvoie six 200 : `TRUSTED_PROXIES` est trop large. Si tous les vis
 - **Retour arrière** : Railway → service → *Deployments* → le déploiement précédent → *Redeploy*. Une migration déjà passée ne se défait pas toute seule : `php bin/console doctrine:migrations:migrate prev` (toutes les migrations savent redescendre, testé le 25/09). **Ne pas revenir avant le 02/01/2027** : ces versions ne savent pas lire les téléphones et messages chiffrés.
 - **Si Redis tombe** : le site continue (calendrier relu en base, réservations protégées par la contrainte d'exclusion). Testé le 25/09.
 - **Retirer une annonce** : `php bin/console app:accommodation:suspend <slug> --reason="…"` (shell Railway sur `api`). Son propriétaire peut la corriger, pas la republier. Une fois corrigée : même commande avec `--lift`, et il la remet en ligne lui-même.
-- **Tâche horaire** (`cron`) : expiration des demandes, alertes « Prévenez-moi », rappel mensuel des calendriers, purge RGPD, chiffrement de ce qui serait resté en clair (`app:privacy:encrypt`), nettoyage des compteurs des limiteurs, bilan du lundi. Changement des CGU : `app:terms:notify`, à lancer une fois à la main après avoir changé `TermsOfUse::VERSION`.
+- **Tâche horaire** (`cron`) : expiration des demandes, alertes « Prévenez-moi », rappel mensuel des calendriers, purge RGPD, chiffrement de ce qui serait resté en clair (`app:privacy:encrypt`), nettoyage des compteurs des limiteurs, bilan du lundi. Changement des CGU : `app:terms:notify`, à lancer une fois à la main après avoir changé `TermsOfUse::VERSION`. **La commande vient de Railway** (service `cron` → *Settings* → *Custom Start Command*), pas de `railway.cron.json` : une étape ajoutée au fichier doit l'être là-bas aussi.

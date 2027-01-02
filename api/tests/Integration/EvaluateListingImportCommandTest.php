@@ -17,7 +17,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
- * The --run mode end to end, with a scripted model instead of Mistral: every example gets an
+ * The --run mode end to end, with a scripted model instead of the real one: every example gets an
  * answer, the answers land in runs/, the report scores them.
  */
 final class EvaluateListingImportCommandTest extends KernelTestCase

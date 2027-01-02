@@ -9,7 +9,7 @@ publique (`/confidentialite`) doit dire la même chose que ce registre.
 | Responsable du traitement | Damien Chauveau EI (micro-entreprise, SIRET 131 233 488 00017), éditeur du site |
 | Contact | contact@damienchauveau-dev.fr |
 | Délégué à la protection des données | aucun (non obligatoire) |
-| Dernière mise à jour | 25 décembre 2026 |
+| Dernière mise à jour | 2 janvier 2027 |
 
 ## Prestataires (sous-traitants)
 
@@ -17,7 +17,7 @@ publique (`/confidentialite`) doit dire la même chose que ce registre.
 |---|---|---|---|
 | Railway Corporation (États-Unis) | hébergement du site, de la base et des photos | UE, Amsterdam (région EU West) | clauses contractuelles types de la Commission européenne (conditions Railway) |
 | Brevo — Sendinblue SAS (France) | envoi des courriels | UE | DPA de Brevo, accepté avec les conditions du service ; journaux d'envoi un mois |
-| Mistral AI (France) | assistant d'import d'annonce | UE | usage des données pour l'entraînement désactivé ; téléphones et emails masqués avant l'envoi |
+| Cloudflare, Inc. (États-Unis) | assistant d'import d'annonce (Workers AI) | hors UE possible | DPA de Cloudflare, joint aux conditions du service, avec les clauses contractuelles types ; textes ni gardés ni utilisés pour l'entraînement (page « Data usage » de Workers AI) ; téléphones et emails masqués avant l'envoi |
 | Umami Software (États-Unis) | mesure d'audience sans cookie | UE (Umami Cloud EU) | aucune donnée identifiante transmise, IP non conservée |
 
 ## 1. Demandes de séjour
@@ -51,8 +51,8 @@ publique (`/confidentialite`) doit dire la même chose que ce registre.
 | Finalité | Extraire logement, tarifs et dates d'un texte d'annonce collé par le propriétaire |
 | Base légale | Exécution du service (art. 6.1.b) |
 | Personnes concernées | Propriétaires (et toute personne citée dans le texte collé) |
-| Données | Texte de l'annonce, téléphones et emails remplacés avant l'envoi à Mistral |
-| Destinataires | Mistral AI ; Railway |
+| Données | Texte de l'annonce, téléphones et emails remplacés avant l'envoi à Cloudflare |
+| Destinataires | Cloudflare ; Railway |
 | Durée | 30 jours |
 | Sécurité | **Texte collé chiffré dans la base** ; les contacts trouvés dedans ne sont pas enregistrés à part ; relecture humaine obligatoire avant tout enregistrement ; plafonds (10 par propriétaire et par jour, 300 pour le site) |
 
@@ -133,4 +133,4 @@ sauvegardes quand elles tournent (3 mois au plus).
 En cas de fuite (base, sauvegarde, compte Railway compromis) : noter la date, ce qui est touché
 et les mesures prises dans ce fichier ; notifier la CNIL sous 72 heures si un risque existe pour
 les personnes (notifications.cnil.fr) ; prévenir les personnes si le risque est élevé ; changer
-tous les secrets (`APP_SECRET`, clés Brevo et Mistral, mot de passe de la base).
+tous les secrets (`APP_SECRET`, clés Brevo et Cloudflare, mot de passe de la base).

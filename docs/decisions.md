@@ -258,6 +258,8 @@ Corrigé :
 
 ## 025 — L'import d'annonce : Mistral gratuit, un appel, un schéma strict, et le PHP qui vérifie (23/09/2026)
 
+> Le fournisseur et le modèle ont changé le 02/01/2027 : voir ADR 041. Le reste est toujours valable.
+
 **Contexte.** Lot 4b : brancher un modèle sur le jeu d'évaluation de l'ADR 023. Contrainte posée par Damien : **ne rien payer**, ni pour le développement ni plus tard.
 
 **Décision.**
@@ -499,3 +501,27 @@ C'est le score de référence de l'import, et il reste la référence : deux dé
 - **10 brouillons au plus** par propriétaire : personne n'en prépare autant, un robot en ferait des milliers.
 
 **Coût.** Ces champs ne se cherchent plus en SQL. Clé perdue, champs perdus : elle vit aussi dans le gestionnaire de mots de passe.
+
+---
+
+## 041 — L'import d'annonce passe chez Cloudflare (02/01/2027)
+
+**Contexte.** Mistral a arrêté son accès gratuit à l'API (erreur 402) : l'import ne marchait plus. Contrainte inchangée (ADR 025) : ne rien payer.
+
+**Décision.**
+- **Cloudflare Workers AI, modèle `@cf/google/gemma-4-26b-a4b-it`**, sans réflexion préalable. Compte gratuit sans carte bancaire, 10 000 « neurones » par jour, environ 300 lectures d'annonce.
+- Comparé le 02/01/2027 sur **14 vraies annonces jamais vues** (43 tarifs), relues par le code du site :
+
+  | Modèle | Où | Tarifs justes | Parfaites | Prix inventés | Corrections |
+  |---|---|---|---|---|---|
+  | **gemma-4-26b** | Cloudflare | **40 / 43** | 4 | 0 | 14 |
+  | mistral-small-3.1 | Cloudflare | 37 / 43 (2 illisibles) | 6 | 0 | 26 |
+  | Qwen3.5-397B | OVHcloud | 37 / 43 | 3 | 0 | 20 |
+  | gemma-4-26b | OVHcloud | 35 / 43 | 3 | 0 | 31 |
+
+  Trois passages de suite donnent le même résultat, en 4 secondes par annonce.
+- **Pas OVHcloud**, pourtant européen : sans compte, la limite est partagée avec tous ceux qui ont la même adresse. Mesuré : 34 appels refusés sur 36.
+- **Pont `symfony/ai-generic-platform`** : l'adresse de Cloudflare est compatible OpenAI. Changer de fournisseur ne demande plus de nouveau paquet.
+- Le pont ne reconnaît pas les refus propres à Cloudflare (modèle retiré, réservé au plan payant, compte inconnu) : `ListingImporter` lit le code HTTP et le motif. Ces cas mettent l'assistant en pause et sont journalisés en erreur, au lieu de passer pour une panne.
+
+**Coût.** Une société américaine reçoit le texte de l'annonce, téléphones et emails masqués : page de confidentialité et registre mis à jour. Cloudflare s'engage à ne pas le garder ni s'en servir pour l'entraînement. Il retire ses modèles de temps en temps : changer `DEFAULT_MODEL` après une évaluation (`app:listing-import:eval`).

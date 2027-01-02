@@ -18,7 +18,7 @@ runs/       sorties de l'agent, ignorées par git
 symfony console app:listing-import:eval                          # le jeu contre lui-même : doit donner 20/20
 symfony console app:listing-import:eval --run --case=03           # l'IA sur un seul cas
 symfony console app:listing-import:eval --run                     # l'IA sur les 20 cas (quota gratuit du jour)
-symfony console app:listing-import:eval --run --model=mistral-medium-latest # un autre modèle, pour comparer
+symfony console app:listing-import:eval --run --model=@cf/mistralai/mistral-small-3.1-24b-instruct # un autre modèle, pour comparer
 symfony console app:listing-import:eval --predictions=evals/listing-import/runs/<dossier>   # renoter un essai
 symfony console app:listing-import:eval --cases=evals/listing-import/examples --predictions=evals/listing-import/demo
 ```
@@ -43,9 +43,9 @@ devient un second jeu de réglage et il faut en relever un nouveau. La commande 
 tourner si une annonce de `holdout/` est aussi dans `cases/` (même adresse ou même texte).
 Les essais sont rangés dans `runs/<date>-holdout-<modèle>/`.
 
-`--run` exige une clé **Mistral** (formule gratuite « Experiment » : un numéro de téléphone,
-pas de carte bancaire) dans `api/.env.local`, jamais dans `.env` qui est versionné :
-`MISTRAL_API_KEY=...`. Chaque essai est gardé dans `runs/<date>-<modèle>/`, ce qui permet de
+`--run` exige un compte **Cloudflare** (formule gratuite, pas de carte bancaire) dans
+`api/.env.local`, jamais dans `.env` qui est versionné : `CLOUDFLARE_ACCOUNT_ID=...` et
+`CLOUDFLARE_API_TOKEN=...` (droit « Workers AI »). Chaque essai est gardé dans `runs/<date>-<modèle>/`, ce qui permet de
 comparer deux consignes ou deux modèles sur les mêmes annonces.
 
 La dernière ligne montre à quoi ressemble un échec : un équipement coché sans être écrit, un
