@@ -91,12 +91,6 @@ export class Search implements OnInit {
   });
 
   ngOnInit(): void {
-    this.seo.apply({
-      title: $localize`:@@seo.search.title:Rechercher un logement au CHM Montalivet et à Euronat`,
-      description: $localize`:@@seo.search.description:Trouvez un mobil-home ou un bungalow libre sur vos dates, avec les disponibilités affichées directement dans les résultats.`,
-      path: '/recherche',
-    });
-
     this.districtApi.list().subscribe((found) => this.districts.set(found));
     this.route.queryParamMap
       .pipe(
@@ -123,6 +117,7 @@ export class Search implements OnInit {
           };
         }),
         tap((criteria) => {
+          this.applySeo(criteria);
           this.criteria.set(criteria);
           this.reversedDates.set(isReversed(criteria.arrival, criteria.departure));
           this.searchFailed.set(false);
@@ -172,6 +167,28 @@ export class Search implements OnInit {
         this.totalPages.set(found.totalPages);
         this.suggestions.set(suggestions);
       });
+  }
+
+  /**
+   * La liste complète se parcourt page par page, chacune avec son adresse : sinon Google prend la
+   * page 2 pour un double de la première. Une recherche avec des critères reste « /recherche ».
+   */
+  private applySeo(criteria: SearchCriteria): void {
+    const { page = 1, ...wishes } = criteria;
+    const everything = Object.values(wishes).every(
+      (wish) => undefined === wish || (Array.isArray(wish) && 0 === wish.length),
+    );
+    const listed = everything ? page : 1;
+
+    this.seo.apply({
+      title:
+        listed > 1
+          ? $localize`:@@seo.search.title-page:Logements au CHM Montalivet et à Euronat, page ${listed}:page:`
+          : $localize`:@@seo.search.title:Rechercher un logement au CHM Montalivet et à Euronat`,
+      description: $localize`:@@seo.search.description:Trouvez un mobil-home ou un bungalow libre sur vos dates, avec les disponibilités affichées directement dans les résultats.`,
+      path: '/recherche',
+      page: listed,
+    });
   }
 
   private goToPage(page: number): void {

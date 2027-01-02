@@ -12,9 +12,16 @@ const DEFAULT_IMAGE = SITE_PHOTOS.hero ? '/photos/site/partage.jpg' : null;
 export interface SeoTags {
   /** Titre de l'onglet et des partages. « | Cap Monta » est ajouté automatiquement. */
   title: string;
+  /**
+   * Sans « | Cap Monta » : Google affiche déjà le nom du site au-dessus du résultat, et couperait
+   * un titre aussi long que celui d'un logement.
+   */
+  bareTitle?: boolean;
   description: string;
   /** Chemin canonique, sans paramètres de requête. Commence par « / ». */
   path: string;
+  /** Page d'une liste : à partir de la 2, elle a sa propre adresse canonique (« ?page=2 »). */
+  page?: number;
   /** Chemin d'une image du site (« /photos/site/partage.jpg ») ou adresse complète d'une photo de logement. */
   image?: string;
   /** Vrai pour une page qui ne doit pas être indexée : erreur, résultat vide, espace privé. */
@@ -35,10 +42,6 @@ export class SeoService {
   private static readonly JSON_LD_ID = 'cm-json-ld';
 
   /**
-   * Pose toutes les métadonnées d'une page. Efface le JSON-LD précédent :
-   * une page qui n'en déclare pas ne doit pas hériter de celui d'avant.
-   */
-  /**
    * Page en erreur passagère (API injoignable) : on ne change rien d'autre, mais Google ne
    * doit pas indexer cet état-là.
    */
@@ -46,14 +49,19 @@ export class SeoService {
     this.meta.updateTag({ name: 'robots', content: 'noindex, follow' });
   }
 
+  /**
+   * Pose toutes les métadonnées d'une page. Efface le JSON-LD précédent :
+   * une page qui n'en déclare pas ne doit pas hériter de celui d'avant.
+   */
   apply(tags: SeoTags): void {
     const lang = currentLangOption();
-    const url = `${environment.siteUrl}${tags.frenchOnly ? '' : lang.prefix}${tags.path}`;
+    const address = (tags.page ?? 1) > 1 ? `${tags.path}?page=${tags.page}` : tags.path;
+    const url = `${environment.siteUrl}${tags.frenchOnly ? '' : lang.prefix}${address}`;
     // Une photo de logement a déjà son adresse complète (stockage des photos) ; les images du site, non.
     const path = tags.image ?? DEFAULT_IMAGE;
     const image =
       null === path ? null : /^https?:\/\//.test(path) ? path : `${environment.siteUrl}${path}`;
-    const title = `${tags.title} | Cap Monta`;
+    const title = tags.bareTitle ? tags.title : `${tags.title} | Cap Monta`;
 
     this.titleService.setTitle(title);
 
@@ -79,7 +87,7 @@ export class SeoService {
     this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
 
     this.setCanonical(url);
-    this.setAlternates(true === tags.frenchOnly || true === tags.noindex ? null : tags.path);
+    this.setAlternates(true === tags.frenchOnly || true === tags.noindex ? null : address);
     this.clearJsonLd();
   }
 
@@ -126,18 +134,17 @@ export class SeoService {
 
   /** Données structurées de la page, à appeler après apply(). */
   setJsonLd(data: unknown): void {
-    const script = this.document.head.querySelector(`#${SeoService.JSON_LD_ID}`);
+    this.clearJsonLd();
 
-    if (script) {
-      script.textContent = JSON.stringify(data);
-    }
+    const script = this.document.createElement('script');
+    script.id = SeoService.JSON_LD_ID;
+    script.setAttribute('type', 'application/ld+json');
+    script.textContent = JSON.stringify(data);
+    this.document.head.appendChild(script);
   }
 
+  /** Retirée et pas vidée : Google signale une balise vide comme une erreur de lecture. */
   private clearJsonLd(): void {
-    const script = this.document.head.querySelector(`#${SeoService.JSON_LD_ID}`);
-
-    if (script) {
-      script.textContent = '';
-    }
+    this.document.head.querySelector(`#${SeoService.JSON_LD_ID}`)?.remove();
   }
 }

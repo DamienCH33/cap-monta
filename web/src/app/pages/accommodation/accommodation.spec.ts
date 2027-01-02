@@ -17,14 +17,15 @@ describe('AccommodationPage', () => {
     name: null as string | null,
     resort: 'chm',
     type: 'bungalow',
-    district: 'Hawaï',
+    district: 'Hawaï' as string | null,
+    districtSlug: 'hawai' as string | null,
     capacity: 4,
     maxCapacity: 4,
     bedrooms: 2,
     surface: 69,
     amenities: [],
     description: 'Un bungalow.',
-    priceFrom: null,
+    priceFrom: null as number | null,
     availability: [],
     pricePeriods: [],
     cover: null,
@@ -63,6 +64,16 @@ describe('AccommodationPage', () => {
     return harness;
   }
 
+  /** Les données que la page donne à Google : le logement, puis le chemin qui y mène. */
+  const structured = (): Record<string, unknown>[] =>
+    JSON.parse(document.head.querySelector('#cm-json-ld')?.textContent ?? '{}')['@graph'];
+
+  const steps = (trail: Record<string, unknown>) =>
+    (trail['itemListElement'] as { name: string; item: string }[]).map(({ name, item }) => [
+      name,
+      new URL(item).pathname,
+    ]);
+
   it('suggests other homes of the resort under the listing, never the listing itself', async () => {
     const harness = await open();
     const titles = harness.routeNativeElement?.querySelectorAll('.others cm-accommodation-card');
@@ -96,17 +107,12 @@ describe('AccommodationPage', () => {
     ]);
 
     expect(TestBed.inject(Title).getTitle()).toBe(
-      'Bungalow 4 pers., 2 chambres à Hawaï, CHM Montalivet | Cap Monta',
+      'Bungalow 4 pers., 2 chambres à Hawaï, CHM Montalivet',
     );
     expect(summary).toContain('69 m². Climatisation · Place de parking. ');
   });
 
   it('puts the name given by the owner in the title, what the home is below', async () => {
-    // Posé par index.html, absent de la page de test.
-    const jsonLd = document.head.appendChild(document.createElement('script'));
-    jsonLd.id = 'cm-json-ld';
-    jsonLd.type = 'application/ld+json';
-
     const harness = await open({ name: 'Le petit nid' });
     const page = harness.routeNativeElement;
 
@@ -117,8 +123,32 @@ describe('AccommodationPage', () => {
     expect(TestBed.inject(Title).getTitle()).toContain(
       'Le petit nid · Bungalow 4 pers. à Hawaï, CHM Montalivet',
     );
-    expect(JSON.parse(jsonLd.textContent ?? '').name).toBe('Le petit nid');
-    jsonLd.remove();
+    expect(structured()[0]['name']).toBe('Le petit nid');
+  });
+
+  it('gives Google the price per week and the path to the home', async () => {
+    await open({ priceFrom: 50000 });
+    const [home, trail] = structured();
+
+    expect(home['makesOffer']).toMatchObject({
+      priceSpecification: { minPrice: 500, priceCurrency: 'EUR', unitCode: 'WEE' },
+    });
+    expect(steps(trail)).toEqual([
+      ['CHM Montalivet', '/location-chm-montalivet'],
+      ['Hawaï', '/quartier/hawai'],
+    ]);
+  });
+
+  it('never invents a price, and ends the path on the home itself without a district', async () => {
+    await open({ name: 'Le petit nid', priceFrom: null, district: null, districtSlug: null });
+    const [home, trail] = structured();
+
+    expect(home).not.toHaveProperty('makesOffer');
+    expect(home).not.toHaveProperty('priceRange');
+    expect(steps(trail)).toEqual([
+      ['CHM Montalivet', '/location-chm-montalivet'],
+      ['Le petit nid', `/logement/${listing.slug}`],
+    ]);
   });
 
   it('keeps the title as before when the owner gave no name', async () => {

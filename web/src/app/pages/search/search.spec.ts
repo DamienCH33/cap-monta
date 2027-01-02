@@ -66,6 +66,27 @@ describe('Search', () => {
     httpMock.expectOne((req) => isSearch(req.url)).flush({ member: [{ slug: 'un-logement' }] });
   });
 
+  it('donne à la page 2 sa propre adresse, sauf pour une recherche avec des critères', async () => {
+    const canonical = () =>
+      document.head.querySelector('link[rel="canonical"]')?.getAttribute('href');
+    const answer = () =>
+      httpMock
+        .expectOne((req) => isSearch(req.url))
+        .flush({
+          member: [],
+          totalItems: 30,
+          view: { last: '/api/accommodations?page=2' },
+        });
+
+    const harness = await open('/recherche?page=2&utm_source=facebook');
+    answer();
+    expect(canonical()).toMatch(/\/recherche\?page=2$/);
+
+    await harness.navigateByUrl('/recherche?domaine=chm&page=2');
+    answer();
+    expect(canonical()).toMatch(/\/recherche$/);
+  });
+
   it('se construit', async () => {
     const harness = await open('/recherche');
     httpMock.expectOne((req) => isSearch(req.url)).flush({ member: [] });

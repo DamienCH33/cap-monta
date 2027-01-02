@@ -547,3 +547,15 @@ Mesuré en rejouant les réponses enregistrées de gemma-4-26b : 40 → **43 tar
 - Le code est gardé 30 jours dans le navigateur de l'invité (`ReferralMemory`), à partir du clic sur le lien. Le dernier lien ouvert l'emporte ; il est effacé à l'inscription.
 
 **Coût.** Rien ne suit l'invité d'un appareil à l'autre. La page de confidentialité et le registre le disent.
+
+## 043 — Des titres et des données faits pour les résultats de Google (02/01/2027)
+
+**Contexte.** Le titre de l'accueil et ceux des logements étaient trop longs : Google les coupait. La page 2 de la recherche se déclarait comme un double de la première. Le prix n'était écrit que dans le texte.
+
+**Décision.**
+- Le grand titre de l'accueil nomme les deux domaines, les mots que les voyageurs cherchent.
+- Les logements n'ont plus « | Cap Monta » dans leur titre : Google affiche déjà le nom du site au-dessus.
+- Chaque page de la liste complète a sa propre adresse canonique. Une recherche avec des critères reste rattachée à « /recherche » : ses combinaisons sont sans fin.
+- Chaque logement donne son prix à la semaine et son chemin (« CHM Montalivet › Écureuils ») en données structurées. Sans tarif publié, aucun prix n'est donné.
+
+**Coût.** Google reste libre d'afficher autre chose, et met plusieurs semaines à relire le site. L'affichage enrichi des locations de vacances demande en plus la position exacte de chaque logement, que le site ne demande pas aux propriétaires.
