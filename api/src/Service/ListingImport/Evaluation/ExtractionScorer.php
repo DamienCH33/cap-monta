@@ -141,7 +141,7 @@ final class ExtractionScorer
     private function rangeKeys(array $ranges): array
     {
         return array_map(
-            static fn (ExtractedUnavailability $range): string => new ExtractedUnavailability($range->start, ExtractionReview::monthEnd($range->end))->key(),
+            static fn (ExtractedUnavailability $range): string => new ExtractedUnavailability($range->start, ExtractionReview::monthEnd($range->end, $range->start))->key(),
             $ranges,
         );
     }

@@ -24,10 +24,18 @@ use App\Enum\PriceUnit;
  * - a price the text only gives as a floor, a range or a discount ("à partir de 350 €",
  *   "560-840 €", "dégressif : 2 950 € les 3 semaines") is not a rate, and a price with neither dates nor unit cannot
  *   become one: both dropped;
- * - the capacity is the number written before "personnes" or "couchages", never a guess.
+ * - "de 350 à 600 €" is a range too, and "prix dégressifs" says nothing of the next line;
+ * - the capacity is the number written before "personnes" or "couchages", never a guess;
+ * - "du samedi au samedi" written for one period or some months does not bind the others.
+ *
+ * Owners also paste listings in English, German or Dutch: the same words are known in the four
+ * languages of the site (02/01/2027: a German listing lost its units, equipment and capacity).
  */
 final class ExtractionReview
 {
+    /** What the owner is told about a line that was not understood ("« … » n'a pas pu être lu"). */
+    public const array UNREAD = ['period' => 'une période', 'dates' => 'des dates indisponibles'];
+
     /**
      * Before the checks of ListingExtraction::fromArray(): a date written "07-01" (no year) is
      * completed with the publication year instead of failing the whole import.
@@ -60,15 +68,16 @@ final class ExtractionReview
 
     /** A heading that gives the unit of the whole list below it. */
     private const array UNIT_HEADINGS = [
-        'week' => '/ (?:tarifs?|prix|location|loyers?) (?:\\w+ ){0,2}(?:(?:a la|par|a|en) )?semaines? /',
-        'night' => '/ (?:tarifs?|prix|location|loyers?) (?:\\w+ ){0,2}(?:(?:a la|par|a|en) )?nuits? /',
+        'week' => '/ (?:(?:tarifs?|prix|location|loyers?) (?:\\w+ ){0,2}(?:(?:a la|par|a|en) )?semaines?|(?:preise?|prices?|rates?|prijs|prijzen) (?:\\w+ ){0,2}(?:pro|je|per) (?:woche|week)) /',
+        'night' => '/ (?:(?:tarifs?|prix|location|loyers?) (?:\\w+ ){0,2}(?:(?:a la|par|a|en) )?nuits?|(?:preise?|prices?|rates?|prijs|prijzen) (?:\\w+ ){0,2}(?:pro|je|per) (?:nacht|night)) /',
     ];
 
     /** Words that must be written next to the amount for a unit to be believed. */
     private const array UNIT_WORDS = [
-        'week' => '/ (?:semaines?|sem|hebdo\w*) /',
-        'night' => '/ (?:nuits?|nuitees?) /',
-        'stay' => '/ (?:(?:pour|les) \d+ (?:semaines|nuits|jours)|quinzaine|au total|par sejour|le sejour complet|tout le sejour) /',
+        'week' => '/ (?:semaines?|sem|hebdo\w*|wochen?|wochentlich|weeks?|weekly|weken) /',
+        'night' => '/ (?:nuits?|nuitees?|nacht|nachte|nachten|nights?|nightly) /',
+        'stay' => '/ (?:(?:pour|les) \d+ (?:semaines|nuits|jours)|quinzaine|au total|par sejour|le sejour complet|tout le sejour'
+            .'|(?:fur|for|voor) \d+ (?:wochen|nachte|tage|weeks|nights|days|weken|nachten|dagen)|insgesamt|in total|in totaal) /',
     ];
 
     /**
@@ -105,7 +114,7 @@ final class ExtractionReview
                     ExtractedPeriod::fromArray($period);
                     $periods[] = $period;
                 } catch (InvalidExtractionException) {
-                    $dropped[] = \is_string($period['label'] ?? null) && '' !== trim($period['label']) ? trim($period['label']) : 'une période';
+                    $dropped[] = \is_string($period['label'] ?? null) && '' !== trim($period['label']) ? trim($period['label']) : self::UNREAD['period'];
                 }
             }
             $data['periods'] = $periods;
@@ -118,7 +127,7 @@ final class ExtractionReview
                     ExtractedUnavailability::fromArray(\is_array($range) ? $range : []);
                     $ranges[] = $range;
                 } catch (InvalidExtractionException) {
-                    $dropped[] = 'des dates indisponibles';
+                    $dropped[] = self::UNREAD['dates'];
                 }
             }
             $data['unavailable'] = $ranges;
@@ -131,13 +140,15 @@ final class ExtractionReview
     {
         $words = AmenityEvidence::words($text);
         $amounts = self::amountWords($text);
+        $lines = self::amountWords($text, lineBreaks: true);
+        $saturdays = self::saturdayRentals($extraction->periods, $text);
         $periods = [];
-        foreach ($extraction->periods as $period) {
+        foreach ($extraction->periods as $i => $period) {
             $prices = array_values(array_filter(
                 array_map(static fn (ExtractedPrice $price): ExtractedPrice => self::checkedUnit($price, $words, $amounts), $period->prices),
-                static fn (ExtractedPrice $price): bool => !self::isOnlyFloorOrDiscount($price->amount, $amounts),
+                static fn (ExtractedPrice $price): bool => !self::isOnlyFloorOrDiscount($price->amount, $lines),
             ));
-            $period = new ExtractedPeriod($period->label, $period->start, $period->end, $prices, $period->minimumNights, $period->saturdayArrival);
+            $period = new ExtractedPeriod($period->label, $period->start, $period->end, $prices, $period->minimumNights, $period->saturdayArrival && $saturdays[$i]);
             // A label without a year takes the one the model read ("Disponibilités 2027 : juin").
             $year = (int) ($period->start ?? $period->end ?? $publishedAt)->format('Y');
             foreach (self::datedFromLabel($period, $year) as $dated) {
@@ -148,7 +159,7 @@ final class ExtractionReview
         return new ListingExtraction(
             array_map(self::wholeMonth(...), self::withoutDuplicates($periods, $amounts)),
             array_values(array_map(
-                static fn (ExtractedUnavailability $range): ExtractedUnavailability => new ExtractedUnavailability($range->start, self::monthEnd($range->end)),
+                static fn (ExtractedUnavailability $range): ExtractedUnavailability => new ExtractedUnavailability($range->start, self::monthEnd($range->end, $range->start)),
                 array_filter($extraction->unavailable, static fn (ExtractedUnavailability $range): bool => self::isWrittenDay($range->start, $text)),
             )),
             [], // the questions are the PHP's (ExtractionRules), asked after this review
@@ -161,23 +172,36 @@ final class ExtractionReview
      * "juillet et août" all end on 1 September. Owners and the model write it both ways; the one
      * night of difference is not worth a wrong reading (evaluation of 24/09: 6 failures out of 30
      * on this day alone).
+     *
+     * Not when the dates already make whole weeks: "du 17 au 31 juillet" leaves on the 31st.
      */
-    public static function monthEnd(\DateTimeImmutable $end): \DateTimeImmutable
+    public static function monthEnd(\DateTimeImmutable $end, ?\DateTimeImmutable $start = null): \DateTimeImmutable
     {
-        return $end->format('j') === $end->format('t') ? $end->modify('+1 day') : $end;
+        $wholeWeeks = null !== $start && $start < $end && '1' !== $start->format('j') && 0 === (int) $start->diff($end)->days % 7;
+
+        return !$wholeWeeks && $end->format('j') === $end->format('t') ? $end->modify('+1 day') : $end;
     }
 
     public static function wholeMonth(ExtractedPeriod $period): ExtractedPeriod
     {
         return null === $period->end ? $period : new ExtractedPeriod(
-            $period->label, $period->start, self::monthEnd($period->end), $period->prices, $period->minimumNights, $period->saturdayArrival,
+            $period->label, $period->start, self::monthEnd($period->end, $period->start), $period->prices, $period->minimumNights, $period->saturdayArrival,
         );
     }
 
+    /** Words that may stand between two days of the same month: "du 3 au 10 et du 17 au 24 juillet". */
+    private const array BETWEEN_DAYS = [
+        'a', 'au', 'et', 'ou', 'puis', 'du', 'de', 'le', 'les', 'inclus',
+        'to', 'till', 'until', 'and', 'of', 'the', 'from', 'bis', 'und', 'vom', 'der', 'den', 'tot', 'en', 'van', 't', 'm',
+        'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche', 'sam', 'dim',
+        'saturday', 'sunday', 'samstag', 'sonntag', 'zaterdag', 'zondag',
+    ];
+
     /**
-     * The first day of a taken range must be written: "18/07", "18 juillet", or the month itself
-     * for the 1st ("juillet complet"). The model sometimes makes one up for "pas de dispo
-     * jusqu'au 22 août" or "libre à partir du 21 août" (24/09: from 1 January). Dropped then.
+     * The first day of a taken range must be written: "18/07", "18 juillet", "du 18 au 25 juillet"
+     * (the month only comes with the last day), or the month itself for the 1st ("juillet
+     * complet"). The model sometimes makes one up for "pas de dispo jusqu'au 22 août" or "libre à
+     * partir du 21 août" (24/09: from 1 January). Dropped then, and the owner is told.
      */
     private static function isWrittenDay(\DateTimeImmutable $day, string $text): bool
     {
@@ -185,10 +209,80 @@ final class ExtractionReview
         $d = (int) $day->format('j');
         $m = (int) $day->format('n');
         $names = implode('|', MonthLabel::namesOf($m));
+        $ordinal = '(?:er|e|st|nd|rd|th)?';
+        $sameMonth = self::sameMonth($ordinal);
 
-        return 1 === preg_match(\sprintf('~(?<!\\d)0?%d\\s*[/.-]\\s*0?%d(?!\\d)~', $d, $m), $words)
-            || 1 === preg_match(\sprintf('~(?<!\\d)0?%d(?:er)?\\s+(?:%s)\\b~', $d, $names), $words)
-            || (1 === $d && 1 === preg_match(\sprintf('~\\b(?:%s)\\b~', $names), $words));
+        return 1 === preg_match(\sprintf('~(?<!\d)0?%d\s*[/.-]\s*0?%d(?!\d)~', $d, $m), $words)
+            || 1 === preg_match(\sprintf('~(?<!\d)0?%d(?!\d)%s(?![a-z])%s\b(?:%s)\b~', $d, $ordinal, $sameMonth, $names), $words)
+            || 1 === preg_match(\sprintf('~(?<!\d)0?%d(?!\d)%s(?![a-z])%s(?<!\d)\d{1,2}\s*[/.]\s*0?%d(?!\d)~', $d, $ordinal, $sameMonth, $m), $words)
+            || 1 === preg_match(\sprintf('~\b(?:%s)\s+(?:the\s+)?0?%d(?!\d)~', $names, $d), $words)
+            || (1 === $d && 1 === preg_match(\sprintf('~\b(?:%s)\b~', $names), $words));
+    }
+
+    /** What may stand between a day and the month it shares with the next days (regular expression). */
+    public static function sameMonth(string $ordinal): string
+    {
+        return \sprintf('(?:[^a-z\d\n]|(?:%s)(?![a-z])|\d{1,2}(?!\d)%s(?![a-z]))*', implode('|', self::BETWEEN_DAYS), $ordinal);
+    }
+
+    private const string SATURDAY = '/ (?:samedis?|sam|samstags?|sonnabends?|saturdays?|zaterdags?) /';
+
+    /**
+     * Which periods "du samedi au samedi" is about. Written in the sentence of a price ("du 10
+     * juillet au 21 août : 980 € la semaine, du samedi au samedi"), it is about that price; next to
+     * months ("en juillet août, du samedi au samedi"), about those months; on its own, about
+     * the whole listing; nowhere, about nothing.
+     *
+     * @param list<ExtractedPeriod> $periods
+     *
+     * @return list<bool>
+     */
+    private static function saturdayRentals(array $periods, string $text): array
+    {
+        $all = array_map(static fn (): bool => true, $periods);
+        $bound = array_map(static fn (): bool => false, $periods);
+
+        foreach ((array) preg_split('/[\n!?;]|\.(?=\s)/', MonthLabel::fold($text)) as $sentence) {
+            $words = self::amountWords((string) $sentence);
+            if (1 !== preg_match(self::SATURDAY, $words)) {
+                continue;
+            }
+            // "du samedi au samedi, sauf en juin", a deposit next to it: too subtle, the model's word.
+            $subtle = 1 === preg_match('/ (?:sauf|hormis|hors(?! saison)|except|ausser|behalve) /', $words);
+            $deposit = 1 === preg_match('/ (?:caution|acompte|arrhes|menage|deposit|cleaning|kaution|endreinigung|borg|schoonmaak) /', $words);
+
+            $named = $deposit ? [] : array_filter($periods, static fn (ExtractedPeriod $period): bool => [] !== array_filter(
+                $period->prices,
+                static fn (ExtractedPrice $price): bool => str_contains($words, ' '.$price->amount.' '),
+            ));
+            if ([] === $named) {
+                $named = array_filter($periods, static fn (ExtractedPeriod $period): bool => self::isInMonthsOf($period, $words));
+            }
+            if ($subtle || [] === $named) {
+                return $all;
+            }
+            foreach (array_keys($named) as $i) {
+                $bound[$i] = true;
+            }
+        }
+
+        return array_values($bound);
+    }
+
+    /** Does the period share a day with a month named in the sentence? */
+    private static function isInMonthsOf(ExtractedPeriod $period, string $words): bool
+    {
+        if (null === $period->start || null === $period->end) {
+            return false;
+        }
+        $last = $period->end->modify('-1 day');
+        for ($month = $period->start->modify('first day of this month'); $month <= $last; $month = $month->modify('+1 month')) {
+            if (1 === preg_match('/ (?:'.implode('|', MonthLabel::namesOf((int) $month->format('n'))).') /', $words)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -255,7 +349,7 @@ final class ExtractionReview
             if ([] === $period->prices || isset($seen[$period->key()]) || (!$dated($period) && $priceFieldOnly)) {
                 continue;
             }
-            foreach ($periods as $j => $other) {
+            foreach (self::isSeasonOfItsOwn($period, $periods, $amounts) ? [] : $periods as $j => $other) {
                 if ($i !== $j && !$dated($period) && $dated($other)
                     && ($prices($period) === $prices($other) || ($unitless($period) && $amountsOf($period) === $amountsOf($other)))) {
                     continue 2;
@@ -269,6 +363,29 @@ final class ExtractionReview
     }
 
     /**
+     * "Printemps 450 € … Septembre 450 €": the same price written twice, for two seasons. Not a
+     * repeat then, unlike the title of the listing or the "Prix :" field of the site.
+     *
+     * @param list<ExtractedPeriod> $periods
+     */
+    private static function isSeasonOfItsOwn(ExtractedPeriod $period, array $periods, string $amounts): bool
+    {
+        $label = AmenityEvidence::words($period->label);
+        if (1 !== preg_match('/ (?:\w*(?:saison|season|seizoen)|printemps|ete|automne|hiver|vacances|paques|spring|summer|autumn|winter|easter|fruhling|sommer|herbst|ostern|lente|zomer|herfst|pasen) /', $label)) {
+            return false;
+        }
+
+        foreach ($period->prices as $price) {
+            $same = array_filter($periods, static fn (ExtractedPeriod $other): bool => [] !== array_filter($other->prices, static fn (ExtractedPrice $p): bool => $p->amount === $price->amount));
+            if (preg_match_all('/(?<!prix )(?<= )'.$price->amount.'(?= )/', $amounts) < \count($same)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Words just after an amount that make it a conditional price, not a rate: "400 € si 2
      * semaines", "850 € à partir de 15 jours", "au-delà de 3 semaines". Not "à partir du 15
      * juin" (a date: the rate starts then) nor "pour 2 semaines" (a stay price).
@@ -276,17 +393,21 @@ final class ExtractionReview
     private const string CONDITIONAL_AFTER = '/^ (?:(?:euros?|eur) )?(?:si \\d|a partir de \\d+ (?:jours?|nuits?|semaines?)|au dela d)/';
 
     /** Words just before an amount that make it a floor or a discount, not a rate. */
-    private const string FLOOR_OR_DISCOUNT = '/(?:\\ba partir de(?: \\w+)?|\\bdes(?: \\w+)?|\\b(?:degressi\\w*|remises?|reductions?)(?: \\w+){0,5})$/';
+    private const string FLOOR_OR_DISCOUNT = '/(?:\\b(?:ab|from|vanaf)|\\ba partir de(?: \\w+)?|\\bdes(?: \\w+)?|\\b(?:degressi\\w*|remises?|reductions?)(?: \\w+){0,5})$/';
+
+    /** "de 350 € à 600 €", "entre 350 et 600": two bounds, no rate. "%1$s" is either of them. */
+    private const string SPREAD = '/ (?:de|entre|from|between|von|zwischen|van|tussen) (?:(%1$s) (?:euros? |eur )?(?:a|et|to|and|bis|und|tot|en) \d{2,4}|\d{2,4} (?:euros? |eur )?(?:a|et|to|and|bis|und|tot|en) (%1$s))(?= )/';
 
     /**
-     * The text for amounts: lower case, no accents, "2 950" and "1.000" glued back together.
+     * The text for amounts: lower case, no accents, "2 950" and "1.000" glued back together. With
+     * "|" between lines when a word must not reach the next one ("prix dégressifs : ⏎ 600 €").
      */
-    private static function amountWords(string $text): string
+    private static function amountWords(string $text, bool $lineBreaks = false): string
     {
         // Not after a date: "11/07 700 €" is the 11th of July, then 700 €.
         $text = (string) preg_replace('/(?<![\d\/])(\d{1,3})[ .\x{202F}\x{A0}](\d{3})\b/u', '$1$2', MonthLabel::fold($text));
 
-        return ' '.trim((string) preg_replace('/[^a-z0-9]+/', ' ', $text)).' ';
+        return ' '.trim((string) preg_replace('/[^a-z0-9|]+/', ' ', str_replace(['|', "\n"], [' ', $lineBreaks ? ' | ' : ' '], $text))).' ';
     }
 
     /**
@@ -295,6 +416,8 @@ final class ExtractionReview
      */
     private static function isOnlyFloorOrDiscount(int $amount, string $amounts): bool
     {
+        preg_match_all(\sprintf(self::SPREAD, $amount), $amounts, $spreads, \PREG_OFFSET_CAPTURE);
+        $bounds = array_column([...$spreads[1], ...$spreads[2]], 1);
         $marked = false;
         preg_match_all('/(?<= )'.$amount.'(?= )/', $amounts, $found, \PREG_OFFSET_CAPTURE);
 
@@ -302,12 +425,13 @@ final class ExtractionReview
             $before = implode(' ', \array_slice(explode(' ', trim(substr($amounts, 0, $offset))), -6));
             $rest = substr($amounts, $offset + \strlen((string) $amount));
             $after = strtok($rest, ' ');
-            if (1 === preg_match(self::FLOOR_OR_DISCOUNT, $before)
+            if (\in_array($offset, $bounds, true)
+                || 1 === preg_match(self::FLOOR_OR_DISCOUNT, $before)
                 || 1 === preg_match(self::CONDITIONAL_AFTER, $rest)
                 || self::isOtherBound(strrchr(' '.$before, ' '), $amount, lower: true)
                 || self::isOtherBound(false === $after ? '' : $after, $amount, lower: false)) {
                 $marked = true;
-            } elseif (!str_ends_with($before, 'prix')) {
+            } elseif (!str_ends_with(rtrim($before, ' |'), 'prix')) {
                 return false;
             }
         }
@@ -406,9 +530,9 @@ final class ExtractionReview
             }
         }
 
-        // Written without any doubt but forgotten by the model: ticked (AmenityEvidence::STRONG).
-        foreach (AmenityEvidence::STRONG as $amenity) {
-            if (!\in_array($amenity, $amenities, true) && AmenityEvidence::isWritten($amenity, $text)) {
+        // Written without any doubt but forgotten by the model: ticked.
+        foreach (AmenityEvidence::CERTAIN as $amenity) {
+            if (!\in_array($amenity, $amenities, true) && AmenityEvidence::isCertain($amenity, $text)) {
                 $amenities[] = $amenity;
             }
         }
@@ -418,32 +542,39 @@ final class ExtractionReview
         }
 
         return new ExtractedListing(
-            $listing->type, self::writtenCapacity($listing->capacity, $text), $listing->bedrooms, self::writtenSurface($listing->surface, $text), $listing->district,
+            $listing->type, self::writtenCapacity($listing->capacity, $text), $listing->bedrooms ?? self::writtenBedrooms($text), self::writtenSurface($listing->surface, $text), $listing->district,
             $amenities, $listing->petsPolicy, $listing->otherFeatures, $listing->rejected,
         );
     }
 
+    private const array OUTSIDE = [
+        'parcelle', 'parcelles', 'terrain', 'terrasse', 'terrasses', 'emplacement', 'jardin', 'deck', 'parking',
+        'terrace', 'plot', 'garden', 'grundstuck', 'garten', 'terras', 'perceel', 'tuin',
+    ];
+
     /**
      * The living area only: the number must be written with "m²" and not right after
      * "parcelle", "terrasse", "terrain"… ("parcelle privative de 100 m2" is not a surface).
+     * Forgotten by the model, it is read when a single one is written.
      */
     private static function writtenSurface(?int $surface, string $text): ?int
     {
-        if (null === $surface) {
-            return null;
-        }
-
         $words = self::amountWords($text);
-        preg_match_all('/(?<= )'.$surface.' (?:m ?2|m²|metres? carres?)(?= )/u', $words, $found, \PREG_OFFSET_CAPTURE);
+        preg_match_all('/(?<= )(\d{2,3}) ?(?:m ?2|metres? carres?|qm|quadratmeter|sq ?m|square met(?:re|er)s?|vierkante meter)(?= )/', $words, $found, \PREG_OFFSET_CAPTURE);
 
-        foreach ($found[0] as [, $offset]) {
+        $written = [];
+        foreach ($found[1] as [$number, $offset]) {
             $before = \array_slice(explode(' ', trim(substr($words, 0, $offset))), -5);
-            if ([] === array_intersect($before, ['parcelle', 'parcelles', 'terrain', 'terrasse', 'terrasses', 'emplacement', 'jardin', 'deck', 'parking'])) {
-                return $surface;
+            if ([] === array_intersect($before, self::OUTSIDE)) {
+                $written[] = (int) $number;
             }
         }
 
-        return null;
+        if (null === $surface) {
+            return 1 === \count($found[1]) && 1 === \count($written) && $written[0] >= 12 && $written[0] <= 150 ? $written[0] : null;
+        }
+
+        return \in_array($surface, $written, true) ? $surface : null;
     }
 
     /**
@@ -454,16 +585,42 @@ final class ExtractionReview
     {
         $words = self::amountWords($text);
         // On the folded text, not the amount words: "32 – 3 couchages" is 3, "4-6 personnes" a range.
-        preg_match_all('/(?<![\d.,])(?<!\d-)(?<!\d -)(?<!\d a )(?<!\d à )(\d{1,2}) ?(?:personnes?|pers\b|couchages?|places\b|voyageurs)/', MonthLabel::fold($text), $found);
+        preg_match_all('/(?<![\d.,])(?<!\d-)(?<!\d -)(?<!\d a )(?<!\d to )(?<!\d bis )(?<!\d tot )(\d{1,2}) ?(?:personnes?|personen|persons?|pers\b|people|guests?|gasten?\b|couchages?|schlafplatze|slaapplaatsen|places\b|voyageurs)/', MonthLabel::fold($text), $found);
         // "Nombre de couchages : 6", "Capacité : 7" (the order of the form fields of listing sites).
-        preg_match_all('/ (?:couchages?|capacite(?: d accueil)?) (\d{1,2})(?= )(?! (?:chambres?|lits?|m ?2|m²|adultes?|enfants?|pers\w*|bebes?))/', $words, $reversed);
+        preg_match_all('/ (?:couchages?|sleeps|capacite(?: d accueil)?) (\d{1,2})(?= )(?! (?:chambres?|lits?|m ?2|adultes?|enfants?|pers\w*|bebes?))/', $words, $reversed);
         // The label first only when no number comes before a noun: "6 couchages (3 adultes)" is 6.
         $written = array_values(array_unique(array_map(intval(...), [] !== $found[1] ? $found[1] : $reversed[1])));
 
         return match (true) {
             1 === \count($written) => $written[0],
             \in_array($capacity, $written, true) => $capacity,
+            // "6 couchages … une chambre (4 couchages)": the whole first, then its parts.
+            null === $capacity && \count($written) > 1 && $written[0] === max($written) => $written[0],
             default => null,
         };
+    }
+
+    /**
+     * Only when the model found none: "3 chambres" written before any other room, or the last one
+     * numbered ("chambre principale … deuxième chambre" is 2). Never an addition: "une chambre
+     * parentale et 2 chambres enfants" is left for the owner to fill.
+     */
+    private static function writtenBedrooms(string $text): ?int
+    {
+        $words = self::amountWords($text);
+        preg_match_all('/ (?:(\d) )?(?:chambres?|bedrooms?|schlafzimmer|slaapkamers?)(?= )(?! (?:d |pour )?(?:les )?(?:enfants?|invites?|amis|children|kinder\w*|for kids) )/', $words, $found);
+        // "3 chambres : 1 chambre …, 1 chambre …, 1 chambre …" adds up, "2 chambres et 1 chambre" does not.
+        $details = array_sum(array_map(intval(...), \array_slice($found[1], 1)));
+        if ((int) ($found[1][0] ?? 0) > 1 && \in_array($details, [0, (int) $found[1][0]], true)) {
+            return (int) $found[1][0];
+        }
+
+        foreach ([3 => 'troisieme|3e|3eme|third|dritte\w*|derde', 2 => 'deuxieme|seconde|2e|2eme|second|zweite\w*|tweede'] as $number => $ordinal) {
+            if (1 === preg_match('/ (?:'.$ordinal.') (?:chambre|bedroom|schlafzimmer|slaapkamer) /', $words)) {
+                return $number;
+            }
+        }
+
+        return null;
     }
 }

@@ -175,6 +175,8 @@ return [
     '« une période » n\'a pas pu être lu : vérifiez cette partie de votre annonce.' => 'Ein Zeitraum konnte nicht gelesen werden: Prüfen Sie diesen Teil Ihres Inserats.',
     '« des dates indisponibles » n\'a pas pu être lu : vérifiez cette partie de votre annonce.' => 'Nicht verfügbare Daten konnten nicht gelesen werden: Prüfen Sie diesen Teil Ihres Inserats.',
     '« %s » n\'a pas pu être lu : vérifiez cette partie de votre annonce.' => '„%s“ konnte nicht gelesen werden: Prüfen Sie diesen Teil Ihres Inserats.',
+    '« %s » : pas repris en entier. Ajoutez ce qui manque si besoin.' => '„%s“: nicht vollständig übernommen. Ergänzen Sie bei Bedarf, was fehlt.',
+    'Votre annonce est longue : la fin ne tient pas dans la description. Gardez-y l\'essentiel.' => 'Ihr Inserat ist lang: Das Ende passt nicht in die Beschreibung. Behalten Sie dort das Wesentliche.',
 
     // Inserat-Import: das geprüfte Ergebnis speichern
     'La lecture de votre annonce n\'est pas terminée.' => 'Das Einlesen Ihres Inserats ist noch nicht abgeschlossen.',

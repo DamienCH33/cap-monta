@@ -112,6 +112,15 @@ export class OwnerImport {
   readonly resortDistricts = computed(() =>
     this.districts().filter((district) => district.resort === this.listing()?.resort),
   );
+  /** Écrits dans l'annonce et toujours pas cochés : la liste se vide au fil des coches. */
+  readonly amenitiesToConfirm = computed(() => {
+    const ticked = this.listing()?.amenities ?? [];
+    const written = this.proposal()?.listing.amenitiesToConfirm ?? [];
+
+    return AMENITIES.filter(({ key }) => written.includes(key) && !ticked.includes(key)).map(
+      ({ label }) => label,
+    );
+  });
   readonly rateErrors = computed(() => rowErrors(this.violations(), 'periods', this.rates()));
   readonly rangeErrors = computed(() => rowErrors(this.violations(), 'unavailable', this.ranges()));
   readonly generalErrors = computed(() => otherErrors(this.violations()));

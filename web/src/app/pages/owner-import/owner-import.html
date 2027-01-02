@@ -357,9 +357,15 @@
                     }
                   </div>
                   @if (null === found.listing.petsPolicy) {
-                    <p class="import__muted" i18n="@@owner.import.pets-default">
-                      Votre annonce n'en parle pas : « sur demande » par défaut.
-                    </p>
+                    @if (found.listing.petsMentioned) {
+                      <p class="import__muted" i18n="@@owner.import.pets-to-confirm">
+                        Votre annonce en parle : vérifiez ce choix, « sur demande » par défaut.
+                      </p>
+                    } @else {
+                      <p class="import__muted" i18n="@@owner.import.pets-default">
+                        Votre annonce n'en parle pas : « sur demande » par défaut.
+                      </p>
+                    }
                   }
                 </fieldset>
 
@@ -381,6 +387,12 @@
                         </label>
                       }
                     </div>
+                  }
+                  @if (amenitiesToConfirm().length) {
+                    <p class="import__notice" i18n="@@owner.import.amenities-to-confirm">
+                      Aussi écrit dans votre annonce, à cocher si c'est dans le logement :
+                      {{ amenitiesToConfirm().join(' · ') }}
+                    </p>
                   }
                   @if (found.listing.otherFeatures.length) {
                     <p class="import__muted" i18n="@@owner.import.other-features">
@@ -405,7 +417,7 @@
 
             <section class="import__card" aria-labelledby="rates-title">
               <h2 id="rates-title" class="import__title">
-                <ng-container i18n="@@owner.import.rates-title">Vos tarifs</ng-container>
+                <ng-container i18n="@@owner.import.rates-title">Vos tarifs</ng-container>&ngsp;
                 <span class="import__muted" i18n="@@owner.import.rates-kept">{keptRates(), plural,
                   =0 {(0 gardé)}
                   =1 {(1 gardé)}

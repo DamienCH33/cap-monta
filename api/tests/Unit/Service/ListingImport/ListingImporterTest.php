@@ -124,6 +124,22 @@ final class ListingImporterTest extends TestCase
         self::assertContains('« hors juillet/août » n\'a pas pu être lu : vérifiez cette partie de votre annonce.', $extraction->questions);
     }
 
+    public function testATakenDateThatCannotBeCheckedIsNeverLostInSilence(): void
+    {
+        // "Libre à partir du 21 août": the model made up a start. Not kept, but the owner is told.
+        $platform = new InMemoryPlatform((string) json_encode([
+            'periods' => [['label' => 'août', 'start' => null, 'end' => null, 'prices' => [['amount' => 900, 'unit' => 'week']], 'minimumNights' => null, 'saturdayArrival' => false]],
+            'unavailable' => [['start' => '2026-01-01', 'end' => '2026-08-21']],
+            'listing' => null,
+        ]));
+
+        $extraction = $this->importer($platform)->import('Août : 900 € la semaine. Libre à partir du 21 août.', new \DateTimeImmutable('2026-05-10'), [])->extraction;
+
+        self::assertNotNull($extraction);
+        self::assertSame([], $extraction->unavailable);
+        self::assertSame(['« des dates indisponibles » n\'a pas pu être lu : vérifiez cette partie de votre annonce.'], $extraction->questions);
+    }
+
     private function importer(InMemoryPlatform $platform): ListingImporter
     {
         return new ListingImporter($platform, new ContactDetector(), new NullLogger(), self::PROMPT);

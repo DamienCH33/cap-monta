@@ -12,14 +12,20 @@ use App\Service\Pricing\RateRules;
  * rows the rates and calendar screens understand — cents, both bounds, one weekly and one nightly
  * price — with a flag wherever the owner has something to decide.
  *
- * Nothing is guessed here either: a price without a unit is proposed as weekly (the CHM habit)
- * but flagged, a stay price is converted only when its dates are known, a row without dates or
- * already past is proposed unticked. The owner validates, the API checks again (ImportApplier).
+ * Nothing is guessed here either: a price without a unit is proposed as weekly (the CHM habit),
+ * or nightly when it is too low for a week, but flagged; a stay price is converted only when its
+ * dates are known; a row without dates or already past is proposed unticked. The owner validates,
+ * the API checks again (ImportApplier).
  */
 final class ImportProposal
 {
     /** The calendar goes 18 months ahead (OwnerCalendarController). */
     public const string CALENDAR_HORIZON = '+18 months';
+
+    private const int MAX_DESCRIPTION = 5000;
+
+    /** In cents. Nobody lets a home for 65 € a week here: without a unit, it is the night. */
+    private const int LOWEST_WEEK = 15000;
 
     /**
      * @param array<string, array{resort: string, slug: string}> $districts known districts by name
@@ -33,7 +39,7 @@ final class ImportProposal
             'listing' => self::listing($extraction->listing ?? new ExtractedListing(), $contacts, $text, $districts),
             'periods' => array_map(static fn (ExtractedPeriod $period): array => self::period($period, $today), $extraction->periods),
             'unavailable' => self::unavailable($extraction->unavailable, $today),
-            'questions' => $extraction->questions,
+            'questions' => [...$extraction->questions, ...self::tooLong($text, $contacts), ...LeftOut::questions($text, $extraction, $today)],
             'contacts' => $contacts,
         ];
     }
@@ -46,7 +52,7 @@ final class ImportProposal
      */
     private static function listing(ExtractedListing $listing, array $contacts, string $text, array $districts): array
     {
-        $district = null === $listing->district ? null : ($districts[$listing->district] ?? null);
+        $district = $districts[$listing->district ?? self::districtIn($text, array_keys($districts)) ?? ''] ?? null;
         $resort = self::resortIn($text);
         // A CHM district in a text that only names Euronat ("Polynésie" exists in both): the
         // text wins, the district is dropped rather than moving the listing to the wrong resort.
@@ -62,10 +68,39 @@ final class ImportProposal
             'surface' => $listing->surface,
             'district' => $district['slug'] ?? null,
             'amenities' => array_map(static fn ($amenity): string => $amenity->value, $listing->amenities),
+            'amenitiesToConfirm' => array_map(static fn ($amenity): string => $amenity->value, LeftOut::amenities($text, $listing->amenities)),
             'petsPolicy' => $listing->petsPolicy?->value,
+            'petsMentioned' => LeftOut::mentionsPets($text),
             'otherFeatures' => self::otherFeatures($listing),
             'description' => self::description($text, $contacts),
         ];
+    }
+
+    /**
+     * Forgotten by the model, but written as one: "quartier Europa", "secteur Médoc". The name
+     * alone is not enough ("sous les pins", "bord de l'Atlantique"), nor are two of them.
+     *
+     * @param list<string> $districts
+     */
+    private static function districtIn(string $text, array $districts): ?string
+    {
+        $words = AmenityEvidence::words($text);
+        $named = array_values(array_filter($districts, static fn (string $name): bool => 1 === preg_match(
+            '/ (?:quartier|secteur|cite|village|sektor|sector|district|wijk) (?:(?:de|du|des|d|la|le|les|l) )*'.implode('s? ', explode(' ', rtrim(trim(AmenityEvidence::words($name)), 's'))).'s? /',
+            $words,
+        )));
+
+        return 1 === \count($named) ? $named[0] : null;
+    }
+
+    /**
+     * @param list<string> $contacts
+     *
+     * @return list<string>
+     */
+    private static function tooLong(string $text, array $contacts): array
+    {
+        return mb_strlen(self::cleaned($text, $contacts)) <= self::MAX_DESCRIPTION ? [] : ['Votre annonce est longue : la fin ne tient pas dans la description. Gardez-y l\'essentiel.'];
     }
 
     /**
@@ -105,18 +140,25 @@ final class ImportProposal
     }
 
     /**
-     * The owner's own words as the description, without his phone and email: on Cap Monta they
+     * The owner's own words as the description, without his phone and email (ContactRemoval): on Cap Monta they
      * are given to the traveller only once a request is accepted (ADR 013).
      *
      * @param list<string> $contacts
      */
     public static function description(string $text, array $contacts): string
     {
-        $text = str_replace($contacts, '', $text);
-        $text = (string) preg_replace('/[ \t]{2,}/', ' ', $text);
-        $text = (string) preg_replace('/\n{3,}/', "\n\n", $text);
+        return mb_substr(self::cleaned($text, $contacts), 0, self::MAX_DESCRIPTION);
+    }
 
-        return mb_substr(trim($text), 0, 5000);
+    /**
+     * @param list<string> $contacts
+     */
+    private static function cleaned(string $text, array $contacts): string
+    {
+        $text = ContactRemoval::from($text, $contacts);
+        $text = (string) preg_replace('/[ \t]{2,}/', ' ', $text);
+
+        return trim((string) preg_replace('/\n{3,}/', "\n\n", $text));
     }
 
     /**
@@ -143,7 +185,7 @@ final class ImportProposal
         }
 
         // No unit written: proposed as the week, the CHM habit, and flagged for the owner.
-        if (null !== $unknown && null === $weekly) {
+        if (null !== $unknown && null === $weekly && $unknown >= self::LOWEST_WEEK) {
             $weekly = $unknown;
             $unitToConfirm = true;
         } elseif (null !== $unknown && null === $nightly) {

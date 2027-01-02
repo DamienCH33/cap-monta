@@ -43,7 +43,10 @@ export interface ProposalListing {
   surface: number | null;
   district: string | null;
   amenities: string[];
+  /** Écrits dans l'annonce mais pas cochés : au propriétaire de dire. */
+  amenitiesToConfirm: string[];
   petsPolicy: string | null;
+  petsMentioned: boolean;
   otherFeatures: string[];
   description: string;
 }
