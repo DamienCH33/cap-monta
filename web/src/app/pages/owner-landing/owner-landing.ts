@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { map } from 'rxjs';
+import { map, tap } from 'rxjs';
 
 import { referrerFromQuery } from '../../core/models/referral';
+import { ReferralMemory } from '../../core/services/referral-memory';
 import { SeoService } from '../../core/services/seo';
 
 @Component({
@@ -13,10 +14,20 @@ import { SeoService } from '../../core/services/seo';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OwnerLanding {
-  /** Venu par le lien d'un autre propriétaire : le code suit jusqu'à l'inscription. */
-  readonly referrer = toSignal(inject(ActivatedRoute).queryParamMap.pipe(map(referrerFromQuery)), {
-    initialValue: null,
-  });
+  private readonly referral = inject(ReferralMemory);
+
+  /** Venu par le lien d'un autre propriétaire : le code suit jusqu'à l'inscription, même plus tard. */
+  readonly referrer = toSignal(
+    inject(ActivatedRoute).queryParamMap.pipe(
+      map(referrerFromQuery),
+      tap((code) => {
+        if (code) {
+          this.referral.remember(code);
+        }
+      }),
+    ),
+    { initialValue: null },
+  );
 
   constructor() {
     const seo = inject(SeoService);

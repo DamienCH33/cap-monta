@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { referrerFromQuery } from '../../core/models/referral';
 import { AuthService } from '../../core/services/auth';
+import { ReferralMemory } from '../../core/services/referral-memory';
 import { SeoService } from '../../core/services/seo';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -16,7 +17,11 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 export class Register {
   private readonly auth = inject(AuthService);
 
-  readonly referrer = referrerFromQuery(inject(ActivatedRoute).snapshot.queryParamMap);
+  private readonly referral = inject(ReferralMemory);
+
+  private readonly invited = referrerFromQuery(inject(ActivatedRoute).snapshot.queryParamMap);
+  /** Le code du lien, ou celui d'un lien ouvert ces 30 derniers jours. */
+  readonly referrer = this.invited ?? this.referral.recall();
 
   readonly form = inject(FormBuilder).nonNullable.group({
     displayName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
@@ -47,6 +52,11 @@ export class Register {
   readonly submitted = signal(false);
 
   constructor() {
+    // Seulement depuis le lien : revenir sur la page ne prolonge pas les 30 jours.
+    if (this.invited) {
+      this.referral.remember(this.invited);
+    }
+
     inject(SeoService).apply({
       title: $localize`:@@owner.entry.register-title:Créer un compte propriétaire`,
       description: $localize`:@@owner.entry.seo-register-description:Publiez gratuitement votre logement au CHM Montalivet ou à Euronat.`,
@@ -74,6 +84,7 @@ export class Register {
         next: () => {
           this.submitting.set(false);
           this.sent.set(true);
+          this.referral.forget();
         },
         error: (error: HttpErrorResponse) => {
           this.submitting.set(false);
