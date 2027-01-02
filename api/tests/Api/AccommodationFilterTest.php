@@ -90,9 +90,9 @@ final class AccommodationFilterTest extends ApiTestCase
         $this->weeklyRate($home, 80000, '2027-07-31', '2027-08-28', 7);
 
         [$priced, $unpriced] = $this->search('arrival=2027-08-07&departure=2027-08-14');
-        self::assertSame(['nights' => 7, 'price' => 80000, 'minimumNights' => 7], $priced['stay']);
-        self::assertSame(40000, $priced['priceFrom']);
-        self::assertSame(['nights' => 7, 'price' => null, 'minimumNights' => 1], $unpriced['stay']);
+        self::assertSame(['nights' => 7, 'price' => 80000, 'minimumNights' => 7], $priced['stay'] ?? null);
+        self::assertSame(40000, $priced['priceFrom'] ?? null);
+        self::assertSame(['nights' => 7, 'price' => null, 'minimumNights' => 1], $unpriced['stay'] ?? null);
 
         // Dates only partly covered by a rate: no price rather than a wrong one.
         self::assertNull($this->search('arrival=2027-08-21&departure=2027-09-04')[0]['stay']['price'] ?? null);
