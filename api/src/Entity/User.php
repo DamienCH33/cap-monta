@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Doctrine\EncryptedTextType;
 use App\Enum\HeardFrom;
 use App\Repository\UserRepository;
 use Doctrine\DBAL\Types\Types;
@@ -30,7 +31,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 80)]
     private string $displayName;
 
-    #[ORM\Column(length: 30, nullable: true)]
+    /** Given only to the guest whose request he accepts. */
+    #[ORM\Column(type: EncryptedTextType::NAME, nullable: true)]
     private ?string $phone = null;
 
     /** Langue du site à l'inscription, puis à chaque connexion : celle des emails qu'il reçoit. */

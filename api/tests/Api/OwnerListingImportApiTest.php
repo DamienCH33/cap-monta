@@ -99,7 +99,8 @@ final class OwnerListingImportApiTest extends WebTestCase
         $read = $this->json();
         self::assertSame('done', $read['status']);
         self::assertSame(450, $read['result']['periods'][0]['prices'][0]['amount']);
-        self::assertSame(['06 11 22 33 44'], $read['result']['contacts']);
+        self::assertSame(['06 11 22 33 44'], $read['proposal']['contacts']);
+        self::assertArrayNotHasKey('contacts', $read['result']);
         self::assertNull($read['message']);
     }
 

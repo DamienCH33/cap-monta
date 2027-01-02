@@ -160,7 +160,7 @@ final readonly class ModerationMailer
         $locale = $accommodation->getOwner()->getLocale();
         $site = $this->frontUrl.Locales::pathPrefix($locale);
         $removed = $this->t("Votre annonce %title% a été retirée du site à la suite d'un\nsignalement.", $locale, ['%title%' => $accommodation->title($locale)]);
-        $next = $this->t("Elle n'est pas supprimée : corrigez-la puis republiez-la depuis votre espace, ou\nrépondez à ce message si vous pensez qu'il s'agit d'une erreur.", $locale);
+        $next = $this->t("Elle n'est pas supprimée : corrigez-la dans votre espace, puis répondez à ce message\npour qu'elle soit remise en ligne. Répondez aussi s'il s'agit d'une erreur.", $locale);
 
         $this->mailer->send($this->composer->compose(
             $accommodation->getOwner()->getEmail(),
@@ -179,7 +179,7 @@ final readonly class ModerationMailer
                 Cap Monta
                 TXT,
             $locale,
-        ));
+        )->replyTo(MailComposer::CONTACT));
     }
 
     /**

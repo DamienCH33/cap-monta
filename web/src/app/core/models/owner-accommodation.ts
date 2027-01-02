@@ -2,7 +2,7 @@ import { kindLabel, PetsPolicy } from './accommodation';
 import { StayTerms } from './stay-terms';
 
 /** Un logement vu par son propriétaire, dans son espace : tous les statuts. */
-export type AccommodationStatus = 'draft' | 'published' | 'archived';
+export type AccommodationStatus = 'draft' | 'published' | 'archived' | 'suspended';
 
 export interface OwnerAccommodation {
   slug: string;
@@ -141,6 +141,7 @@ const STATUS_LABELS: Record<AccommodationStatus, string> = {
   draft: $localize`:@@owner.common.status-draft:Brouillon`,
   published: $localize`:@@owner.common.status-published:En ligne`,
   archived: $localize`:@@owner.common.status-archived:Retiré du site`,
+  suspended: $localize`:@@owner.common.status-suspended:Retiré par Cap Monta`,
 };
 
 export function statusLabel(status: AccommodationStatus): string {
@@ -152,6 +153,7 @@ export const STATUS_PARAMS: Record<AccommodationStatus, string> = {
   published: 'en-ligne',
   draft: 'brouillons',
   archived: 'retires',
+  suspended: 'a-corriger',
 };
 
 export function statusFromParam(value: string | null): AccommodationStatus | null {
@@ -184,7 +186,7 @@ export function summarize(list: OwnerAccommodation[]): string {
         : $localize`:@@owner.common.drafts.one:${drafts}:count: brouillon`,
     );
   }
-  const retired = count('archived');
+  const retired = count('archived') + count('suspended');
   if (retired) {
     parts.push(
       retired > 1

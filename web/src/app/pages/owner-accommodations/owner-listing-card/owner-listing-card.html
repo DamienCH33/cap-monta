@@ -65,6 +65,15 @@
         }
       </button>
     }
+    @case ('suspended') {
+      <a
+        class="card__button"
+        [routerLink]="['/mon-espace/logements', listing.slug, 'modifier']"
+        i18n="@@owner.listings.fix"
+      >
+        Corriger l'annonce
+      </a>
+    }
     @case ('published') {
       <a
         class="card__button"

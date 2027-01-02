@@ -583,6 +583,49 @@ final class OwnerAccommodationApiTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
+    public function testAListingTakenDownByTheEditorCannotBePutBackByItsOwner(): void
+    {
+        $alice = $this->createOwner('alice@example.com');
+        $this->createAccommodation('alice-home', $alice, published: true)->suspend();
+        $this->em->flush();
+        $this->client->loginUser($alice, 'main');
+
+        foreach (['publish', 'archive', 'publish'] as $action) {
+            $this->transition('alice-home', $action);
+        }
+
+        self::assertResponseStatusCodeSame(409);
+        self::assertStringContainsString('retirée par Cap Monta', $this->json()['detail']);
+        $this->client->request('GET', '/api/owner/accommodations/alice-home');
+        self::assertSame('suspended', $this->json()['status']);
+        $this->client->request('GET', '/api/accommodations/alice-home');
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testAnOwnerKeepsTenDraftsAtMost(): void
+    {
+        $alice = $this->createOwner('alice@example.com');
+        $this->createAccommodation('alice-online', $alice, published: true);
+        for ($i = 1; $i < 10; ++$i) {
+            $this->createAccommodation('alice-draft-'.$i, $alice, published: false);
+        }
+        $this->em->flush();
+        $this->client->loginUser($alice, 'main');
+
+        $this->post(self::VALID_PAYLOAD);
+        self::assertResponseStatusCodeSame(201);
+
+        $this->post(self::VALID_PAYLOAD);
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('10 brouillons', $this->json()['detail']);
+
+        // Finishing one makes room for another.
+        $this->transition('alice-draft-1', 'publish');
+        self::assertResponseIsSuccessful();
+        $this->post(self::VALID_PAYLOAD);
+        self::assertResponseStatusCodeSame(201);
+    }
+
     public function testSomeoneElsesAccommodationCannotBePublished(): void
     {
         $alice = $this->createOwner('alice@example.com');

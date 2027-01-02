@@ -93,6 +93,8 @@ return [
     'Choisissez le quartier du logement.' => 'Choose the home\'s district.',
     'Ajoutez au moins une photo.' => 'Add at least one photo.',
     'Ajoutez au moins un tarif à venir, sur la page Tarifs du logement.' => 'Add at least one upcoming rate, on the listing’s Rates page.',
+    'Cette annonce a été retirée par Cap Monta : corrigez-la, puis répondez à l\'email reçu pour qu\'elle soit remise en ligne.' => 'This listing was taken down by Cap Monta: correct it, then reply to the email you received so that it can go back online.',
+    'Vous avez déjà %d brouillons : terminez-en un avant d\'en commencer un autre.' => 'You already have %d drafts: finish one before starting another.',
     'Un brouillon n\'a jamais été en ligne : il n\'y a rien à retirer du site.' => 'A draft has never been online: there is nothing to remove from the site.',
     'Un logement publié doit garder une description d\'au moins %d caractères.' => 'A published home must keep a description of at least %d characters.',
     'Un logement publié au CHM doit garder son quartier.' => 'A home published at the CHM must keep its district.',

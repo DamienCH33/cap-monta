@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Doctrine\EncryptedTextType;
 use App\Enum\ListingImportFailure;
 use App\Enum\ListingImportStatus;
 use App\Repository\ListingImportRepository;
@@ -32,7 +33,8 @@ class ListingImport
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private User $owner;
 
-    #[ORM\Column(type: Types::TEXT)]
+    /** Encrypted: an ad pasted from elsewhere often carries a phone number. */
+    #[ORM\Column(type: EncryptedTextType::NAME)]
     private string $sourceText;
 
     /** SHA-256 of the normalized text: the same listing pasted twice is read once. */
@@ -51,7 +53,7 @@ class ListingImport
     #[ORM\Column(length: 80, nullable: true)]
     private ?string $model = null;
 
-    /** @var array<string, mixed>|null ListingExtraction::toArray() plus the contacts found */
+    /** @var array<string, mixed>|null ListingExtraction::toArray(), without the contacts found in the text */
     #[ORM\Column(type: Types::JSON, nullable: true)]
     private ?array $result = null;
 

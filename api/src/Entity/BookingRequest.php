@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Doctrine\EncryptedTextType;
 use App\Enum\BookingRequestStatus;
 use App\Repository\BookingRequestRepository;
 use App\ValueObject\DateRange;
@@ -75,10 +76,10 @@ class BookingRequest
     #[ORM\Column(length: 255)]
     private string $guestEmail;
 
-    #[ORM\Column(length: 30, nullable: true)]
+    #[ORM\Column(type: EncryptedTextType::NAME, nullable: true)]
     private ?string $guestPhone = null;
 
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[ORM\Column(type: EncryptedTextType::NAME, nullable: true)]
     private ?string $message = null;
 
     #[ORM\Column(enumType: BookingRequestStatus::class)]
@@ -112,7 +113,7 @@ class BookingRequest
     private ?int $agreedPrice = null;
 
     /** What the owner wrote when answering, sent to the guest. */
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[ORM\Column(type: EncryptedTextType::NAME, nullable: true)]
     private ?string $ownerMessage = null;
 
     #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]

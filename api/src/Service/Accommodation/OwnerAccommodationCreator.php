@@ -7,9 +7,11 @@ namespace App\Service\Accommodation;
 use App\Dto\CreateAccommodationInput;
 use App\Entity\Accommodation;
 use App\Entity\User;
+use App\Enum\AccommodationStatus;
 use App\Enum\AccommodationType;
 use App\Enum\PetsPolicy;
 use App\Enum\Resort;
+use App\Repository\AccommodationRepository;
 use App\Repository\DistrictRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
@@ -20,8 +22,12 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
  */
 final readonly class OwnerAccommodationCreator
 {
+    /** Nobody prepares ten listings at once; a robot would prepare thousands. */
+    public const int MAX_DRAFTS = 10;
+
     public function __construct(
         private EntityManagerInterface $em,
+        private AccommodationRepository $accommodations,
         private DistrictRepository $districts,
         private AccommodationSlugger $slugger,
     ) {
@@ -32,6 +38,10 @@ final readonly class OwnerAccommodationCreator
      */
     public function create(User $owner, CreateAccommodationInput $data): Accommodation
     {
+        if ($this->accommodations->count(['owner' => $owner, 'status' => AccommodationStatus::Draft]) >= self::MAX_DRAFTS) {
+            throw new UnprocessableEntityHttpException(\sprintf('Vous avez déjà %d brouillons : terminez-en un avant d\'en commencer un autre.', self::MAX_DRAFTS));
+        }
+
         $resort = Resort::from((string) $data->resort);
         $type = AccommodationType::from((string) $data->type);
         $capacity = (int) $data->capacity;

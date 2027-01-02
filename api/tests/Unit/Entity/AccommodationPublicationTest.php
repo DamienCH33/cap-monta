@@ -90,6 +90,29 @@ final class AccommodationPublicationTest extends TestCase
         self::assertSame(AccommodationStatus::Published, $accommodation->getStatus());
     }
 
+    public function testASuspendedListingStaysOfflineUntilTheEditorLiftsIt(): void
+    {
+        $accommodation = $this->accommodation();
+        $accommodation->publish(hasUpcomingRate: true);
+        $accommodation->suspend();
+
+        // Archiving it must not be a way around the suspension.
+        $accommodation->archive();
+        self::assertSame(AccommodationStatus::Suspended, $accommodation->getStatus());
+
+        try {
+            $accommodation->publish(hasUpcomingRate: true);
+            self::fail('Publishing should have been refused.');
+        } catch (InvalidStatusTransitionException) {
+            self::assertFalse($accommodation->isPublished());
+        }
+
+        $accommodation->liftSuspension();
+        self::assertFalse($accommodation->isPublished(), 'the owner puts it back online himself');
+        $accommodation->publish(hasUpcomingRate: true);
+        self::assertTrue($accommodation->isPublished());
+    }
+
     public function testADraftCannotBeArchived(): void
     {
         $this->expectException(InvalidStatusTransitionException::class);

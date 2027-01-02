@@ -30,7 +30,7 @@ publique (`/confidentialite`) doit dire la même chose que ce registre.
 | Données | Nom, email, téléphone, message, dates, nombre de voyageurs (adultes, enfants, bébés, animaux : de simples nombres), prix estimé, langue de la page d'envoi (pour écrire au voyageur dans sa langue) |
 | Destinataires | Le propriétaire du logement (coordonnées seulement après acceptation) ; l'éditeur, par email à chaque demande et 6 h avant l'échéance si elle reste sans réponse, sans le nom, l'email, le téléphone ni le message du voyageur (logement, dates, nombre de voyageurs, prix), pour relancer le propriétaire ; Railway ; Brevo (courriels) |
 | Durée | 1 an après la fin du séjour ; 6 mois après l'envoi si refusée, expirée ou retirée. Ensuite anonymisée : nom, email, téléphone et message effacés, dates et montants gardés sans lien avec une personne (`app:privacy:purge`, toutes les heures) |
-| Sécurité | Lien de suivi par jeton aléatoire distinct de l'identifiant, stocké haché (SHA-256) : la base ne permet pas de reconstituer les liens ; limiteur de débit ; une demande identique ne peut être envoyée deux fois |
+| Sécurité | **Téléphone et messages chiffrés dans la base** (XChaCha20-Poly1305, clé hors de la base) ; lien de suivi par jeton aléatoire distinct de l'identifiant, stocké haché (SHA-256) : la base ne permet pas de reconstituer les liens ; limiteur de débit ; une demande identique ne peut être envoyée deux fois |
 
 ## 2. Comptes propriétaires et annonces
 
@@ -42,7 +42,7 @@ publique (`/confidentialite`) doit dire la même chose que ce registre.
 | Données | Email, mot de passe (haché), nom affiché, téléphone (facultatif), langue de la dernière connexion (pour les emails), réponse facultative à « Comment avez-vous connu Cap Monta ? » (un choix dans une liste, jamais de texte libre, compté pour savoir quel canal amène des propriétaires), date et version des CGU acceptées, date de l'accord facultatif pour l'usage des photos sur les réseaux sociaux (retirable dans « Mon profil »), dernière version des CGU annoncée par email, date du dernier rappel de calendrier et de son arrêt, parrainage (code d'invitation, propriétaire qui a invité, date de la première annonce, fin de la mise en avant sur l'accueil), logements (nom facultatif, type, quartier — jamais l'adresse postale —, description, photos, tarifs, calendrier) |
 | Destinataires | Public pour l'annonce (sans email ni téléphone) ; voyageur accepté pour le téléphone ; l'éditeur, par email à chaque mise en ligne d'une annonce (nom affiché, email, début de la description), pour la vérifier ; Railway ; Brevo |
 | Durée | Tant que le compte existe ; suppression immédiate et complète depuis « Mon profil » ; compte jamais confirmé supprimé au bout de 7 jours |
-| Sécurité | Mots de passe hachés ; connexion limitée en débit, temps de réponse identique que le compte existe ou non ; photos réencodées en WebP sous un nom aléatoire, sans métadonnées (GPS compris) ; téléphones et emails refusés dans les textes publics |
+| Sécurité | Mots de passe hachés ; **téléphone chiffré dans la base** ; connexion limitée en débit, temps de réponse identique que le compte existe ou non ; photos réencodées en WebP sous un nom aléatoire, sans métadonnées (GPS compris) ; téléphones et emails refusés dans les textes publics |
 
 ## 3. Assistant d'import d'annonce
 
@@ -54,7 +54,7 @@ publique (`/confidentialite`) doit dire la même chose que ce registre.
 | Données | Texte de l'annonce, téléphones et emails remplacés avant l'envoi à Mistral |
 | Destinataires | Mistral AI ; Railway |
 | Durée | 30 jours |
-| Sécurité | Relecture humaine obligatoire avant tout enregistrement ; plafonds (10 par propriétaire et par jour, 300 pour le site) |
+| Sécurité | **Texte collé chiffré dans la base** ; les contacts trouvés dedans ne sont pas enregistrés à part ; relecture humaine obligatoire avant tout enregistrement ; plafonds (10 par propriétaire et par jour, 300 pour le site) |
 
 ## 4. Signalements d'annonces
 
@@ -109,7 +109,7 @@ publique (`/confidentialite`) doit dire la même chose que ce registre.
 | Données | Copie complète de la base (toutes les données ci-dessus) |
 | Lieu | Ordinateur de l'éditeur, dossier `backups/` du dépôt (exclu de Git) |
 | Durée | Les 12 dernières sauvegardes hebdomadaires (environ 3 mois), les plus anciennes supprimées automatiquement par `make backup-prod` |
-| Sécurité | Transfert par `railway ssh`, jamais par Internet en clair ; **disque de l'ordinateur à chiffrer** ; ne jamais copier une sauvegarde ailleurs (clé USB, cloud) |
+| Sécurité | Transfert par `railway ssh`, jamais par Internet en clair ; fichiers **chiffrés** (gpg, AES-256) avec un mot de passe qui n'est écrit nulle part sur l'ordinateur ; ne jamais copier une sauvegarde ailleurs (clé USB, cloud) |
 
 ## Bilan hebdomadaire de l'éditeur
 

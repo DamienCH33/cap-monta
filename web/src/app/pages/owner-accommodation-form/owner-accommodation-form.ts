@@ -279,6 +279,7 @@ export class OwnerAccommodationForm {
   readonly primary = computed<{ intent: Intent; label: string } | null>(() => {
     switch (this.status()) {
       case 'published':
+      case 'suspended':
         return {
           intent: 'save',
           label: $localize`:@@owner.form.action.save-changes:Enregistrer les modifications`,
@@ -301,6 +302,7 @@ export class OwnerAccommodationForm {
   readonly secondary = computed<{ intent: Intent; label: string } | null>(() => {
     switch (this.status()) {
       case 'published':
+      case 'suspended':
         return null;
       case 'archived':
         return { intent: 'save', label: $localize`:@@owner.form.action.save:Enregistrer` };

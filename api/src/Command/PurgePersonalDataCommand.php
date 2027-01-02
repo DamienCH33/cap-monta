@@ -84,6 +84,11 @@ final readonly class PurgePersonalDataCommand
             ['since' => $ago($now, self::IMPORT_TEXT_RETENTION)],
         );
 
+        // Readings saved before 02/01/2027 repeat the phone numbers found in the text.
+        $this->db->executeStatement(
+            "UPDATE listing_import SET result = (result::jsonb - 'contacts')::json WHERE jsonb_exists(result::jsonb, 'contacts')",
+        );
+
         $reports = $this->db->executeStatement(
             'DELETE FROM listing_report WHERE created_at < :since',
             ['since' => $ago($now, self::REPORT_RETENTION)],

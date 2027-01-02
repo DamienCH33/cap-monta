@@ -64,7 +64,8 @@ final readonly class RunListingImportHandler
         $import->recordAttempt($result->model, $result->inputTokens, $result->outputTokens);
 
         if (null !== $result->extraction) {
-            $import->succeed([...$result->extraction->toArray(), 'contacts' => $result->contacts], $this->clock->now());
+            // Without the contacts: the phone of the owner has no reason to be stored a second time.
+            $import->succeed($result->extraction->toArray(), $this->clock->now());
             $this->em->flush();
 
             return;

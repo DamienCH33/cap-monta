@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\OwnerAccommodationResource;
 use App\Entity\Accommodation;
+use App\Enum\AccommodationStatus;
 use App\Exception\InvalidStatusTransitionException;
 use App\Exception\PublicationRefusedException;
 use App\Reference\TermsOfUse;
@@ -89,7 +90,7 @@ final readonly class ChangeAccommodationStatusProcessor implements ProcessorInte
         } catch (PublicationRefusedException $e) {
             throw new UnprocessableEntityHttpException($this->explain($e), $e);
         } catch (InvalidStatusTransitionException $e) {
-            throw new ConflictHttpException("Un brouillon n'a jamais été en ligne : il n'y a rien à retirer du site.", $e);
+            throw new ConflictHttpException(AccommodationStatus::Suspended === $accommodation->getStatus() ? "Cette annonce a été retirée par Cap Monta : corrigez-la, puis répondez à l'email reçu pour qu'elle soit remise en ligne." : "Un brouillon n'a jamais été en ligne : il n'y a rien à retirer du site.", $e);
         }
 
         $this->em->flush();

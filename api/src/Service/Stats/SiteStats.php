@@ -130,11 +130,11 @@ final readonly class SiteStats
     }
 
     /**
-     * @return array<string, int> status value => count (published, draft, archived)
+     * @return array<string, int> status value => count (published, draft, archived, suspended)
      */
     public function listingsByStatus(): array
     {
-        $counts = ['published' => 0, 'draft' => 0, 'archived' => 0];
+        $counts = ['published' => 0, 'draft' => 0, 'archived' => 0, 'suspended' => 0];
 
         foreach ($this->db->fetchAllKeyValue('SELECT status, count(*) FROM accommodation GROUP BY status') as $status => $count) {
             $counts[(string) $status] = (int) $count;

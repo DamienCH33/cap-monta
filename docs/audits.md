@@ -230,6 +230,6 @@ production (05/10) : à rejouer avec `charge-prod.sh` après déploiement.
 
 1. **Pagination en SQL** : utile vers 4 000 annonces.
 2. **Écart « adultes 13 ans et plus » / taxe de séjour à partir de 18 ans** : à trancher.
-3. **Statut « suspendu »** : une annonce retirée par l'éditeur peut être republiée tout de suite.
+3. ~~**Statut « suspendu »** : une annonce retirée par l'éditeur peut être republiée tout de suite.~~ Fait (décision 040).
 4. **Néerlandais** : le front tutoie (« je »), les emails vouvoient (« u ») : à harmoniser.
 5. **Hors code** : `composer audit` à vérifier sur la CI (Packagist inaccessible ici).

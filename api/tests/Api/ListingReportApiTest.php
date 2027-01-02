@@ -95,7 +95,7 @@ final class ListingReportApiTest extends WebTestCase
         $this->em->clear();
         $home = $this->em->getRepository(Accommodation::class)->findOneBy(['slug' => 'en-ligne']);
         self::assertInstanceOf(Accommodation::class, $home);
-        self::assertSame(AccommodationStatus::Archived, $home->getStatus());
+        self::assertSame(AccommodationStatus::Suspended, $home->getStatus());
         self::assertNotNull($this->em->getRepository(ListingReport::class)->findOneBy([])?->getHandledAt());
 
         $toOwner = array_values(array_filter(
@@ -105,6 +105,14 @@ final class ListingReportApiTest extends WebTestCase
         self::assertInstanceOf(Email::class, $toOwner);
         self::assertEmailAddressContains($toOwner, 'To', 'alice@example.com');
         self::assertEmailTextBodyContains($toOwner, 'photos d’un autre logement');
+        // « Répondez à ce message » : the sender is a no-reply address.
+        self::assertEmailAddressContains($toOwner, 'Reply-To', 'contact@damienchauveau-dev.fr');
+
+        // Only the editor gives the publish button back: the listing stays offline until then.
+        $tester->execute(['slug' => 'en-ligne', '--lift' => true]);
+        $tester->assertCommandIsSuccessful();
+        $this->em->clear();
+        self::assertSame(AccommodationStatus::Archived, $this->em->getRepository(Accommodation::class)->findOneBy(['slug' => 'en-ligne'])?->getStatus());
     }
 
     /**

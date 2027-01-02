@@ -18,6 +18,7 @@ const HINTS: Record<AccommodationStatus, string> = {
   draft: $localize`:@@owner.listings.hint-draft:Visible uniquement par vous. Publiez-le pour qu'il apparaisse dans les recherches.`,
   published: $localize`:@@owner.listings.hint-published:Visible par tous les visiteurs du site.`,
   archived: $localize`:@@owner.listings.hint-archived:Retiré du site. Son adresse et ses demandes passées sont conservées.`,
+  suspended: $localize`:@@owner.listings.hint-suspended:Retiré par Cap Monta : le motif est dans l'email que vous avez reçu. Corrigez l'annonce, puis répondez à cet email pour qu'elle soit remise en ligne.`,
 };
 
 /**

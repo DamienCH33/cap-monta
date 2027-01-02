@@ -55,6 +55,7 @@ Les valeurs `${{…}}` sont des références Railway : elles se mettent à jour 
 | `APP_ENV` | `prod` |
 | `APP_DEBUG` | `0` |
 | `APP_SECRET` | 32 caractères aléatoires, `openssl rand -hex 16`. **Jamais celui de dev** : il signe les liens de mot de passe et de vérification. |
+| `DATA_ENCRYPTION_KEY` | 40 caractères aléatoires créés **dans le gestionnaire de mots de passe**, où ils restent. Chiffre les téléphones et les messages. La perdre, c'est perdre ces champs ; ne jamais la changer. **À poser avant de déployer** : sans elle, `/api/health` répond 503 et Railway garde la version précédente. |
 | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}?serverVersion=17&charset=utf8` |
 | `REDIS_URL` | `${{Redis.REDIS_URL}}` |
 | `LOCK_DSN` | `${{Redis.REDIS_URL}}?timeout=1&read_timeout=1` |
@@ -156,18 +157,25 @@ Si le test 4 renvoie six 200 : `TRUSTED_PROXIES` est trop large. Si tous les vis
   ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_railway -C "railway cap-monta"   # si ta clé habituelle sert déjà à un autre compte Railway
   railway ssh --service Postgres -- true                                     # enregistre la clé (répondre oui)
 
-  make backup-prod        # base (backups/cap-monta-AAAA-MM-JJ.dump, 12 gardées) et photos (backups/photos-AAAA-MM-JJ.tar, 3 gardées)
+  make backup-prod        # base (backups/cap-monta-AAAA-MM-JJ.dump.gpg, 12 gardées) et photos (backups/photos-AAAA-MM-JJ.tar.gpg, 3 gardées)
   make restore-check      # restaure dans un Postgres 18 jetable et compte comptes / logements / demandes
   ```
+  Les sauvegardes sont **chiffrées** (gpg, AES-256). Le mot de passe est choisi à la première, puis demandé à chaque fois ; il n'est écrit nulle part : le garder dans le gestionnaire de mots de passe. Les anciennes sauvegardes en clair sont chiffrées au passage.
+
   La prod est en **PostgreSQL 18** (image `postgres-ssl:18`) : le contrôle local utilise `postgres:18-alpine`. `railway connect --tunnel-only` ne marche pas (Railway refuse la redirection de port sans commande). Restaurer en prod, seulement en cas de perte :
   ```bash
-  railway ssh --service Postgres -- pg_restore -h /var/run/postgresql -U postgres -d railway --clean --if-exists --no-owner --no-acl < backups/cap-monta-AAAA-MM-JJ.dump
-  railway ssh --service api -- tar -xf - -C /app/public/media < backups/photos-AAAA-MM-JJ.tar
+  gpg -d backups/cap-monta-AAAA-MM-JJ.dump.gpg > /tmp/base.dump && gpg -d backups/photos-AAAA-MM-JJ.tar.gpg > /tmp/photos.tar
+  railway ssh --service Postgres -- pg_restore -h /var/run/postgresql -U postgres -d railway --clean --if-exists --no-owner --no-acl < /tmp/base.dump
+  railway ssh --service api -- tar -xf - -C /app/public/media < /tmp/photos.tar
+  rm /tmp/base.dump /tmp/photos.tar
   ```
+  Les téléphones et les messages restent chiffrés dans la sauvegarde : la restaurer ailleurs demande aussi `DATA_ENCRYPTION_KEY`.
+
   `backups/` est ignoré par Git : données personnelles, elles ne quittent pas le PC. Les photos viennent du volume de `api`. Si leur copie échoue, la base du jour est gardée quand même et la commande le dit.
 - **Surveillance** : UptimeRobot (gratuit) sur `https://www.capmonta.fr/api/health`, alerte si le code n'est pas 200 ou si la réponse contient `degraded`.
 - **Worker** : s'il s'arrête, les emails et les expirations attendent. `/api/health` le signale (`worker`). La tâche horaire rattrape les expirations.
 - **Emails en échec** : `php bin/console messenger:failed:show` (shell Railway sur `worker`). Purgés après 30 jours.
-- **Retour arrière** : Railway → service → *Deployments* → le déploiement précédent → *Redeploy*. Une migration déjà passée ne se défait pas toute seule : `php bin/console doctrine:migrations:migrate prev` (toutes les migrations savent redescendre, testé le 25/09).
+- **Retour arrière** : Railway → service → *Deployments* → le déploiement précédent → *Redeploy*. Une migration déjà passée ne se défait pas toute seule : `php bin/console doctrine:migrations:migrate prev` (toutes les migrations savent redescendre, testé le 25/09). **Ne pas revenir avant le 02/01/2027** : ces versions ne savent pas lire les téléphones et messages chiffrés.
 - **Si Redis tombe** : le site continue (calendrier relu en base, réservations protégées par la contrainte d'exclusion). Testé le 25/09.
-- **Tâche horaire** (`cron`) : expiration des demandes, alertes « Prévenez-moi », rappel mensuel des calendriers, purge RGPD, nettoyage des compteurs des limiteurs, bilan du lundi. Changement des CGU : `app:terms:notify`, à lancer une fois à la main après avoir changé `TermsOfUse::VERSION`.
+- **Retirer une annonce** : `php bin/console app:accommodation:suspend <slug> --reason="…"` (shell Railway sur `api`). Son propriétaire peut la corriger, pas la republier. Une fois corrigée : même commande avec `--lift`, et il la remet en ligne lui-même.
+- **Tâche horaire** (`cron`) : expiration des demandes, alertes « Prévenez-moi », rappel mensuel des calendriers, purge RGPD, chiffrement de ce qui serait resté en clair (`app:privacy:encrypt`), nettoyage des compteurs des limiteurs, bilan du lundi. Changement des CGU : `app:terms:notify`, à lancer une fois à la main après avoir changé `TermsOfUse::VERSION`.

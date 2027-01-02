@@ -14,4 +14,7 @@ enum AccommodationStatus: string
 
     /** Retiré sans être supprimé : le logement est vendu, ou la saison est finie. */
     case Archived = 'archived';
+
+    /** Retiré par l'éditeur après un signalement : son propriétaire ne peut pas le republier seul. */
+    case Suspended = 'suspended';
 }

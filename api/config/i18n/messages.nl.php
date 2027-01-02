@@ -93,6 +93,8 @@ return [
     'Choisissez le quartier du logement.' => 'Kies de wijk van de accommodatie.',
     'Ajoutez au moins une photo.' => 'Voeg minstens één foto toe.',
     'Ajoutez au moins un tarif à venir, sur la page Tarifs du logement.' => 'Voeg minstens één komend tarief toe, op de pagina Tarieven van de accommodatie.',
+    'Cette annonce a été retirée par Cap Monta : corrigez-la, puis répondez à l\'email reçu pour qu\'elle soit remise en ligne.' => 'Deze advertentie is door Cap Monta van de website gehaald: pas ze aan en beantwoord daarna de e-mail die je hebt ontvangen, zodat ze weer online komt.',
+    'Vous avez déjà %d brouillons : terminez-en un avant d\'en commencer un autre.' => 'Je hebt al %d concepten: maak er eerst één af voordat je een nieuwe begint.',
     'Un brouillon n\'a jamais été en ligne : il n\'y a rien à retirer du site.' => 'Een concept is nooit online geweest: er valt niets van de website te halen.',
     'Un logement publié doit garder une description d\'au moins %d caractères.' => 'Een gepubliceerde accommodatie moet een beschrijving van minstens %d tekens houden.',
     'Un logement publié au CHM doit garder son quartier.' => 'Een gepubliceerde accommodatie op CHM moet haar wijk houden.',

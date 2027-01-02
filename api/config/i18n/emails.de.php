@@ -117,7 +117,7 @@ return [
     'Votre annonce a été retirée du site — Cap Monta' => 'Ihre Anzeige wurde von der Website entfernt — Cap Monta',
     "Votre annonce %title% a été retirée du site à la suite d'un\nsignalement." => 'Ihre Anzeige %title% wurde nach einer Meldung von der Website entfernt.',
     'Motif : %reason%' => 'Grund: %reason%',
-    "Elle n'est pas supprimée : corrigez-la puis republiez-la depuis votre espace, ou\nrépondez à ce message si vous pensez qu'il s'agit d'une erreur." => 'Sie ist nicht gelöscht: Korrigieren Sie sie und veröffentlichen Sie sie erneut in Ihrem Bereich, oder antworten Sie auf diese Nachricht, wenn Sie glauben, dass es sich um einen Irrtum handelt.',
+    "Elle n'est pas supprimée : corrigez-la dans votre espace, puis répondez à ce message\npour qu'elle soit remise en ligne. Répondez aussi s'il s'agit d'une erreur." => 'Sie ist nicht gelöscht: Korrigieren Sie sie in Ihrem Bereich und antworten Sie dann auf diese Nachricht, damit sie wieder online gestellt wird. Antworten Sie bitte auch, wenn es sich um einen Irrtum handelt.',
 
     // Benachrichtigung « Prévenez-moi » (an den Gast)
     'Activez votre alerte' => 'Aktivieren Sie Ihre Benachrichtigung',
