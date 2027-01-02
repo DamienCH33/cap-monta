@@ -127,6 +127,7 @@ final class AmenityEvidence
                     || 1 === preg_match(self::PAID, substr($text, $offset + \strlen($found)))
                     || (Amenity::Bikes === $amenity && (
                         [] !== array_intersect($before, self::NOT_BIKES)
+                        || \in_array(end($before), ['par', 'per', 'pro'], true) // "20 € par vélo"
                         || 1 === preg_match(self::FOR_HIRE, substr($text, $offset + \strlen($found)))
                     ));
 

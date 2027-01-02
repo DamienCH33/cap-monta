@@ -175,6 +175,8 @@ return [
     '« une période » n\'a pas pu être lu : vérifiez cette partie de votre annonce.' => 'Een periode kon niet worden gelezen: controleer dit deel van je advertentie.',
     '« des dates indisponibles » n\'a pas pu être lu : vérifiez cette partie de votre annonce.' => 'Niet-beschikbare data konden niet worden gelezen: controleer dit deel van je advertentie.',
     '« %s » n\'a pas pu être lu : vérifiez cette partie de votre annonce.' => '‘%s’ kon niet worden gelezen: controleer dit deel van je advertentie.',
+    '« %s » : pas repris en entier. Ajoutez ce qui manque si besoin.' => '‘%s’: niet volledig overgenomen. Vul zo nodig aan wat ontbreekt.',
+    'Votre annonce est longue : la fin ne tient pas dans la description. Gardez-y l\'essentiel.' => 'Je advertentie is lang: het einde past niet in de beschrijving. Houd de hoofdzaken erin.',
 
     // Advertentie-import: de gecontroleerde lezing opslaan
     'La lecture de votre annonce n\'est pas terminée.' => 'Het lezen van je advertentie is nog niet klaar.',

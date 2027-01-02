@@ -382,6 +382,9 @@ final class ExtractionReviewTest extends TestCase
         self::assertNull($read('Bungalow 4 personnes, 6 personnes en dépannage')?->capacity);
         self::assertSame(2, $read('Chambre principale : lit 140. Deuxième chambre : deux lits de 80')?->bedrooms);
         self::assertSame(3, $read('Mobil-home 3 chambres')?->bedrooms);
+        self::assertSame(35, $read('Bungalow PMR 35 m2 de 2022')?->surface);
+        self::assertNull($read('Parcelle de 90 m², terrasse couverte de 16 m²')?->surface);
+        self::assertNull($read('Bungalow de 35 m² avec une terrasse de 16 m²')?->surface, 'two surfaces: the owner chooses');
         self::assertSame(2, $read('Zwei Terrassen, 2 Schlafzimmer, Küche')?->bedrooms);
         self::assertNull($read('Une chambre parentale et 2 chambres enfants')?->bedrooms);
         self::assertNull($read('2 chambres enfants et une chambre parentale')?->bedrooms);
@@ -395,7 +398,7 @@ final class ExtractionReviewTest extends TestCase
     public function testAnEquipmentToRentIsNotIncluded(): void
     {
         self::assertTrue(AmenityEvidence::isWritten(Amenity::Bikes, 'Table terrasse, 2Vélos'));
-        self::assertFalse(AmenityEvidence::isWritten(Amenity::Bikes, '3 vélos à la location (20€/semaine)'));
+        self::assertFalse(AmenityEvidence::isWritten(Amenity::Bikes, '3 vélos à la location (20€/semaine et par vélo)'));
         self::assertFalse(AmenityEvidence::isWritten(Amenity::AirConditioning, 'Climatisation en option'));
         self::assertTrue(AmenityEvidence::isWritten(Amenity::AirConditioning, 'Bungalow climatisé en location'));
         self::assertFalse(AmenityEvidence::isWritten(Amenity::Oven, 'four micro-ondes'));

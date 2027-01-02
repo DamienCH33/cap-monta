@@ -175,6 +175,8 @@ return [
     '« une période » n\'a pas pu être lu : vérifiez cette partie de votre annonce.' => 'A period could not be read: check this part of your listing.',
     '« des dates indisponibles » n\'a pas pu être lu : vérifiez cette partie de votre annonce.' => 'Some unavailable dates could not be read: check this part of your listing.',
     '« %s » n\'a pas pu être lu : vérifiez cette partie de votre annonce.' => '“%s” could not be read: check this part of your listing.',
+    '« %s » : pas repris en entier. Ajoutez ce qui manque si besoin.' => '“%s”: not fully taken over. Add what is missing if needed.',
+    'Votre annonce est longue : la fin ne tient pas dans la description. Gardez-y l\'essentiel.' => 'Your listing is long: the end does not fit in the description. Keep the essentials in it.',
 
     // Listing import: saving the checked reading (OwnerListingImportController, ImportApplier)
     'La lecture de votre annonce n\'est pas terminée.' => 'The reading of your listing is not finished.',

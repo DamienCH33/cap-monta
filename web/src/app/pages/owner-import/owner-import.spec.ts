@@ -27,7 +27,9 @@ describe('OwnerImport', () => {
         surface: null,
         district: 'la-lande',
         amenities: ['television'],
+        amenitiesToConfirm: ['wifi', 'velos'],
         petsPolicy: null,
+        petsMentioned: false,
         otherFeatures: ['transats'],
         description: 'Mobil-home La Lande.',
       },
@@ -127,6 +129,17 @@ describe('OwnerImport', () => {
     });
     expect(page.rates().map((row) => row.weekly)).toEqual([650, 420]);
     expect(page.rates()[1].hints[0]).toContain('semaine ou la nuit');
+  });
+
+  it('lists what the listing says but is not ticked yet', () => {
+    const page = create();
+    page.text.set(done.text);
+    page.read();
+    expect(page.amenitiesToConfirm()).toEqual(['Wi-Fi', 'Vélos à disposition']);
+
+    page.toggleAmenity('wifi', true);
+
+    expect(page.amenitiesToConfirm()).toEqual(['Vélos à disposition']);
   });
 
   it('saves a new draft in cents, and shows a refusal on the row it concerns', () => {

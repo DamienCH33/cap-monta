@@ -210,13 +210,19 @@ final class ExtractionReview
         $m = (int) $day->format('n');
         $names = implode('|', MonthLabel::namesOf($m));
         $ordinal = '(?:er|e|st|nd|rd|th)?';
-        $sameMonth = \sprintf('(?:[^a-z\d\n]|(?:%s)(?![a-z])|\d{1,2}(?!\d)%s(?![a-z]))*', implode('|', self::BETWEEN_DAYS), $ordinal);
+        $sameMonth = self::sameMonth($ordinal);
 
         return 1 === preg_match(\sprintf('~(?<!\d)0?%d\s*[/.-]\s*0?%d(?!\d)~', $d, $m), $words)
             || 1 === preg_match(\sprintf('~(?<!\d)0?%d(?!\d)%s(?![a-z])%s\b(?:%s)\b~', $d, $ordinal, $sameMonth, $names), $words)
             || 1 === preg_match(\sprintf('~(?<!\d)0?%d(?!\d)%s(?![a-z])%s(?<!\d)\d{1,2}\s*[/.]\s*0?%d(?!\d)~', $d, $ordinal, $sameMonth, $m), $words)
             || 1 === preg_match(\sprintf('~\b(?:%s)\s+(?:the\s+)?0?%d(?!\d)~', $names, $d), $words)
             || (1 === $d && 1 === preg_match(\sprintf('~\b(?:%s)\b~', $names), $words));
+    }
+
+    /** What may stand between a day and the month it shares with the next days (regular expression). */
+    public static function sameMonth(string $ordinal): string
+    {
+        return \sprintf('(?:[^a-z\d\n]|(?:%s)(?![a-z])|\d{1,2}(?!\d)%s(?![a-z]))*', implode('|', self::BETWEEN_DAYS), $ordinal);
     }
 
     private const string SATURDAY = '/ (?:samedis?|sam|samstags?|sonnabends?|saturdays?|zaterdags?) /';
@@ -549,24 +555,26 @@ final class ExtractionReview
     /**
      * The living area only: the number must be written with "m²" and not right after
      * "parcelle", "terrasse", "terrain"… ("parcelle privative de 100 m2" is not a surface).
+     * Forgotten by the model, it is read when a single one is written.
      */
     private static function writtenSurface(?int $surface, string $text): ?int
     {
-        if (null === $surface) {
-            return null;
-        }
-
         $words = self::amountWords($text);
-        preg_match_all('/(?<= )'.$surface.' ?(?:m ?2|metres? carres?|qm|quadratmeter|sq ?m|square met(?:re|er)s?|vierkante meter)(?= )/', $words, $found, \PREG_OFFSET_CAPTURE);
+        preg_match_all('/(?<= )(\d{2,3}) ?(?:m ?2|metres? carres?|qm|quadratmeter|sq ?m|square met(?:re|er)s?|vierkante meter)(?= )/', $words, $found, \PREG_OFFSET_CAPTURE);
 
-        foreach ($found[0] as [, $offset]) {
+        $written = [];
+        foreach ($found[1] as [$number, $offset]) {
             $before = \array_slice(explode(' ', trim(substr($words, 0, $offset))), -5);
             if ([] === array_intersect($before, self::OUTSIDE)) {
-                return $surface;
+                $written[] = (int) $number;
             }
         }
 
-        return null;
+        if (null === $surface) {
+            return 1 === \count($found[1]) && 1 === \count($written) && $written[0] >= 12 && $written[0] <= 150 ? $written[0] : null;
+        }
+
+        return \in_array($surface, $written, true) ? $surface : null;
     }
 
     /**
