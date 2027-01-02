@@ -12,6 +12,7 @@ import {
   typeLabel,
 } from '../../core/models/accommodation';
 import { AMENITIES, amenityLabel } from '../../core/models/search-filters';
+import { RESORT_PATHS } from '../../core/models/resort-paths';
 import { byProximity } from '../../core/models/district-summary';
 import { Availability, BusyPeriod } from '../../core/models/availability';
 import { AccommodationService } from '../../core/services/accommodation';
@@ -303,44 +304,97 @@ export class AccommodationPage implements OnInit {
 
     this.seo.apply({
       title: [logement.name, kind].filter(Boolean).join(' · '),
+      bareTitle: true,
       description: $localize`:@@seo.fiche.description:${type}:type: à louer à ${place}:place:, ${this.resortKind(logement)}:kind: : ${facts}:facts:.${price + equipment}:price: Disponibilités à jour.`,
       path: `/logement/${logement.slug}`,
       // La couverture sert d'aperçu quand le lien est partagé (Facebook, WhatsApp…).
       image: logement.cover?.url,
     });
 
+    const site = environment.siteUrl + currentLangOption().prefix;
+
     this.seo.setJsonLd({
       '@context': 'https://schema.org',
-      '@type': 'VacationRental',
-      name: logement.name ?? kind,
-      description: logement.description,
-      url: `${environment.siteUrl}${currentLangOption().prefix}/logement/${logement.slug}`,
-      image: logement.photos.length ? logement.photos.map((photo) => photo.url) : undefined,
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'chm' === logement.resort ? 'Vendays-Montalivet' : "Grayan-et-l'Hôpital",
-        addressRegion: 'Gironde',
-        addressCountry: 'FR',
-      },
-      containedInPlace: {
-        '@type': 'Place',
-        name: resort,
-      },
-      numberOfRooms: logement.bedrooms,
-      occupancy: {
-        '@type': 'QuantitativeValue',
-        maxValue: logement.maxCapacity,
-        unitCode: 'C62',
-      },
-      floorSize: logement.surface
-        ? { '@type': 'QuantitativeValue', value: logement.surface, unitCode: 'MTK' }
-        : undefined,
-      amenityFeature: logement.amenities.map((amenity) => ({
-        '@type': 'LocationFeatureSpecification',
-        name: amenity,
-        value: true,
-      })),
+      '@graph': [
+        {
+          '@type': 'VacationRental',
+          identifier: logement.slug,
+          name: logement.name ?? kind,
+          description: logement.description,
+          url: `${site}/logement/${logement.slug}`,
+          image: logement.photos.length ? logement.photos.map((photo) => photo.url) : undefined,
+          ...this.priceData(logement),
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality:
+              'chm' === logement.resort ? 'Vendays-Montalivet' : "Grayan-et-l'Hôpital",
+            addressRegion: 'Gironde',
+            addressCountry: 'FR',
+          },
+          containedInPlace: { '@type': 'Place', name: resort },
+          // Google lit la taille et les équipements sur le logement contenu dans l'offre.
+          containsPlace: {
+            '@type': 'Accommodation',
+            additionalType: 'EntirePlace',
+            numberOfBedrooms: logement.bedrooms,
+            occupancy: { '@type': 'QuantitativeValue', value: logement.maxCapacity },
+            floorSize: logement.surface
+              ? { '@type': 'QuantitativeValue', value: logement.surface, unitCode: 'MTK' }
+              : undefined,
+            amenityFeature: logement.amenities.map((amenity) => ({
+              '@type': 'LocationFeatureSpecification',
+              name: amenity,
+              value: true,
+            })),
+          },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: this.trail(logement, kind).map(({ name, path }, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name,
+            item: `${site}${path}`,
+          })),
+        },
+      ],
     });
+  }
+
+  /** Le prix le plus bas à la semaine, écrit pour Google ; rien quand aucun tarif n'est publié. */
+  private priceData(logement: Accommodation): object {
+    if (!logement.priceFrom) {
+      return {};
+    }
+
+    return {
+      priceRange: $localize`:@@seo.fiche.price:À partir de ${euros(logement.priceFrom)}:price: la semaine.`,
+      makesOffer: {
+        '@type': 'Offer',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          minPrice: logement.priceFrom / 100,
+          priceCurrency: 'EUR',
+          unitCode: 'WEE',
+        },
+      },
+    };
+  }
+
+  /**
+   * « CHM Montalivet › Écureuils » à la place de l'adresse dans Google. Il en faut deux : sans
+   * quartier, le logement est le second.
+   */
+  private trail(logement: Accommodation, kind: string): { name: string; path: string }[] {
+    return [
+      {
+        name: this.resortName(logement),
+        path: RESORT_PATHS['chm' === logement.resort ? 'chm' : 'euronat'],
+      },
+      logement.district && logement.districtSlug
+        ? { name: logement.district, path: `/quartier/${logement.districtSlug}` }
+        : { name: logement.name ?? kind, path: `/logement/${logement.slug}` },
+    ];
   }
 
   /** Barre du bas sur téléphone : descend jusqu'au formulaire sans changer l'adresse. */

@@ -222,14 +222,15 @@ final class ExtractionReview
 
     /**
      * "Août : 950 € la semaine (loué du 7 au 21)": the month opens the line, and the two days have
-     * none of their own. Only between two days: "août, 7 nuits minimum" is not the 7th.
+     * none of their own: a month on the next line is the next rate's. Only between two days:
+     * "août, 7 nuits minimum" is not the 7th.
      */
     private static function isWrittenAfterItsMonth(int $day, string $names, string $ordinal, string $words): bool
     {
         $any = '(?:'.implode('|', array_merge(...array_map(MonthLabel::namesOf(...), range(1, 12)))).')';
 
         return 1 === preg_match(\sprintf(
-            '~\b(?:%s)\b(?:(?!\b%s\b)[^\n])*\b(?:du|de|from|vom|van)\s+(?:the\s+)?0?%d%s\s*(?:au|a|to|till|until|bis|tot|[-–—])\s*(?:the\s+)?\d{1,2}(?!\d)%s(?!\s*[/.]\s*\d)(?!\W{0,3}(?:de\s+|of\s+)?\b%s\b)~u',
+            '~\b(?:%s)\b(?:(?!\b%s\b)[^\n])*\b(?:du|de|from|vom|van)\s+(?:the\s+)?0?%d%s\s*(?:au|a|to|till|until|bis|tot|[-–—])\s*(?:the\s+)?\d{1,2}(?!\d)%s(?!\s*[/.]\s*\d)(?![^\w\n]{0,3}(?:de\s+|of\s+)?\b%s\b)~u',
             $names, $any, $day, $ordinal, $ordinal, $any,
         ), $words);
     }
