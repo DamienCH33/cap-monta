@@ -10,6 +10,7 @@ use App\Entity\User;
 use App\Enum\BookingRequestStatus;
 use App\Factory\AccommodationFactory;
 use App\Factory\BookingRequestFactory;
+use App\Tests\Support\AnnouncedPages;
 use Doctrine\Common\DataFixtures\Purger\ORMPurger;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -19,6 +20,7 @@ use Zenstruck\Foundry\Test\Factories;
 
 final class OwnerProfileApiTest extends WebTestCase
 {
+    use AnnouncedPages;
     use Factories;
 
     private const PASSWORD = 'mot-de-passe-solide';
@@ -182,6 +184,7 @@ final class OwnerProfileApiTest extends WebTestCase
         $mail = self::getMailerMessage(0);
         self::assertNotNull($mail);
         self::assertEmailAddressContains($mail, 'To', 'anna@example.com');
+        self::assertContains('/logement/'.$home->getSlug(), self::announcedPages());
 
         $this->em->clear();
         self::assertNull($this->em->getRepository(User::class)->findOneBy(['email' => 'alice@example.com']));

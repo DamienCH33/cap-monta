@@ -13,6 +13,7 @@ use App\Enum\AccommodationType;
 use App\Enum\Resort;
 use App\Factory\DistrictFactory;
 use App\Reference\TermsOfUse;
+use App\Tests\Support\AnnouncedPages;
 use Doctrine\Common\DataFixtures\Purger\ORMPurger;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -21,6 +22,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class OwnerAccommodationApiTest extends WebTestCase
 {
+    use AnnouncedPages;
+
     private KernelBrowser $client;
     private EntityManagerInterface $em;
 
@@ -415,6 +418,31 @@ final class OwnerAccommodationApiTest extends WebTestCase
         // A double click publishes nothing new, so no second alert.
         $this->transition('alice-draft', 'publish');
         self::assertEmailCount(0);
+    }
+
+    public function testSearchEnginesHearOfAListingOnlyWhenWhatTheySeeChanges(): void
+    {
+        $alice = $this->createOwner('alice@example.com');
+        $this->createAccommodation('alice-home', $alice, published: false);
+        $this->em->flush();
+        $this->client->loginUser($alice, 'main');
+        $pages = ['/logement/alice-home', '/quartier/'.$this->testDistrict()->getSlug()];
+
+        $this->patch('alice-home', ['capacity' => 5]);
+        self::assertResponseIsSuccessful();
+        self::assertSame([], self::announcedPages(), 'A draft is nobody\'s business.');
+
+        $this->transition('alice-home', 'publish');
+        self::assertSame($pages, self::announcedPages());
+
+        $this->transition('alice-home', 'publish');
+        self::assertSame([], self::announcedPages(), 'A double click changes nothing.');
+
+        $this->patch('alice-home', ['capacity' => 6]);
+        self::assertSame($pages, self::announcedPages());
+
+        $this->transition('alice-home', 'archive');
+        self::assertSame($pages, self::announcedPages(), 'They must forget the page too.');
     }
 
     public function testAnOwnerPublishingInALoopTriggersThreeAlertsADayAtMost(): void

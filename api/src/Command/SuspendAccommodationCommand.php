@@ -8,6 +8,7 @@ use App\Entity\ListingReport;
 use App\Enum\AccommodationStatus;
 use App\Repository\AccommodationRepository;
 use App\Service\Moderation\ModerationMailer;
+use App\Service\SearchEngine\SearchEngineNotifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Console\Attribute\Argument;
@@ -28,6 +29,7 @@ final readonly class SuspendAccommodationCommand
         private EntityManagerInterface $em,
         private ModerationMailer $mailer,
         private ClockInterface $clock,
+        private SearchEngineNotifier $searchEngines,
     ) {
     }
 
@@ -66,6 +68,7 @@ final readonly class SuspendAccommodationCommand
             return 0;
         }
 
+        $wasOnline = $accommodation->isPublished();
         $accommodation->suspend();
 
         foreach ($this->em->getRepository(ListingReport::class)->findBy(['accommodation' => $accommodation, 'handledAt' => null]) as $report) {
@@ -74,6 +77,10 @@ final readonly class SuspendAccommodationCommand
 
         $this->em->flush();
         $this->mailer->suspended($accommodation, $reason);
+
+        if ($wasOnline) {
+            $this->searchEngines->listingsChanged($accommodation);
+        }
 
         $io->success(sprintf('Annonce « %s » retirée, propriétaire prévenu.', $slug));
 

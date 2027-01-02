@@ -24,6 +24,13 @@ framework:
                 scope: 'https://api\.cloudflare\.com'
                 timeout: 30
                 max_duration: 90
+            # Bing prévenu d'une annonce nouvelle ou modifiée (ADR 044) : trois nouveaux essais en
+            # cas de panne courte, puis tant pis, le sitemap prend le relais.
+            indexnow.client:
+                scope: 'https://api\.indexnow\.org'
+                timeout: 10
+                max_duration: 20
+                retry_failed: true
 
     exceptions:
         Symfony\Component\HttpKernel\Exception\BadRequestHttpException:

@@ -559,3 +559,15 @@ Mesuré en rejouant les réponses enregistrées de gemma-4-26b : 40 → **43 tar
 - Chaque logement donne son prix à la semaine et son chemin (« CHM Montalivet › Écureuils ») en données structurées. Sans tarif publié, aucun prix n'est donné.
 
 **Coût.** Google reste libre d'afficher autre chose, et met plusieurs semaines à relire le site. L'affichage enrichi des locations de vacances demande en plus la position exacte de chaque logement, que le site ne demande pas aux propriétaires.
+
+## 044 — Bing prévenu de chaque annonce (02/01/2027)
+
+**Contexte.** Bing relit le sitemap quand il veut, parfois des semaines après une nouvelle annonce. Il sert aussi aux réponses de plusieurs assistants.
+
+**Décision.**
+- **IndexNow** (indexnow.org), gratuit et sans compte : un appel dit quelles pages relire. Bing le partage avec les autres moteurs participants. Google n'y participe pas, il garde le sitemap.
+- Prévenu quand une annonce est mise en ligne, retirée (par son propriétaire, par l'éditeur ou avec son compte) ou modifiée en ligne. Jamais pour un brouillon, ni pour les tarifs et le calendrier, qui changent trop souvent.
+- Envoyé par le worker : le propriétaire n'attend pas. Une panne est retentée trois fois, puis abandonnée : le sitemap suffit, rien ne reste dans la file « failed ».
+- La clé n'est pas un secret : elle prouve que le site est à nous, parce que le même texte est servi à `/<clé>.txt` (`web/public`). Un test vérifie que les deux correspondent.
+
+**Données.** Seules des adresses publiques partent (logement et quartier, en quatre langues) : aucune donnée personnelle.

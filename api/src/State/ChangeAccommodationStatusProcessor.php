@@ -18,6 +18,7 @@ use App\Security\Voter\AccommodationVoter;
 use App\Service\Moderation\ModerationMailer;
 use App\Service\Photo\PhotoStorage;
 use App\Service\Referral\ReferralDesk;
+use App\Service\SearchEngine\SearchEngineNotifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -50,6 +51,7 @@ final readonly class ChangeAccommodationStatusProcessor implements ProcessorInte
         private ClockInterface $clock,
         private ModerationMailer $moderation,
         private ReferralDesk $referrals,
+        private SearchEngineNotifier $searchEngines,
         #[Target('moderation_alerts')] private RateLimiterFactoryInterface $alerts,
     ) {
     }
@@ -94,6 +96,10 @@ final readonly class ChangeAccommodationStatusProcessor implements ProcessorInte
         }
 
         $this->em->flush();
+
+        if ($wasOnline !== $accommodation->isPublished()) {
+            $this->searchEngines->listingsChanged($accommodation);
+        }
 
         if (!$wasOnline && $accommodation->isPublished()) {
             $this->referrals->listingPublished($accommodation->getOwner());

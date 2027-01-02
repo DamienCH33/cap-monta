@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Account;
 
+use App\Entity\Accommodation;
 use App\Entity\BookingRequest;
 use App\Entity\User;
 use App\Enum\BookingRequestStatus;
@@ -11,6 +12,7 @@ use App\Repository\AccommodationRepository;
 use App\Repository\BookingRequestRepository;
 use App\Service\Booking\BookingDesk;
 use App\Service\Photo\PhotoStorage;
+use App\Service\SearchEngine\SearchEngineNotifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 
@@ -30,6 +32,7 @@ final readonly class AccountDeleter
         private BookingDesk $desk,
         private PhotoStorage $photos,
         private ClockInterface $clock,
+        private SearchEngineNotifier $searchEngines,
     ) {
     }
 
@@ -58,7 +61,10 @@ final readonly class AccountDeleter
             }
         }
 
-        foreach ($this->accommodations->findByOwner($owner) as $accommodation) {
+        $listings = $this->accommodations->findByOwner($owner);
+        $online = array_filter($listings, static fn (Accommodation $listing): bool => $listing->isPublished());
+
+        foreach ($listings as $accommodation) {
             foreach ($accommodation->getPhotos() as $photo) {
                 $this->photos->delete($photo);
             }
@@ -68,5 +74,6 @@ final readonly class AccountDeleter
 
         $this->em->remove($owner);
         $this->em->flush();
+        $this->searchEngines->listingsChanged(...$online);
     }
 }
