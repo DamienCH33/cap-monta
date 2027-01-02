@@ -12,7 +12,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 /**
  * Whether the reading assistant can be offered right now. Two cases where it cannot:
  *
- * - it is switched off: no provider key configured;
+ * - it is switched off: no provider account or key configured;
  * - it is paused: the provider just failed in a way that will not fix itself in seconds (limit
  *   of the free plan reached, wrong key, repeated outage). For a few minutes nobody is offered
  *   a button that would only make them wait for an error; the form works as usual.
@@ -28,14 +28,16 @@ final readonly class AssistantAvailability
         #[Autowire(service: 'assistant.cache')]
         private CacheItemPoolInterface $cache,
         private ClockInterface $clock,
-        #[Autowire(env: 'MISTRAL_API_KEY')]
+        #[Autowire(env: 'CLOUDFLARE_API_TOKEN')]
         private string $apiKey,
+        #[Autowire(env: 'CLOUDFLARE_ACCOUNT_ID')]
+        private string $accountId,
     ) {
     }
 
     public function isEnabled(): bool
     {
-        return '' !== trim($this->apiKey);
+        return '' !== trim($this->apiKey) && '' !== trim($this->accountId);
     }
 
     public function pausedUntil(): ?\DateTimeImmutable

@@ -6,6 +6,7 @@ namespace App\Command;
 
 use App\Enum\ListingImportFailure;
 use App\Repository\DistrictRepository;
+use App\Service\ListingImport\AssistantAvailability;
 use App\Service\ListingImport\Evaluation\CaseScore;
 use App\Service\ListingImport\Evaluation\EvalCase;
 use App\Service\ListingImport\Evaluation\EvalCaseLoader;
@@ -44,10 +45,9 @@ final readonly class EvaluateListingImportCommand
         private ListingImporter $importer,
         private DistrictRepository $districts,
         private ClockInterface $clock,
+        private AssistantAvailability $availability,
         #[Autowire('%kernel.project_dir%/evals/listing-import')]
         private string $evalDir,
-        #[Autowire('%env(MISTRAL_API_KEY)%')]
-        private string $apiKey,
     ) {
     }
 
@@ -57,7 +57,7 @@ final readonly class EvaluateListingImportCommand
         string $predictions = 'expected',
         #[Option('Dossier des cas')]
         ?string $cases = null,
-        #[Option('Appelle le modèle sur chaque cas (formule gratuite de Mistral : compte dans le quota du jour)')]
+        #[Option('Appelle le modèle sur chaque cas (formule gratuite de Cloudflare : compte dans le quota du jour)')]
         bool $run = false,
         #[Option('Modèle à utiliser avec --run')]
         string $model = ListingImporter::DEFAULT_MODEL,
@@ -94,8 +94,8 @@ final readonly class EvaluateListingImportCommand
         ));
 
         if ($run) {
-            if ('' === trim($this->apiKey)) {
-                $io->error('MISTRAL_API_KEY est vide : ajoute ta clé dans api/.env.local (jamais dans .env). Voir evals/listing-import/README.md.');
+            if (!$this->availability->isEnabled()) {
+                $io->error('CLOUDFLARE_ACCOUNT_ID ou CLOUDFLARE_API_TOKEN est vide : ajoute-les dans api/.env.local (jamais dans .env). Voir evals/listing-import/README.md.');
 
                 return 1;
             }
@@ -152,7 +152,7 @@ final readonly class EvaluateListingImportCommand
     private function runModel(SymfonyStyle $io, array $cases, string $model, string $set): string
     {
         $districts = $this->districts->names();
-        // "20260924-101500-holdout-ministral-14b-2512": the set is in the name, the scores of the
+        // "20270102-151500-holdout-cf-google-gemma-4-26b-a4b-it": the set is in the name, the scores of the
         // two sets are never mixed up.
         $directory = \sprintf('%s/runs/%s-%s-%s', $this->evalDir, $this->clock->now()->format('Ymd-His'), $set, preg_replace('/[^a-z0-9.-]+/i', '-', $model));
         if (!is_dir($directory) && !mkdir($directory, 0o775, true)) {

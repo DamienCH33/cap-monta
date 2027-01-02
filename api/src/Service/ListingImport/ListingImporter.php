@@ -16,9 +16,11 @@ use Symfony\AI\Platform\Exception\RateLimitExceededException;
 use Symfony\AI\Platform\Message\Message;
 use Symfony\AI\Platform\Message\MessageBag;
 use Symfony\AI\Platform\PlatformInterface;
+use Symfony\AI\Platform\Result\DeferredResult;
 use Symfony\AI\Platform\TokenUsage\TokenUsageInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpException;
+use Symfony\Contracts\HttpClient\ResponseInterface;
 
 /**
  * Turns a pasted listing into a pre-filled form. One call to the model, then the PHP applies
@@ -37,16 +39,16 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpException;
 final readonly class ListingImporter
 {
     /**
-     * A model the free plan actually serves (admin.mistral.ai/plateforme/limits): on 23/09,
-     * "mistral-small-*" were refused (429). Of the two served, the 14b read the 20 real listings
-     * best (3/20 against 0/20 before the PHP proofreading). Declared in config/packages/ai.yaml,
-     * symfony/ai 0.13 does not know it yet.
+     * The best of the free models compared on 14 real listings never seen before (ADR 041): 40
+     * rates out of 43, no invented price, the same answer on three runs.
      */
-    public const string DEFAULT_MODEL = 'ministral-14b-2512';
+    public const string DEFAULT_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+    /** The longest answer of the evaluation took 1 500 tokens. Beyond, the model is rambling. */
+    private const int MAX_ANSWER_TOKENS = 4000;
     private const int MAX_TEXT_LENGTH = 12000;
 
     public function __construct(
-        #[Autowire(service: 'ai.platform.mistral')]
+        #[Autowire(service: 'ai.platform.generic.cloudflare')]
         private PlatformInterface $platform,
         private ContactDetector $contacts,
         private LoggerInterface $logger,
@@ -69,15 +71,20 @@ final readonly class ListingImporter
         $started = hrtime(true);
         $raw = null;
         $usage = null;
+        $answer = null;
 
         try {
-            $result = $this->platform->invoke($model, $this->messages($this->contacts->mask($text), $publishedAt, $districts), [
+            $answer = $this->platform->invoke($model, $this->messages($this->contacts->mask($text), $publishedAt, $districts), [
                 'response_format' => ListingImportSchema::responseFormat($districts),
                 // The same text must give the same reading: measured, and fair to the owner who
                 // pastes his listing twice (24/09: runs differed from one try to the next).
                 'temperature' => 0.0,
-                'random_seed' => 7,
-            ])->getResult();
+                'seed' => 7,
+                'max_tokens' => self::MAX_ANSWER_TOKENS,
+                // Thinking first made the answers 30 times slower and unreadable.
+                'chat_template_kwargs' => ['enable_thinking' => false],
+            ]);
+            $result = $answer->getResult();
 
             $raw = $result->getContent();
             $usage = $result->getMetadata()->get('token_usage');
@@ -89,18 +96,19 @@ final readonly class ListingImporter
             $extraction = $extraction->withListing($extraction->listing?->keepingOnlyDistricts($districts));
             $extraction = ExtractionReview::apply($extraction, $text, $publishedAt);
         } catch (PlatformException|HttpException|InvalidExtractionException|\JsonException $e) {
-            $failure = self::classify($e);
+            [$status, $details] = $this->refusal($answer);
+            $failure = self::classify($e, $status);
             $this->logger->log(
                 ListingImportFailure::Configuration === $failure ? 'error' : 'warning',
                 'Import d\'annonce en échec ({failure}) : {message}',
-                ['failure' => $failure->value, 'message' => $e->getMessage(), 'model' => $model],
+                ['failure' => $failure->value, 'message' => $details ?? $e->getMessage(), 'model' => $model],
             );
 
             return new ListingImportResult(
                 $model, null, $contacts, $this->elapsed($started),
                 $usage instanceof TokenUsageInterface ? $usage->getPromptTokens() : null,
                 $usage instanceof TokenUsageInterface ? $usage->getCompletionTokens() : null,
-                $e->getMessage(), $raw, $failure,
+                $details ?? $e->getMessage(), $raw, $failure,
                 $e instanceof RateLimitExceededException ? $e->getRetryAfter() : null,
             );
         }
@@ -121,10 +129,15 @@ final readonly class ListingImporter
 
     /**
      * What a failure means for the next attempt (see ListingImportFailure).
+     *
+     * @param int|null $status the HTTP status of the refusal: the generic bridge only names 400,
+     *                         401, 429 and 5xx, the others come back as "no choices"
      */
-    public static function classify(\Throwable $e): ListingImportFailure
+    public static function classify(\Throwable $e, ?int $status = null): ListingImportFailure
     {
         return match (true) {
+            // Model not in the free plan, unknown account, model withdrawn by Cloudflare.
+            \in_array($status, [403, 404, 405, 410], true) => ListingImportFailure::Configuration,
             $e instanceof RateLimitExceededException => ListingImportFailure::ProviderLimit,
             $e instanceof AuthenticationException,
             $e instanceof ModelNotFoundException,
@@ -137,6 +150,36 @@ final readonly class ListingImporter
             $e instanceof ExceedContextSizeException => ListingImportFailure::Unreadable,
             default => ListingImportFailure::Unavailable,
         };
+    }
+
+    /**
+     * The status and the reason given by Cloudflare ({"errors": [{"code", "message"}]}), which the
+     * bridge does not read: without them, a withdrawn model would only say "Bad Request".
+     *
+     * @return array{int|null, string|null}
+     */
+    private function refusal(?DeferredResult $answer): array
+    {
+        $response = $answer?->getRawResult()->getObject();
+        if (!$response instanceof ResponseInterface) {
+            return [null, null];
+        }
+
+        $status = null;
+
+        try {
+            $status = $response->getStatusCode();
+            if ($status < 400) {
+                return [$status, null];
+            }
+            $error = $response->toArray(false)['errors'][0] ?? null;
+        } catch (HttpException) {
+            return [$status, null];
+        }
+
+        return [$status, \is_array($error) && \is_string($error['message'] ?? null)
+            ? \sprintf('HTTP %d : %s', $status, mb_substr($error['message'], 0, 300))
+            : null];
     }
 
     /**

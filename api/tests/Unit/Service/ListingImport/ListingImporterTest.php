@@ -15,7 +15,7 @@ use Symfony\AI\Platform\Model;
 use Symfony\AI\Platform\Test\InMemoryPlatform;
 
 /**
- * No network here: InMemoryPlatform stands in for Mistral and returns what the test scripts.
+ * No network here: InMemoryPlatform stands in for Cloudflare and returns what the test scripts.
  */
 final class ListingImporterTest extends TestCase
 {
@@ -69,12 +69,12 @@ final class ListingImporterTest extends TestCase
 
     public function testAPlatformFailureIsAResultNotACrash(): void
     {
-        $platform = new InMemoryPlatform(static fn (): never => throw new RuntimeException('Mistral ne répond pas'));
+        $platform = new InMemoryPlatform(static fn (): never => throw new RuntimeException('le fournisseur ne répond pas'));
 
         $result = $this->importer($platform)->import(self::TEXT, new \DateTimeImmutable('2026-03-01'), []);
 
         self::assertFalse($result->succeeded());
-        self::assertSame('Mistral ne répond pas', $result->error);
+        self::assertSame('le fournisseur ne répond pas', $result->error);
         self::assertSame(ListingImporter::DEFAULT_MODEL, $result->model);
         self::assertSame(['06 11 22 33 44'], $result->contacts, 'the contact check does not need the model');
     }
