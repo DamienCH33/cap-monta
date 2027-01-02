@@ -117,7 +117,7 @@ return [
     'Votre annonce a été retirée du site — Cap Monta' => 'Your listing has been removed from the site — Cap Monta',
     "Votre annonce %title% a été retirée du site à la suite d'un\nsignalement." => 'Your listing %title% has been removed from the site following a report.',
     'Motif : %reason%' => 'Reason: %reason%',
-    "Elle n'est pas supprimée : corrigez-la puis republiez-la depuis votre espace, ou\nrépondez à ce message si vous pensez qu'il s'agit d'une erreur." => 'It has not been deleted: correct it and publish it again from your account, or reply to this message if you think this is a mistake.',
+    "Elle n'est pas supprimée : corrigez-la dans votre espace, puis répondez à ce message\npour qu'elle soit remise en ligne. Répondez aussi s'il s'agit d'une erreur." => 'It has not been deleted: correct it in your account, then reply to this message so that it can go back online. Please reply too if this is a mistake.',
 
     // Alert « Prévenez-moi » (to the guest)
     'Activez votre alerte' => 'Activate your alert',

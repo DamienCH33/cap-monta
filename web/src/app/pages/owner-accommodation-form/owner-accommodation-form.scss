@@ -44,6 +44,11 @@
     color: #44505c;
   }
 
+  &--suspended {
+    background: var(--danger-bg);
+    color: var(--danger-text);
+  }
+
   &--published {
     background: #e4f1e9;
     color: var(--pine);

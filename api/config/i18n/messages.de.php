@@ -93,6 +93,8 @@ return [
     'Choisissez le quartier du logement.' => 'Wählen Sie das Viertel der Unterkunft.',
     'Ajoutez au moins une photo.' => 'Fügen Sie mindestens ein Foto hinzu.',
     'Ajoutez au moins un tarif à venir, sur la page Tarifs du logement.' => 'Fügen Sie mindestens einen künftigen Preis hinzu, auf der Seite „Preise“ der Unterkunft.',
+    'Cette annonce a été retirée par Cap Monta : corrigez-la, puis répondez à l\'email reçu pour qu\'elle soit remise en ligne.' => 'Diese Anzeige wurde von Cap Monta entfernt: Korrigieren Sie sie und antworten Sie dann auf die erhaltene E-Mail, damit sie wieder online gestellt wird.',
+    'Vous avez déjà %d brouillons : terminez-en un avant d\'en commencer un autre.' => 'Sie haben bereits %d Entwürfe: Stellen Sie einen fertig, bevor Sie einen neuen beginnen.',
     'Un brouillon n\'a jamais été en ligne : il n\'y a rien à retirer du site.' => 'Ein Entwurf war nie online: Es gibt nichts von der Website zu entfernen.',
     'Un logement publié doit garder une description d\'au moins %d caractères.' => 'Eine veröffentlichte Unterkunft muss eine Beschreibung mit mindestens %d Zeichen behalten.',
     'Un logement publié au CHM doit garder son quartier.' => 'Eine im CHM veröffentlichte Unterkunft muss ihr Viertel behalten.',

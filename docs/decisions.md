@@ -480,3 +480,22 @@ C'est le score de référence de l'import, et il reste la référence : deux dé
 - Deux logements semblables et sans nom gardent le même titre : pas de numéro (retiré par la PR #25), c'est le nom donné par le propriétaire (décision 037) qui les distingue.
 
 **À relire chaque année** : frais d'entrée, dates de surveillance des plages, piscine et thalasso d'Euronat, ligne de bus (`web/src/app/pages/resort/resort-content.ts`).
+
+## 040 — Téléphones, messages et sauvegardes chiffrés (02/01/2027)
+
+**Contexte.** Les échanges étaient déjà chiffrés (HTTPS) et les mots de passe hachés. Mais une copie de la base, ou une sauvegarde prise sur le PC, donnait à lire les téléphones et les messages.
+
+**Décision.**
+- **Chiffrés dans la base** : téléphone du propriétaire et du voyageur, message du voyageur, réponse du propriétaire, texte collé dans l'assistant d'import. Un type Doctrine (`encrypted_text`) s'en charge : le reste du code n'y voit rien.
+- **Pas l'email ni le nom** : on cherche par email (connexion, limites, « Retrouver mes demandes »), et ils servent aux listes. Les chiffrer demanderait un index à part, pour un gain faible.
+- **La clé (`DATA_ENCRYPTION_KEY`) n'est pas dans la base**, et n'est pas `APP_SECRET` : changer celui-ci après une fuite ne doit pas rendre les téléphones illisibles.
+- **Sans clé, la nouvelle version ne se met pas en ligne** (`/api/health` répond 503, Railway garde l'ancienne) : jamais de retour silencieux à l'écriture en clair.
+- Les valeurs déjà en clair restent lisibles et sont converties par `app:privacy:encrypt`, chaque heure avec la purge : ni coupure, ni manipulation.
+- **Sauvegardes** : gpg avec un mot de passe demandé à chaque fois. Un fichier de clé sur le même PC n'aurait protégé de rien.
+- Les contacts trouvés par l'assistant étaient enregistrés une seconde fois, et survivaient à l'effacement des 30 jours : ils sont recalculés depuis le texte, plus jamais enregistrés.
+
+**Aussi dans ce lot.**
+- **Annonce suspendue** : un statut à part. Son propriétaire la corrige, l'éditeur la débloque (`--lift`).
+- **10 brouillons au plus** par propriétaire : personne n'en prépare autant, un robot en ferait des milliers.
+
+**Coût.** Ces champs ne se cherchent plus en SQL. Clé perdue, champs perdus : elle vit aussi dans le gestionnaire de mots de passe.

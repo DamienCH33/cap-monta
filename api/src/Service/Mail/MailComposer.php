@@ -49,7 +49,7 @@ final readonly class MailComposer
     private const ITEM = '- ';
     private const SIGNATURE = 'Cap Monta';
     /** The editor's public address, as in the legal notice: the emails leave from a no-reply one. */
-    private const CONTACT = 'contact@damienchauveau-dev.fr';
+    public const CONTACT = 'contact@damienchauveau-dev.fr';
 
     /** A line at least this long was wrapped by hand: the next one continues the sentence. */
     private const WRAPPED = 60;

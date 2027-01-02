@@ -485,6 +485,10 @@ class Accommodation
             return;
         }
 
+        if (AccommodationStatus::Suspended === $this->status) {
+            throw new InvalidStatusTransitionException('Suspended by the editor: only the editor can lift it.');
+        }
+
         if (!$this->owner->isVerified()) {
             throw PublicationRefusedException::unverifiedOwner();
         }
@@ -505,13 +509,36 @@ class Accommodation
 
     public function archive(): void
     {
-        // Published -> archived: off the site, not deleted. Archiving twice changes nothing.
-        if (AccommodationStatus::Archived === $this->status) {
+        // Published -> archived: off the site, not deleted. Archiving twice changes nothing, and
+        // a suspended listing is already off the site: archiving it must not lift the suspension.
+        if (\in_array($this->status, [AccommodationStatus::Archived, AccommodationStatus::Suspended], true)) {
             return;
         }
 
         if (AccommodationStatus::Draft === $this->status) {
             throw new InvalidStatusTransitionException('A draft has never been public: there is nothing to archive.');
+        }
+
+        $this->status = AccommodationStatus::Archived;
+        $this->updatedAt = new \DateTimeImmutable();
+    }
+
+    /** The editor takes the listing off the site, whether it is online or just withdrawn by its owner. */
+    public function suspend(): void
+    {
+        if (AccommodationStatus::Draft === $this->status) {
+            throw new InvalidStatusTransitionException('A draft has never been public: there is nothing to suspend.');
+        }
+
+        $this->status = AccommodationStatus::Suspended;
+        $this->updatedAt = new \DateTimeImmutable();
+    }
+
+    /** The editor is satisfied: the listing stays offline, its owner puts it back when he wants. */
+    public function liftSuspension(): void
+    {
+        if (AccommodationStatus::Suspended !== $this->status) {
+            throw new InvalidStatusTransitionException('This listing is not suspended.');
         }
 
         $this->status = AccommodationStatus::Archived;

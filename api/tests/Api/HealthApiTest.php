@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Api;
 
+use App\Security\FieldCipher;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -33,7 +34,18 @@ final class HealthApiTest extends WebTestCase
         self::assertIsArray($body);
         self::assertContains($body['status'], ['ok', 'degraded']);
         self::assertSame('ok', $body['checks']['database']);
-        self::assertSame(['database', 'cache', 'worker', 'assistant'], array_keys($body['checks']));
+        self::assertSame(['database', 'cache', 'worker', 'assistant', 'encryption'], array_keys($body['checks']));
+    }
+
+    /** Railway then keeps the previous version online. */
+    public function testWithoutTheEncryptionKeyTheNewVersionIsRefused(): void
+    {
+        $client = static::createClient();
+        static::getContainer()->set(FieldCipher::class, new FieldCipher(''));
+        $client->request('GET', '/api/health', server: ['HTTP_X_HEALTH_TOKEN' => 'secret-de-test']);
+
+        self::assertResponseStatusCodeSame(503);
+        self::assertStringContainsString('"encryption":"down"', (string) $client->getResponse()->getContent());
     }
 
     /** Messenger stores UTC dates: a reminder planned in half an hour is not late. */

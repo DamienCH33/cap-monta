@@ -89,6 +89,7 @@ final readonly class WeeklyReport
                 'En ligne' => (string) $listings['published'],
                 'En brouillon' => (string) $listings['draft'],
                 'Archivés' => (string) $listings['archived'],
+                'Retirés par toi' => (string) $listings['suspended'],
             ]),
             $this->staleCalendars($now),
             $this->alerts($alerts),

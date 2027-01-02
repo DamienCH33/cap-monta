@@ -21,19 +21,26 @@ import { TermsNotice } from '../owner-home/terms-notice/terms-notice';
 import { OwnerListingCard } from './owner-listing-card/owner-listing-card';
 import { FirstListing } from '../../shared/first-listing/first-listing';
 
-/** Les brouillons d'abord : ce sont eux qui attendent une action. */
-const STATUS_ORDER: Record<AccommodationStatus, number> = { draft: 0, published: 1, archived: 2 };
+/** D'abord ce qui attend une action : une annonce à corriger, puis les brouillons. */
+const STATUS_ORDER: Record<AccommodationStatus, number> = {
+  suspended: 0,
+  draft: 1,
+  published: 2,
+  archived: 3,
+};
 
 const SUCCESS: Record<AccommodationStatus, string> = {
   draft: '',
   published: $localize`:@@owner.listings.success-published:Votre annonce est en ligne.`,
   archived: $localize`:@@owner.listings.success-archived:Annonce retirée du site. Vous pourrez la remettre en ligne à tout moment.`,
+  suspended: '',
 };
 
 const EMPTY_FILTER: Record<AccommodationStatus, string> = {
   draft: $localize`:@@owner.listings.empty-drafts:Aucun brouillon : tous vos logements ont déjà été publiés au moins une fois.`,
   published: $localize`:@@owner.listings.empty-published:Aucun logement en ligne pour l'instant.`,
   archived: $localize`:@@owner.listings.empty-archived:Aucun logement retiré du site.`,
+  suspended: $localize`:@@owner.listings.empty-suspended:Aucune annonce à corriger.`,
 };
 
 interface Filter {
@@ -90,7 +97,7 @@ export class OwnerAccommodations {
     const list = this.accommodations() ?? [];
     const count = (status: AccommodationStatus) => list.filter((a) => a.status === status).length;
 
-    return [
+    const filters: Filter[] = [
       { status: null, label: $localize`:@@owner.listings.filter-all:Tous`, count: list.length },
       {
         status: 'published',
@@ -108,6 +115,19 @@ export class OwnerAccommodations {
         count: count('archived'),
       },
     ];
+    // Rare : le filtre n'apparaît que si l'éditeur a retiré une annonce.
+    const suspended = count('suspended');
+
+    return suspended || 'suspended' === this.status()
+      ? [
+          ...filters,
+          {
+            status: 'suspended',
+            label: $localize`:@@owner.listings.filter-suspended:À corriger`,
+            count: suspended,
+          },
+        ]
+      : filters;
   });
 
   readonly emptyFilterMessage = computed(() => {

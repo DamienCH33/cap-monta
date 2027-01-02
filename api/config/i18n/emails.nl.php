@@ -118,7 +118,7 @@ return [
     'Votre annonce a été retirée du site — Cap Monta' => 'Uw advertentie is van de site gehaald — Cap Monta',
     "Votre annonce %title% a été retirée du site à la suite d'un\nsignalement." => 'Uw advertentie %title% is na een melding van de site gehaald.',
     'Motif : %reason%' => 'Reden: %reason%',
-    "Elle n'est pas supprimée : corrigez-la puis republiez-la depuis votre espace, ou\nrépondez à ce message si vous pensez qu'il s'agit d'une erreur." => 'De advertentie is niet verwijderd: u kunt deze aanpassen en opnieuw publiceren vanuit uw account, of dit bericht beantwoorden als u denkt dat het om een vergissing gaat.',
+    "Elle n'est pas supprimée : corrigez-la dans votre espace, puis répondez à ce message\npour qu'elle soit remise en ligne. Répondez aussi s'il s'agit d'une erreur." => 'De advertentie is niet verwijderd: pas deze aan in uw account en beantwoord daarna dit bericht, zodat de advertentie weer online komt. Antwoord ook als het om een vergissing gaat.',
 
     // Melding « Prévenez-moi » (aan de gast)
     'Activez votre alerte' => 'Activeer uw melding',

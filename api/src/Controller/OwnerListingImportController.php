@@ -15,6 +15,7 @@ use App\Repository\DistrictRepository;
 use App\Repository\ListingImportRepository;
 use App\Security\Voter\AccommodationVoter;
 use App\Service\ListingImport\AssistantAvailability;
+use App\Service\ListingImport\ContactDetector;
 use App\Service\ListingImport\ImportApplier;
 use App\Service\ListingImport\ImportProposal;
 use App\Service\ListingImport\InvalidExtractionException;
@@ -60,6 +61,7 @@ final readonly class OwnerListingImportController
         #[Autowire(service: 'limiter.listing_imports_all')]
         private RateLimiterFactoryInterface $siteLimiter,
         private DistrictRepository $districts,
+        private ContactDetector $contacts,
         private AccommodationRepository $accommodations,
         private ImportApplier $applier,
     ) {
@@ -200,9 +202,9 @@ final readonly class OwnerListingImportController
         foreach ($this->districts->findBy(['resort' => Resort::Chm]) as $district) {
             $districts[$district->getName()] = ['resort' => $district->getResort()->value, 'slug' => $district->getSlug()];
         }
-        $contacts = array_values(array_filter(\is_array($result['contacts'] ?? null) ? $result['contacts'] : [], \is_string(...)));
+        $text = $import->getSourceText();
 
-        return ImportProposal::build($extraction, $contacts, $import->getSourceText(), $districts, $this->clock->now()->setTime(0, 0));
+        return ImportProposal::build($extraction, $this->contacts->find($text), $text, $districts, $this->clock->now()->setTime(0, 0));
     }
 
     /**

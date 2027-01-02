@@ -50,6 +50,16 @@ describe('OwnerListingCard', () => {
     expect(card({ name: null }).querySelector('.card__title')?.textContent).toBe('Bungalow · Pins');
   });
 
+  it('propose de corriger une annonce retirée par Cap Monta, pas de la republier', () => {
+    const suspended = card({ status: 'suspended' });
+
+    expect(suspended.querySelector('.card__badge')?.textContent).toContain('Retiré par Cap Monta');
+    expect(suspended.querySelector('.card__primary')?.textContent?.trim()).toBe(
+      "Corriger l'annonce",
+    );
+    expect(suspended.querySelector('.card__primary button')).toBeNull();
+  });
+
   it('ne dit rien quand un tarif est à venir', () => {
     expect(card({ hasUpcomingRates: true }).querySelector('.card__rates')).toBeNull();
   });
