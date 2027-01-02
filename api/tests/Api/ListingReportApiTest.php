@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Enum\AccommodationStatus;
 use App\Enum\AccommodationType;
 use App\Enum\Resort;
+use App\Tests\Support\AnnouncedPages;
 use Doctrine\Common\DataFixtures\Purger\ORMPurger;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -21,6 +22,8 @@ use Symfony\Component\Mime\Email;
 
 final class ListingReportApiTest extends WebTestCase
 {
+    use AnnouncedPages;
+
     private KernelBrowser $client;
     private EntityManagerInterface $em;
 
@@ -91,6 +94,7 @@ final class ListingReportApiTest extends WebTestCase
         $tester = new CommandTester((new Application(self::$kernel ?? self::bootKernel()))->find('app:accommodation:suspend'));
         $tester->execute(['slug' => 'en-ligne', '--reason' => 'photos d’un autre logement']);
         $tester->assertCommandIsSuccessful();
+        self::assertContains('/logement/en-ligne', self::announcedPages());
 
         $this->em->clear();
         $home = $this->em->getRepository(Accommodation::class)->findOneBy(['slug' => 'en-ligne']);

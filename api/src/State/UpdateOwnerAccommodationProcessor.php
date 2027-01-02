@@ -18,6 +18,7 @@ use App\Repository\DistrictRepository;
 use App\Repository\PricePeriodRepository;
 use App\Security\Voter\AccommodationVoter;
 use App\Service\Photo\PhotoStorage;
+use App\Service\SearchEngine\SearchEngineNotifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -43,6 +44,7 @@ final readonly class UpdateOwnerAccommodationProcessor implements ProcessorInter
         private PhotoStorage $photos,
         private PricePeriodRepository $rates,
         private ClockInterface $clock,
+        private SearchEngineNotifier $searchEngines,
     ) {
     }
 
@@ -106,6 +108,10 @@ final readonly class UpdateOwnerAccommodationProcessor implements ProcessorInter
 
         $accommodation->touch();
         $this->em->flush();
+
+        if ($accommodation->isPublished()) {
+            $this->searchEngines->listingsChanged($accommodation);
+        }
 
         return OwnerAccommodationResource::fromEntity($accommodation, $this->photos, $this->rates->hasUpcoming($accommodation, $this->clock->now()->setTime(0, 0)));
     }
