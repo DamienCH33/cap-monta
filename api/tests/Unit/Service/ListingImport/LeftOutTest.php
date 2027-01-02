@@ -55,6 +55,15 @@ final class LeftOutTest extends TestCase
         yield 'free until' => ["Libre jusqu'au 10 juillet", [], [], ["Libre jusqu'au 10 juillet"]];
         yield 'German' => ["Juli 900 €\nvermietet vom 3. bis 17. Juli", [['2027-07-01', '2027-08-01', 900]], [], ['vermietet vom 3. bis 17. Juli']];
         yield 'English' => ['Booked from July 3 to July 17', [], [], ['Booked from July 3 to July 17']];
+        yield 'prices without the euro sign, all taken' => [
+            'juin 500 juil 850 aout 900 la sem', [['2027-06-01', '2027-07-01', 500], ['2027-07-01', '2027-08-01', 850], ['2027-08-01', '2027-09-01', 900]], [], [],
+        ];
+        yield 'prices without the euro sign, one forgotten' => [
+            'juin 500 juil 850 aout 900 la sem', [['2027-06-01', '2027-07-01', 500], ['2027-08-01', '2027-09-01', 900]], [], ['juin 500 juil 850 aout 900 la sem'],
+        ];
+        yield 'last year, for information' => ["Tarifs 2027 (en 2026 c'était 950 € en août)", [$juillet], [], []];
+        yield 'this year, in brackets' => ['Tarifs (2027 : 950 € en août)', [$juillet], [], ['Tarifs (2027 : 950 € en août)']];
+        yield 'taken, days after the month' => ['Août : 950 € la semaine (loué du 7 au 21)', [['2027-08-01', '2027-09-01', 950]], [], ['Août : 950 € la semaine (loué du 7 au 21)']];
         yield 'no date at all' => ['Mobil-home 4/6 personnes, 2 chambres, terrasse de 10.5 m, loué à la semaine du samedi au samedi, libre septembre 26', [], [], []];
     }
 

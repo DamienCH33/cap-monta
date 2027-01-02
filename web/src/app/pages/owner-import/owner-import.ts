@@ -53,6 +53,10 @@ export const MAX_TEXT = 12000;
  * ?logement=slug : remplir un logement existant (tarifs et dates prises seulement).
  * ?lecture=id    : reprendre une lecture (après un rechargement, ou en revenant plus tard).
  */
+/** Un point qui parle de dates louées, dans les quatre langues (question ou ligne citée). */
+const BOOKED =
+  /loué|indisponible|réserv|complet|unavailable|booked|rented|vermietet|belegt|nicht verfügbar|verhuurd|bezet|niet-beschikbaar/iu;
+
 @Component({
   selector: 'cm-owner-import',
   imports: [FormsModule, RouterLink],
@@ -297,9 +301,9 @@ export class OwnerImport {
   /** Le point à vérifier mène à la ligne dont il parle, sinon à la section des tarifs. */
   goTo(question: string): void {
     const row = this.rates().findIndex((rate) => question.includes(`« ${rate.label} »`));
-    document
-      .getElementById(row >= 0 ? `rate-${row}` : 'rates-title')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const target =
+      row >= 0 ? `rate-${row}` : BOOKED.test(question) ? 'ranges-title' : 'rates-title';
+    document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   patchRange(index: number, changes: Partial<RangeRow>): void {

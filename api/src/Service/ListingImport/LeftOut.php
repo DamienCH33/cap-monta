@@ -65,10 +65,8 @@ final class LeftOut
         $lines = [];
         $written = [];
         foreach (self::sentences($text) as $sentence) {
-            $line = [
-                'text' => $sentence, 'words' => MonthLabel::fold($sentence), 'rents' => self::rentsIn($sentence),
-                'days' => [], 'months' => [], 'missing' => null,
-            ];
+            $read = self::withoutPastAsides($sentence, $today);
+            $line = ['text' => $sentence, 'read' => $read, 'words' => MonthLabel::fold($read), 'rents' => self::rentsIn($read), 'days' => [], 'months' => []];
             if (1 !== preg_match(self::DOMAIN_FEES, $line['words'])) {
                 $line['days'] = self::daysIn($line['words']);
                 $line['months'] = [] === $line['days'] ? self::monthsIn($line['words']) : [];
@@ -85,7 +83,7 @@ final class LeftOut
         foreach ($lines as $line) {
             $unavailable = self::isAboutThePast($line['words'], $today) ? $extraction->unavailable : $upcoming;
             $missing = self::missingRent($line['rents'], $extraction->periods)
-                ?? self::missingDay($line['days'], $line['months'], $line['rents'], $line['text'], $line['words'], $extraction->periods, $unavailable)
+                ?? self::missingDay($line['days'], $line['months'], $line['rents'], $line['read'], $line['words'], $extraction->periods, $unavailable)
                 ?? self::lostRepeat($line['rents'], $written, $extraction->periods);
             if (null !== $missing) {
                 $questions[] = \sprintf('« %s » : pas repris en entier. Ajoutez ce qui manque si besoin.', self::excerpt($line['text'], $missing));
@@ -222,7 +220,9 @@ final class LeftOut
         // "Du 11 au 18 juillet : 900 €, déjà loué" must close the calendar, its rate is not enough.
         $closed = $taken && !$mixed;
 
-        $priced = self::periodsAt($rents, $all);
+        // With the prices written without "€" when they were taken: "juin 500 juil 850 aout 900 la sem".
+        preg_match_all('/(?<![\d.,£$])\d{2,5}(?![\d.,]\d|\d)/u', $words, $numbers);
+        $priced = [] === $rents ? [] : self::periodsAt([...$rents, ...array_map(intval(...), $numbers[0])], $all);
         $periods = match (true) {
             $closed => [],
             [] !== $priced => $priced,
@@ -374,6 +374,19 @@ final class LeftOut
         }
 
         return false;
+    }
+
+    /**
+     * "Tarifs 2027 (en 2026 c'était 950 € en août)": last year's price, for information. Blanked at
+     * the same length, positions do not move.
+     */
+    private static function withoutPastAsides(string $sentence, \DateTimeImmutable $today): string
+    {
+        return (string) preg_replace_callback(
+            '/\([^()]*\)/u',
+            static fn (array $aside): string => self::isAboutThePast($aside[0], $today) ? str_repeat(' ', mb_strlen($aside[0])) : $aside[0],
+            $sentence,
+        );
     }
 
     /** "Loué du 3 au 10 juillet 2026", read in 2027. */

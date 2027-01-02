@@ -142,6 +142,24 @@ describe('OwnerImport', () => {
     expect(page.amenitiesToConfirm()).toEqual(['Vélos à disposition']);
   });
 
+  it('leads from a point to check to the section it is about', () => {
+    const page = create();
+    const seen = vi.spyOn(document, 'getElementById').mockReturnValue(null);
+
+    for (const question of [
+      "« des dates indisponibles » n'a pas pu être lu : vérifiez cette partie de votre annonce.",
+      '« Août : 950 € la semaine (loué du 7 au 21) » : pas repris en entier.',
+      'Some unavailable dates could not be read: check this part of your listing.',
+      '« vermietet vom 3. bis 17. Juli »',
+    ]) {
+      page.goTo(question);
+      expect(seen).toHaveBeenLastCalledWith('ranges-title');
+    }
+    page.goTo('« Loue bungalow, août 1 050 € » : pas repris en entier.');
+    expect(seen).toHaveBeenLastCalledWith('rates-title');
+    seen.mockRestore();
+  });
+
   it('saves a new draft in cents, and shows a refusal on the row it concerns', () => {
     const page = create();
     page.text.set(done.text);
