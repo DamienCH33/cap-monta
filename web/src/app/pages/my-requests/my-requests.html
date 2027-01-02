@@ -14,7 +14,8 @@
             <a class="mine__link" [routerLink]="['/demande', item.token]">
               <strong>{{ item.title }}</strong>
               <span i18n="@@mine.dates"
-                >Du {{ item.start | date: 'd MMM' }} au {{ item.end | date: 'd MMM yyyy' }}</span
+                >Du {{ item.start | cmDate: 'd MMM' }} au
+                {{ item.end | cmDate: 'd MMM yyyy' }}</span
               >
             </a>
             <span
@@ -22,7 +23,12 @@
               [class]="'mine__status mine__status--' + (statuses()[item.token] ?? 'loading')"
               >{{ label(item) }}</span
             >
-            <button type="button" class="mine__forget" (click)="remembered.forget(item.token)" i18n="@@mine.forget">
+            <button
+              type="button"
+              class="mine__forget"
+              (click)="remembered.forget(item.token)"
+              i18n="@@mine.forget"
+            >
               Oublier
             </button>
           </li>

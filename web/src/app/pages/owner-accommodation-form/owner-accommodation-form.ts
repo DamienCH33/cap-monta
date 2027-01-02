@@ -27,6 +27,7 @@ import {
 import { PETS_POLICIES, PetsPolicy } from '../../core/models/accommodation';
 import { AMENITIES, AMENITY_GROUPS } from '../../core/models/search-filters';
 import { AuthService } from '../../core/services/auth';
+import { ImportInvite } from '../../shared/import-invite/import-invite';
 import { OwnerAccommodationService } from '../../core/services/owner-accommodation';
 import { OwnerFlash } from '../../core/services/owner-flash';
 import { SeoService } from '../../core/services/seo';
@@ -156,7 +157,7 @@ const LIMITS = {
  */
 @Component({
   selector: 'cm-owner-accommodation-form',
-  imports: [ReactiveFormsModule, RouterLink, PhotoManager, TermsNotice],
+  imports: [ImportInvite, ReactiveFormsModule, RouterLink, PhotoManager, TermsNotice],
   templateUrl: './owner-accommodation-form.html',
   styleUrl: './owner-accommodation-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

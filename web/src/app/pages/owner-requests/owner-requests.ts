@@ -1,9 +1,10 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
+import { CmDate } from '../../shared/cm-date/cm-date';
 import { apiErrorMessage } from '../../core/http/api-error';
 import {
   bookingPrice,
@@ -52,7 +53,7 @@ const DONE: Record<Action, string> = {
  */
 @Component({
   selector: 'cm-owner-requests',
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink],
+  imports: [CmDate, DecimalPipe, FormsModule, RouterLink],
   templateUrl: './owner-requests.html',
   styleUrl: './owner-requests.scss',
 })

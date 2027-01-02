@@ -4,6 +4,7 @@
       type="button"
       class="gallery__tile"
       [class.gallery__tile--extra]="index >= 5"
+      [style.background-image]="index === 0 ? 'url(' + photo.thumbUrl + ')' : null"
       (click)="open(index)"
     >
       <img
@@ -11,7 +12,7 @@
         [src]="index === 0 ? photo.url : photo.thumbUrl"
         [attr.srcset]="srcset(photo)"
         [attr.sizes]="
-          index === 0 ? '(min-width: 700px) 60vw, 100vw' : '(min-width: 700px) 20vw, 100vw'
+          index === 0 ? '(min-width: 700px) 60vw, 100vw' : '(min-width: 700px) 20vw, 45vw'
         "
         [attr.width]="photo.width"
         [attr.height]="photo.height"
@@ -47,7 +48,13 @@
   @if (photos()[current()]; as photo) {
     <p class="viewer__count" aria-live="polite">{{ current() + 1 }} / {{ photos().length }}</p>
 
-    <button type="button" class="viewer__close" (click)="close()" aria-label="Fermer" i18n-aria-label="@@gallery.close">
+    <button
+      type="button"
+      class="viewer__close"
+      (click)="close()"
+      aria-label="Fermer"
+      i18n-aria-label="@@gallery.close"
+    >
       <cm-icon name="x" />
     </button>
 

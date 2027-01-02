@@ -1,9 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, convertToParamMap, Params, RouterLink } from '@angular/router';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
 
+import { CmDate } from '../../shared/cm-date/cm-date';
 import {
   Accommodation,
   homeTitle,
@@ -39,7 +39,7 @@ import { ReportListing } from './report-listing/report-listing';
   selector: 'cm-accommodation',
   imports: [
     Icon,
-    DatePipe,
+    CmDate,
     FavoriteButton,
     ShareButton,
     RouterLink,

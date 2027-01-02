@@ -87,20 +87,20 @@
 
   <div class="results">
     @for (accommodation of results(); track accommodation.slug) {
-      <cm-accommodation-card [accommodation]="accommodation" />
+      <cm-accommodation-card [accommodation]="accommodation" [eager]="$index < 2" />
     } @empty {
       <div class="results__empty">
         @if (reversedDates()) {
           <p i18n="@@search.reversed">
-            La date de départ ({{ criteria().departure | date: 'd MMMM' }}) vient avant l'arrivée
-            ({{ criteria().arrival | date: 'd MMMM' }}). Corrigez les dates ci-dessus.
+            La date de départ ({{ criteria().departure | cmDate: 'd MMMM' }}) vient avant l'arrivée
+            ({{ criteria().arrival | cmDate: 'd MMMM' }}). Corrigez les dates ci-dessus.
           </p>
         } @else if (searchFailed()) {
           <p i18n="@@search.failed">La recherche n'a pas abouti. Réessayez dans un instant.</p>
         } @else if (criteria().arrival && criteria().departure) {
           <p i18n="@@search.none-free">
-            Aucun logement libre du {{ criteria().arrival | date: 'd MMMM' }} au
-            {{ criteria().departure | date: 'd MMMM' }}.
+            Aucun logement libre du {{ criteria().arrival | cmDate: 'd MMMM' }} au
+            {{ criteria().departure | cmDate: 'd MMMM' }}.
           </p>
 
           @if (suggestions().length > 0) {
@@ -115,8 +115,8 @@
                     queryParamsHandling="merge"
                   >
                     <ng-container i18n="@@search.suggestion"
-                      >du {{ suggestion.arrival | date: 'EEE d MMM' }} au
-                      {{ suggestion.departure | date: 'EEE d MMM' }}</ng-container
+                      >du {{ suggestion.arrival | cmDate: 'EEE d MMM' }} au
+                      {{ suggestion.departure | cmDate: 'EEE d MMM' }}</ng-container
                     >
                     <strong>
                       &nbsp;·

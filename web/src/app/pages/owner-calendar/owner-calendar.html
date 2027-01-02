@@ -27,7 +27,7 @@
       @if (current.upToDate) {
         <p class="status__text" i18n="@@owner.calendar.status-up-to-date">
           <strong>Calendrier à jour.</strong>
-          Vérifié le {{ current.checkedAt | date: 'd MMMM' }} : le badge s'affiche sur votre
+          Vérifié le {{ current.checkedAt | cmDate: 'd MMMM' }} : le badge s'affiche sur votre
           annonce.
         </p>
       } @else {
@@ -35,7 +35,7 @@
           @if (current.checkedAt) {
             <ng-container i18n="@@owner.calendar.status-stale"
               ><strong>À vérifier.</strong> Dernière vérification le
-              {{ current.checkedAt | date: 'd MMMM' }} : le badge « Calendrier à jour » n'apparaît
+              {{ current.checkedAt | cmDate: 'd MMMM' }} : le badge « Calendrier à jour » n'apparaît
               plus sur votre annonce.</ng-container
             >
           } @else {
@@ -70,7 +70,7 @@
       <div class="layout__months" (pointerleave)="hover(null)">
         @for (month of months(); track month.key) {
           <section class="month">
-            <h2 class="month__label">{{ month.first | date: 'MMMM yyyy' }}</h2>
+            <h2 class="month__label">{{ month.first | cmDate: 'MMMM yyyy' }}</h2>
 
             <div class="month__grid">
               @for (weekday of weekdays; track $index) {
@@ -137,12 +137,12 @@
             <p class="panel__title">
               @if (range.start === lastDay(range)) {
                 <ng-container i18n="@@owner.calendar.selection-one-day"
-                  >Le {{ range.start | date: 'EEEE d MMMM' }}</ng-container
+                  >Le {{ range.start | cmDate: 'EEEE d MMMM' }}</ng-container
                 >
               } @else {
                 <ng-container i18n="@@owner.calendar.selection-range"
-                  >Du {{ range.start | date: 'EEEE d MMMM' }} au
-                  {{ lastDay(range) | date: 'EEEE d MMMM' }}</ng-container
+                  >Du {{ range.start | cmDate: 'EEEE d MMMM' }} au
+                  {{ lastDay(range) | cmDate: 'EEEE d MMMM' }}</ng-container
                 >
               }
             </p>
@@ -166,8 +166,8 @@
                 (click)="pickWeek()"
                 i18n="@@owner.calendar.pick-week"
               >
-                Ou toute la semaine, du samedi {{ saturday.start | date: 'd MMMM' }} au samedi
-                {{ saturday.end | date: 'd MMMM' }}
+                Ou toute la semaine, du samedi {{ saturday.start | cmDate: 'd MMMM' }} au samedi
+                {{ saturday.end | cmDate: 'd MMMM' }}
               </button>
             }
 
@@ -221,8 +221,8 @@
           <div class="panel panel--sheet">
             <p class="panel__title">{{ sourceLabel(period.source) }}</p>
             <p class="panel__meta" i18n="@@owner.calendar.period-meta">
-              Du {{ period.start | date: 'EEEE d MMMM' }} au
-              {{ lastDay(period) | date: 'EEEE d MMMM' }} ·
+              Du {{ period.start | cmDate: 'EEEE d MMMM' }} au
+              {{ lastDay(period) | cmDate: 'EEEE d MMMM' }} ·
               {dayCount(period), plural, =1 {1 jour} other {{{ dayCount(period) }} jours}}
             </p>
             @if (period.note) {
@@ -280,7 +280,8 @@
                     [class]="'legend__swatch legend__swatch--' + sourceClass(period.source)"
                   ></i>
                   <span class="periods__dates">
-                    {{ period.start | date: 'd MMM' }} → {{ lastDay(period) | date: 'd MMM yyyy' }}
+                    {{ period.start | cmDate: 'd MMM' }} →
+                    {{ lastDay(period) | cmDate: 'd MMM yyyy' }}
                     @if (period.note) {
                       <span class="periods__note">{{ period.note }}</span>
                     }

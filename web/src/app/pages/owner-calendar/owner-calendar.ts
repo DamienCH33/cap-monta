@@ -1,9 +1,10 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, LOCALE_ID, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
+import { firstOfMonth } from '../../core/i18n/dates';
+import { CmDate } from '../../shared/cm-date/cm-date';
 import { apiErrorMessage } from '../../core/http/api-error';
 import { ownerTitle } from '../../core/models/owner-accommodation';
 import {
@@ -51,7 +52,7 @@ const MORE_MONTHS = 18;
  */
 @Component({
   selector: 'cm-owner-calendar',
-  imports: [DatePipe, FormsModule, RouterLink],
+  imports: [CmDate, FormsModule, RouterLink],
   templateUrl: './owner-calendar.html',
   styleUrl: './owner-calendar.scss',
 })
@@ -188,11 +189,13 @@ export class OwnerCalendar {
   }
 
   dayLabel(day: Day): string {
-    const date = localDate(day.key).toLocaleDateString(this.locale, {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    });
+    const date = firstOfMonth(
+      localDate(day.key).toLocaleDateString(this.locale, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      }),
+    );
 
     return null === day.period
       ? $localize`:@@owner.calendar.day-label-free:${date}:date:, libre`

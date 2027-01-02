@@ -1,6 +1,6 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, input, signal } from '@angular/core';
 
+import { CmDate } from '../cm-date/cm-date';
 import { BusyPeriod } from '../../core/models/availability';
 import { currentLangOption } from '../../core/i18n/lang';
 import { Icon } from '../icon/icon';
@@ -30,7 +30,7 @@ function isoDay(date: Date): string {
 
 @Component({
   selector: 'cm-calendar',
-  imports: [Icon, DatePipe],
+  imports: [Icon, CmDate],
   templateUrl: './calendar.html',
   styleUrl: './calendar.scss',
 })

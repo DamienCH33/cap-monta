@@ -84,7 +84,7 @@
           @for (period of season.periods; track period.id) {
             <li class="period" [class.period--editing]="draft()?.id === period.id">
               <div class="period__dates">
-                {{ period.start | date: 'EEE d MMM' }} → {{ period.end | date: 'EEE d MMM' }}
+                {{ period.start | cmDate: 'EEE d MMM' }} → {{ period.end | cmDate: 'EEE d MMM' }}
               </div>
               <div class="period__prices">
                 @if (period.weeklyPrice) {
@@ -338,7 +338,8 @@
           <ul class="past__list">
             @for (period of past(); track period.id) {
               <li i18n="@@owner.rates.past-item">
-                {{ period.start | date: 'd MMM yyyy' }} → {{ period.end | date: 'd MMM yyyy' }} ·
+                {{ period.start | cmDate: 'd MMM yyyy' }} →
+                {{ period.end | cmDate: 'd MMM yyyy' }} ·
                 @if (period.weeklyPrice) {
                   {{ toEuros(period.weeklyPrice) }} € / sem.
                 }

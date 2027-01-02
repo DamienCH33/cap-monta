@@ -1,10 +1,10 @@
-import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 
+import { CmDate } from '../../shared/cm-date/cm-date';
 import { environment } from '../../../environments/environment';
 import { apiErrorMessage } from '../../core/http/api-error';
 import { bookingStatusLabel, BookingStatus } from '../../core/models/booking-answer';
@@ -18,7 +18,7 @@ import { SeoService } from '../../core/services/seo';
  */
 @Component({
   selector: 'cm-my-requests',
-  imports: [DatePipe, FormsModule, RouterLink],
+  imports: [CmDate, FormsModule, RouterLink],
   templateUrl: './my-requests.html',
   styleUrl: './my-requests.scss',
 })

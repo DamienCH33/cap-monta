@@ -19,7 +19,7 @@
         @case ('pending') {
           <p i18n="@@tracking.pending">
             Le propriétaire a jusqu'au
-            <strong>{{ current.expiresAt | date: expiresFormat }}</strong> pour répondre. Vous
+            <strong>{{ current.expiresAt | cmDate: expiresFormat }}</strong> pour répondre. Vous
             recevrez sa réponse par email.
           </p>
         }
@@ -32,7 +32,9 @@
           <p i18n="@@tracking.declined">Le propriétaire ne peut pas vous accueillir à ces dates.</p>
         }
         @case ('expired') {
-          <p i18n="@@tracking.expired">Le propriétaire n'a pas répondu à temps. Vous ne devez rien.</p>
+          <p i18n="@@tracking.expired">
+            Le propriétaire n'a pas répondu à temps. Vous ne devez rien.
+          </p>
         }
         @case ('cancelled') {
           <p i18n="@@tracking.cancelled">Ce séjour est annulé.</p>
@@ -67,13 +69,14 @@
           <dt i18n="@@tracking.stay">Séjour</dt>
           <dd>
             <ng-container i18n="@@tracking.dates"
-              >Du {{ current.start | date: 'EEEE d MMMM' }} au
-              {{ current.end | date: 'EEEE d MMMM yyyy' }}</ng-container
+              >Du {{ current.start | cmDate: 'EEEE d MMMM' }} au
+              {{ current.end | cmDate: 'EEEE d MMMM yyyy' }}</ng-container
             >
             ·
-            <ng-container i18n="@@count.nights"
-              >{current.nights, plural, =1 {1 nuit} other {{{ current.nights }} nuits}}</ng-container
-            >
+            <ng-container i18n="@@count.nights">{current.nights, plural,
+              =1 {1 nuit}
+              other {{{ current.nights }} nuits}
+            }</ng-container>
           </dd>
         </div>
         <div>
@@ -91,7 +94,9 @@
                 <ng-container i18n="@@tracking.estimated">(estimé)</ng-container>
               }
             } @else {
-              <ng-container i18n="@@tracking.to-agree">à convenir avec le propriétaire</ng-container>
+              <ng-container i18n="@@tracking.to-agree"
+                >à convenir avec le propriétaire</ng-container
+              >
             }
           </dd>
         </div>
@@ -133,7 +138,12 @@
                 <ng-container i18n="@@tracking.yes-cancel">Oui, annuler</ng-container>
               }
             </button>
-            <button type="button" class="button button--ghost" (click)="confirming.set(false)" i18n="@@tracking.keep">
+            <button
+              type="button"
+              class="button button--ghost"
+              (click)="confirming.set(false)"
+              i18n="@@tracking.keep"
+            >
               Non, garder
             </button>
           </div>

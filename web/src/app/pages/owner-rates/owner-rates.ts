@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -6,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, Observable, of } from 'rxjs';
 
+import { CmDate } from '../../shared/cm-date/cm-date';
 import { apiErrorMessage } from '../../core/http/api-error';
 import { OwnerAccommodation, ownerTitle } from '../../core/models/owner-accommodation';
 import {
@@ -43,7 +43,7 @@ interface Draft {
  */
 @Component({
   selector: 'cm-owner-rates',
-  imports: [DatePipe, FormsModule, RouterLink, TermsNotice],
+  imports: [CmDate, FormsModule, RouterLink, TermsNotice],
   templateUrl: './owner-rates.html',
   styleUrl: './owner-rates.scss',
 })

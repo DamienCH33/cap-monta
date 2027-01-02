@@ -7,7 +7,7 @@
     </p>
     @if (mine.featuredUntil) {
       <p class="referral__state" role="status" i18n="@@referral.featured">
-        Votre annonce est mise en avant jusqu'au {{ mine.featuredUntil | date: 'd MMMM y' }}.
+        Votre annonce est mise en avant jusqu'au {{ mine.featuredUntil | cmDate: 'd MMMM y' }}.
       </p>
     }
     @if (mine.published > 0) {

@@ -37,7 +37,12 @@ export class PhotoGallery {
     return `${this.label()}, photo ${index + 1} sur ${this.photos().length}`;
   }
 
-  /** Le navigateur choisit la miniature sur mobile et la grande version ailleurs. */
+  /**
+   * Le navigateur choisit la taille d'après « sizes ». La première photo est nette partout ; sa
+   * miniature, en fond, s'affiche en attendant. Les suivantes restent légères sur téléphone
+   * (« 45vw » pour des écrans qui comptent trois pixels pour un) : elles ne retardent pas la
+   * première, et la visionneuse les montre en grand.
+   */
   srcset(photo: Photo): string {
     return `${photo.thumbUrl} ${Math.min(THUMB_WIDTH, photo.width)}w, ${photo.url} ${photo.width}w`;
   }

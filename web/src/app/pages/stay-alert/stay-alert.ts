@@ -1,8 +1,8 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
+import { CmDate } from '../../shared/cm-date/cm-date';
 import { apiErrorMessage } from '../../core/http/api-error';
 import { StayAlertService, StayAlertView } from '../../core/services/stay-alert';
 import { SeoService } from '../../core/services/seo';
@@ -13,7 +13,7 @@ import { SeoService } from '../../core/services/seo';
  */
 @Component({
   selector: 'cm-stay-alert',
-  imports: [DatePipe, RouterLink],
+  imports: [CmDate, RouterLink],
   templateUrl: './stay-alert.html',
   styleUrl: './stay-alert.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
