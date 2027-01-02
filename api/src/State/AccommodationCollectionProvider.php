@@ -10,11 +10,12 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\AccommodationResource;
 use App\Entity\Accommodation;
 use App\Repository\AccommodationRepository;
+use App\Service\Pricing\StayPrices;
 
 /**
  * GET /api/accommodations.
  *
- * With arrival and departure: only what is actually free for that stay.
+ * With arrival and departure: only what is actually free for that stay, at the price of that stay.
  * Without: the whole catalogue.
  *
  * @implements ProviderInterface<AccommodationResource>
@@ -24,6 +25,7 @@ final readonly class AccommodationCollectionProvider implements ProviderInterfac
     public function __construct(
         private AccommodationRepository $accommodations,
         private AccommodationCards $cards,
+        private StayPrices $stayPrices,
     ) {
     }
 
@@ -52,13 +54,15 @@ final readonly class AccommodationCollectionProvider implements ProviderInterfac
         );
 
         // Les prix servent au tri : il les faut pour toute la liste, pas seulement pour la page.
-        $prices = $this->accommodations->findPriceFromBySlugs(array_map(
-            static fn (Accommodation $accommodation): string => $accommodation->getSlug(),
-            $accommodations,
-        ));
+        $slugs = array_map(static fn (Accommodation $accommodation): string => $accommodation->getSlug(), $accommodations);
+        $prices = $this->accommodations->findPriceFromBySlugs($slugs);
+        $stays = null !== $query->arrival && null !== $query->departure
+            ? $this->stayPrices->of($slugs, $query->arrival, $query->departure)
+            : [];
 
         if (null !== $query->order) {
-            $accommodations = $this->sortByPrice($accommodations, $prices, 'price_desc' === $query->order);
+            $shown = [] === $stays ? $prices : array_map(static fn (array $stay): ?int => $stay['price'], $stays);
+            $accommodations = $this->sortByPrice($accommodations, $shown, 'price_desc' === $query->order);
         }
 
         $total = count($accommodations);
@@ -66,6 +70,10 @@ final readonly class AccommodationCollectionProvider implements ProviderInterfac
 
         // Le calcul des disponibilités, lui, ne porte que sur la page affichée.
         $resources = $this->cards->of($page, $query->arrival, $prices);
+
+        foreach ($resources as $resource) {
+            $resource->stay = $stays[$resource->slug] ?? null;
+        }
 
         return new TraversablePaginator(
             new \ArrayIterator($resources),
