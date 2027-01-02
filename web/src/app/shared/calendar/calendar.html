@@ -26,7 +26,7 @@
   <div class="calendar__months">
     @for (month of months(); track month.key) {
       <section class="month">
-        <h3 class="month__label">{{ month.first | date: 'MMMM yyyy' }}</h3>
+        <h3 class="month__label">{{ month.first | cmDate: 'MMMM yyyy' }}</h3>
 
         <div class="month__grid">
           @for (weekday of weekdays; track $index) {

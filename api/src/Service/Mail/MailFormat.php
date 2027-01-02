@@ -25,7 +25,7 @@ final class MailFormat
     {
         [$icu, $pattern] = self::FORMATS[Locales::normalize($locale)];
 
-        return (string) (new \IntlDateFormatter($icu, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, null, null, $pattern))->format($date);
+        return self::format($date, $icu, $pattern);
     }
 
     /** The answer deadline, in Paris time: "jeudi 24 septembre à 14h00", "Thursday 24 September at 14:00"… */
@@ -33,7 +33,15 @@ final class MailFormat
     {
         [$icu, , $pattern] = self::FORMATS[Locales::normalize($locale)];
 
-        return (string) (new \IntlDateFormatter($icu, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, 'Europe/Paris', null, $pattern))->format($date);
+        return self::format($date, $icu, $pattern, 'Europe/Paris');
+    }
+
+    private static function format(\DateTimeImmutable $date, string $icu, string $pattern, ?string $timezone = null): string
+    {
+        $text = (string) (new \IntlDateFormatter($icu, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, $timezone, null, $pattern))->format($date);
+
+        // "lundi 1 février" is written "lundi 1er février": ICU does not know.
+        return 'fr_FR' === $icu ? (string) preg_replace('/(?<!\d)1(?= \p{L})/u', '1er', $text) : $text;
     }
 
     /** Whole euros: "1 234 €", "€1,234", "€ 1.234", "1.234 €". */

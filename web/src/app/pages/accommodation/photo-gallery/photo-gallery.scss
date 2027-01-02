@@ -24,7 +24,7 @@
     padding: 0;
     overflow: hidden;
     cursor: zoom-in;
-    background: var(--tile-sea);
+    background: var(--tile-sea) center / cover no-repeat;
     border: none;
     scroll-snap-align: start;
 

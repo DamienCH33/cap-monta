@@ -78,8 +78,8 @@
               }}</a>
               <p class="card__dates">
                 <ng-container i18n="@@owner.requests.dates"
-                  >Du {{ request.start | date: 'EEE d MMM' }} au
-                  {{ request.end | date: 'EEE d MMM yyyy' }}</ng-container
+                  >Du {{ request.start | cmDate: 'EEE d MMM' }} au
+                  {{ request.end | cmDate: 'EEE d MMM yyyy' }}</ng-container
                 >
                 ·
                 <ng-container i18n="@@owner.requests.nights">{request.nights, plural,
@@ -141,14 +141,14 @@
             }
             @if (request.outsideRules) {
               <p class="flag flag--warn" i18n="@@owner.requests.outside-rules">
-                Hors de vos règles : arrivée un {{ request.start | date: 'EEEE' }}, vous préférez le
-                samedi sur cette période. À vous de voir.
+                Hors de vos règles : arrivée un {{ request.start | cmDate: 'EEEE' }}, vous préférez
+                le samedi sur cette période. À vous de voir.
               </p>
             }
             <p class="card__deadline" [class.card__deadline--urgent]="hoursLeft(request) < 12">
               @if (hoursLeft(request) > 0) {
                 <ng-container i18n="@@owner.requests.deadline"
-                  >Répondez avant le {{ request.expiresAt | date: expiresFormat }} (reste
+                  >Répondez avant le {{ request.expiresAt | cmDate: expiresFormat }} (reste
                   {{ hoursLeft(request) }} h).</ng-container
                 >
               } @else {

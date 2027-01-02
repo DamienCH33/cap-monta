@@ -95,8 +95,8 @@
                 @for (period of logement.pricePeriods; track period.startDate) {
                   <tr class="rates__row">
                     <td class="rates__period">
-                      {{ period.startDate | date: 'd MMM yyyy' }} –
-                      {{ period.endDate | date: 'd MMM yyyy' }}
+                      {{ period.startDate | cmDate: 'd MMM yyyy' }} –
+                      {{ period.endDate | cmDate: 'd MMM yyyy' }}
                     </td>
                     <td class="rates__price">
                       @if (period.weeklyPrice) {

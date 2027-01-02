@@ -1,8 +1,8 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
 
+import { CmDate } from '../../shared/cm-date/cm-date';
 import { Accommodation } from '../../core/models/accommodation';
 import { Guests, guestsFromQuery, NO_GUESTS, travellerCount } from '../../core/models/guests';
 import { SearchCriteria } from '../../core/models/search-criteria';
@@ -36,7 +36,7 @@ import { StayAlertForm } from '../../shared/stay-alert-form/stay-alert-form';
     AccommodationCard,
     FilterSheet,
     RouterLink,
-    DatePipe,
+    CmDate,
     Pagination,
     StayAlertForm,
   ],

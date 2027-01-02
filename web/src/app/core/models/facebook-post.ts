@@ -1,3 +1,4 @@
+import { firstOfMonth } from '../i18n/dates';
 import { currentLangOption } from '../i18n/lang';
 import { Accommodation, typeLabel } from './accommodation';
 import { BusyPeriod } from './availability';
@@ -18,11 +19,13 @@ function iso(date: Date): string {
 }
 
 function shortDate(value: string): string {
-  return new Intl.DateTimeFormat(currentLangOption().tag, {
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  }).format(day(value));
+  return firstOfMonth(
+    new Intl.DateTimeFormat(currentLangOption().tag, {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    }).format(day(value)),
+  );
 }
 
 /** L'été qui vient : celui de cette année jusqu'en août, le suivant à partir de septembre. */

@@ -1,8 +1,8 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
+import { CmDate } from '../../shared/cm-date/cm-date';
 import { apiErrorMessage } from '../../core/http/api-error';
 import {
   bookingPrice,
@@ -21,7 +21,7 @@ import { euros } from '../../core/models/stay-terms';
  */
 @Component({
   selector: 'cm-booking-tracking',
-  imports: [DatePipe, RouterLink],
+  imports: [CmDate, RouterLink],
   templateUrl: './booking-tracking.html',
   styleUrl: './booking-tracking.scss',
 })
@@ -79,7 +79,12 @@ export class BookingTracking {
       },
       error: (error: HttpErrorResponse) => {
         this.saving.set(false);
-        this.error.set(apiErrorMessage(error, $localize`:@@tracking.cancel-failed:L’annulation a échoué. Réessayez.`));
+        this.error.set(
+          apiErrorMessage(
+            error,
+            $localize`:@@tracking.cancel-failed:L’annulation a échoué. Réessayez.`,
+          ),
+        );
       },
     });
   }

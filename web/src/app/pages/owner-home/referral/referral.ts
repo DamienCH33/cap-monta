@@ -1,6 +1,6 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 
+import { CmDate } from '../../../shared/cm-date/cm-date';
 import { Referral } from '../../../core/models/referral';
 import { AuthService } from '../../../core/services/auth';
 import { ShareButton } from '../../../shared/share-button/share-button';
@@ -11,7 +11,7 @@ import { ShareButton } from '../../../shared/share-button/share-button';
  */
 @Component({
   selector: 'cm-referral',
-  imports: [DatePipe, ShareButton],
+  imports: [CmDate, ShareButton],
   templateUrl: './referral.html',
   styleUrl: './referral.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

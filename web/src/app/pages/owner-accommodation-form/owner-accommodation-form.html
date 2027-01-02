@@ -33,11 +33,7 @@
       Remplissez tout d'une traite pour publier tout de suite, ou enregistrez un brouillon et
       reprenez plus tard : rien n'est visible tant que vous ne publiez pas.
     </p>
-    <p class="listing-form__intro" i18n="@@owner.form.intro.import">
-      Déjà une annonce ailleurs ?
-      <a routerLink="/mon-espace/importer">Importez son texte</a> : logement, tarifs et dates prises
-      remplis pour vous, à vérifier avant d'enregistrer.
-    </p>
+    <cm-import-invite />
   }
 
   @if (loading()) {

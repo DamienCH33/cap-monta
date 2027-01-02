@@ -1,9 +1,9 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 
+import { CmDate } from '../cm-date/cm-date';
 import { DISTRICT_AREAS, DistrictArea } from '../../core/models/district';
 import { FavoriteButton } from '../favorite-button/favorite-button';
 import { stayParams } from '../../core/models/stay-query';
@@ -15,7 +15,7 @@ import { Accommodation, homeTitle, kindLabel } from '../../core/models/accommoda
 
 @Component({
   selector: 'cm-accommodation-card',
-  imports: [DatePipe, RouterLink, Icon, FavoriteButton],
+  imports: [CmDate, RouterLink, Icon, FavoriteButton],
   templateUrl: './accommodation-card.html',
   styleUrl: './accommodation-card.scss',
 })
@@ -32,6 +32,8 @@ export class AccommodationCard {
   readonly accommodation = input.required<Accommodation>();
   /** Mis en avant par un parrainage : toujours dit sur la carte. Accueil seulement. */
   readonly featured = input(false);
+  /** Visible dès l'ouverture de la page : sa photo n'attend pas. */
+  readonly eager = input(false);
   readonly area = computed(() => {
     const key = this.accommodation().districtArea;
 

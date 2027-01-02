@@ -7,7 +7,8 @@
         [attr.width]="cover.width"
         [attr.height]="cover.height"
         alt=""
-        loading="lazy"
+        [attr.loading]="eager() ? 'eager' : 'lazy'"
+        [attr.fetchpriority]="eager() ? 'high' : null"
         decoding="async"
       />
     } @else {
@@ -91,14 +92,15 @@
           <span
             class="strip__week"
             [class.strip__week--taken]="!week.free"
-            [title]="(week.start | date: 'd MMMM') + (week.free ? freeSuffix : takenSuffix)"
+            [title]="(week.start | cmDate: 'd MMMM') + (week.free ? freeSuffix : takenSuffix)"
           ></span>
         }
       </div>
       <div class="strip__months">
-        <span>{{ accommodation().availability[0].start | date: 'MMMM' }}</span>
+        <span>{{ accommodation().availability[0].start | cmDate: 'MMMM' }}</span>
         <span>{{
-          accommodation().availability[accommodation().availability.length - 1].start | date: 'MMMM'
+          accommodation().availability[accommodation().availability.length - 1].start
+            | cmDate: 'MMMM'
         }}</span>
       </div>
     </div>

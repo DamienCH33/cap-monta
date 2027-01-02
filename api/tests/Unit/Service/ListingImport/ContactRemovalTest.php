@@ -23,6 +23,8 @@ final class ContactRemovalTest extends TestCase
         yield 'when to call' => ['Me joindre par sms au 06 39 98 00 00, le soir de préférence. Draps fournis.', 'Draps fournis.'];
         yield 'in brackets' => ['Terrasse (calme) et jardin. N\'hésitez pas à me contacter (06 39 98 00 00)', 'Terrasse (calme) et jardin.'];
         yield 'German' => ['Ruhige Lage. Kontakt: +49 170 1234567 oder max@example.com', 'Ruhige Lage.'];
+        yield 'a message' => ["Non fumeur.\nMichel, 06.39.98.00.00 (laisser un message)", 'Non fumeur.'];
+        yield 'English' => ["Deposit €300.\nText me on +44 7700 900123", 'Deposit €300.'];
         // What describes the home stays, word for word.
         yield 'at the end of a description' => ['Bungalow 4 personnes, 2 chambres, calme, contact 06.39.98.00.00.', 'Bungalow 4 personnes, 2 chambres, calme.'];
         yield 'before something useful' => ['Réservation par téléphone au 06 39 98 00 00, caution 300 €.', 'Réservation, caution 300 €.'];

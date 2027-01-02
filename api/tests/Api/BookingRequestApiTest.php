@@ -309,7 +309,7 @@ final class BookingRequestApiTest extends ApiTestCase
         self::assertInstanceOf(\Symfony\Component\Mime\Email::class, $toEditor);
         self::assertEmailAddressContains($toEditor, 'To', 'moderation@example.com');
         self::assertSame('Nouvelle demande : Mobil-home · Test district — Cap Monta', $toEditor->getSubject());
-        self::assertEmailTextBodyContains($toEditor, 'Séjour : du jeudi 1 juillet 2027 au jeudi 8 juillet 2027');
+        self::assertEmailTextBodyContains($toEditor, 'Séjour : du jeudi 1er juillet 2027 au jeudi 8 juillet 2027');
         self::assertEmailTextBodyContains($toEditor, 'Propriétaire : ');
         foreach (['damien@example.com', '06 12 34 56 78', 'Damien Chauveau'] as $private) {
             self::assertEmailTextBodyNotContains($toEditor, $private);

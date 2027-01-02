@@ -2,6 +2,7 @@ import { Component, computed, ElementRef, inject, input, model, signal } from '@
 
 import { BusyPeriod } from '../../core/models/availability';
 import { plusDays, today } from '../../core/models/stay-dates';
+import { firstOfMonth } from '../../core/i18n/dates';
 import { currentLang, currentLangOption } from '../../core/i18n/lang';
 
 interface Day {
@@ -80,7 +81,7 @@ export function shortDate(iso: string): string {
   const [year, month, day] = parts(iso);
   const weekday = new Date(year, month - 1, day).getDay();
 
-  return `${SHORT_DAYS[weekday]} ${day} ${SHORT_MONTHS[month - 1]}`;
+  return firstOfMonth(`${SHORT_DAYS[weekday]} ${day} ${SHORT_MONTHS[month - 1]}`);
 }
 
 export function nights(arrival: string, departure: string): number {
@@ -276,7 +277,9 @@ export class DateRange {
         label: n + 1,
         name:
           'fr' === currentLang()
-            ? `${DAYS[weekday]} ${n + 1} ${MONTHS[first.getMonth()]} ${first.getFullYear()}`
+            ? firstOfMonth(
+                `${DAYS[weekday]} ${n + 1} ${MONTHS[first.getMonth()]} ${first.getFullYear()}`,
+              )
             : intl(iso, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
         saturday: 6 === weekday,
         past: iso < min,

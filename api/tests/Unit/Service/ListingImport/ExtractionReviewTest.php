@@ -253,6 +253,12 @@ final class ExtractionReviewTest extends TestCase
         yield 'the month only once' => ['Loué du 17 au 31 juillet', '2027-07-17', true];
         yield 'two ranges, one month' => ['Pris du 3 au 10 et du 17 au 24 juillet', '2027-07-03', true];
         yield 'with the days of the week' => ['Loué du samedi 17 au samedi 31 juillet', '2027-07-17', true];
+        yield 'the month first, on a rate line' => ['Août : 950 € la semaine (loué du 7 au 21)', '2027-08-07', true];
+        yield 'the month first, in English' => ['August: €880 per week, booked from the 7th to the 21st', '2027-08-07', true];
+        yield 'another month in between' => ['Juillet 900 €, août 950 € (loué du 7 au 21)', '2027-07-07', false];
+        yield 'the days have their own month' => ['Août 950 €, loué du 7 au 21 juillet', '2027-08-07', false];
+        yield 'their own month, in numbers' => ['Août 950 €, loué du 7 au 21/07', '2027-08-07', false];
+        yield 'nights, not a day' => ['Août : 950 €, de 7 nuits minimum', '2027-08-07', false];
         yield 'numbers, the month only once' => ['Réservé du 17 au 31/07', '2027-07-17', true];
         yield 'dashes' => ['Complet 17-31 juillet', '2027-07-17', true];
         yield 'English' => ['Booked from 3rd to 17th of July', '2027-07-03', true];

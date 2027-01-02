@@ -17,7 +17,7 @@ final class ContactRemoval
     /** Words that invite to get in touch, in the four languages of the site (regular expressions). */
     private const array INVITES = [
         'contact\w*', 'joindre', 'joignable\w*', 't[ée]l(?:[ée]ph\w*)?', 'portable', 'courriel', '(?:m[’\']?)?appel\w*', 'rappel\w*',
-        '[ée]cri(?:re|vez)\w*', 'e-?mails?', 'mails?', 'sms', 'whats ?app', 'phone', 'call',
+        '[ée]cri(?:re|vez)\w*', 'e-?mails?', 'mails?', 'sms', 'whats ?app', 'phone', 'call', '(?:text|message|reach) me',
         'kontakt\w*', 'telef\w*', 'handy', 'anruf\w*', 'rufen', 'bellen',
     ];
 
@@ -27,8 +27,8 @@ final class ContactRemoval
         'please', 'for', 'or', 'of', 'and', 'bitte', 'oder', 'und', 'bei', 'unter', 'graag',
     ];
 
-    /** When to call, said after the number: gone with it. */
-    private const string WHEN = '/^(?:(?:de|en|le|la|apr[èe]s|avant|entre|[àa] partir de|plut[ôo]t|uniquement|after|before|nach|ab|abends|evenings?|na|voor)\b.*(?:soir\w*|matin\w*|midi|journ[ée]e|week-?end|pr[ée]f[ée]rence|\d{1,2}\s?h|\d{1,2}\s?(?:am|pm|uhr|uur)).*|abends|evenings?)$/iu';
+    /** When to call, or "laisser un message", said after the number: gone with it. */
+    private const string WHEN = '/^(?:(?:merci de |please )?(?:laisse[rz]|leave)\b.*(?:messages?|sms|msg)\b.*|(?:de|en|le|la|apr[èe]s|avant|entre|[àa] partir de|plut[ôo]t|uniquement|after|before|nach|ab|abends|evenings?|na|voor)\b.*(?:soir\w*|matin\w*|midi|journ[ée]e|week-?end|pr[ée]f[ée]rence|\d{1,2}\s?h|\d{1,2}\s?(?:am|pm|uhr|uur)).*|abends|evenings?)$/iu';
 
     /**
      * @param list<string> $contacts as found in this text by ContactDetector
