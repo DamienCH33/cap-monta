@@ -71,7 +71,7 @@ use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
                     castToArray: true,
                 ),
                 'order' => new QueryParameter(
-                    description: 'Tri par prix à la semaine, les logements sans tarif en dernier',
+                    description: 'Tri par prix du séjour si les dates sont données, sinon par prix à la semaine ; sans tarif en dernier',
                     schema: ['type' => 'string', 'enum' => ['price_asc', 'price_desc']],
                 ),
                 'page' => new QueryParameter(
@@ -134,6 +134,12 @@ final class AccommodationResource
         public ?string $name = null,
         /** Day of the last change (Y-m-d), for the sitemap. */
         public ?string $updatedAt = null,
+        /**
+         * The stay searched for, null without dates. Its price is null when a night has no rate.
+         *
+         * @var array{nights: int, price: int|null, minimumNights: int}|null
+         */
+        public ?array $stay = null,
     ) {
     }
 

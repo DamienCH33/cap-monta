@@ -82,6 +82,36 @@ final class AccommodationFilterTest extends ApiTestCase
         self::assertSame(['b-cher', 'a-pas-cher', 'c-sans-tarif'], $this->slugs('order=price_desc'));
     }
 
+    public function testShowsThePriceOfTheSearchedWeekAndNotTheLowestOfTheYear(): void
+    {
+        $home = AccommodationFactory::createOne(['slug' => 'a-mobil-home']);
+        AccommodationFactory::createOne(['slug' => 'b-sans-tarif']);
+        $this->weeklyRate($home, 40000, '2027-04-03', '2027-07-31');
+        $this->weeklyRate($home, 80000, '2027-07-31', '2027-08-28', 7);
+
+        [$priced, $unpriced] = $this->search('arrival=2027-08-07&departure=2027-08-14');
+        self::assertSame(['nights' => 7, 'price' => 80000, 'minimumNights' => 7], $priced['stay']);
+        self::assertSame(40000, $priced['priceFrom']);
+        self::assertSame(['nights' => 7, 'price' => null, 'minimumNights' => 1], $unpriced['stay']);
+
+        // Dates only partly covered by a rate: no price rather than a wrong one.
+        self::assertNull($this->search('arrival=2027-08-21&departure=2027-09-04')[0]['stay']['price'] ?? null);
+        // No dates: no stay, the card falls back on the lowest price.
+        self::assertNull($this->search('')[0]['stay'] ?? null);
+    }
+
+    public function testSortsByThePriceOfTheSearchedStay(): void
+    {
+        $cheapInWinter = AccommodationFactory::createOne(['slug' => 'a-pas-cher-hors-saison']);
+        $steady = AccommodationFactory::createOne(['slug' => 'b-stable']);
+        $this->weeklyRate($cheapInWinter, 20000, '2027-02-06', '2027-07-03');
+        $this->weeklyRate($cheapInWinter, 90000, '2027-07-03', '2027-08-28');
+        $this->weeklyRate($steady, 60000, '2027-02-06', '2027-08-28');
+
+        self::assertSame(['a-pas-cher-hors-saison', 'b-stable'], $this->slugs('order=price_asc'));
+        self::assertSame(['b-stable', 'a-pas-cher-hors-saison'], $this->slugs('order=price_asc&arrival=2027-08-07&departure=2027-08-14'));
+    }
+
     public function testRejectsAnUnknownType(): void
     {
         $this->client->request('GET', '/api/accommodations?type[]=yacht', server: ['HTTP_ACCEPT' => 'application/ld+json']);
@@ -95,22 +125,31 @@ final class AccommodationFilterTest extends ApiTestCase
      */
     private function slugs(string $query): array
     {
+        return array_column($this->search($query), 'slug');
+    }
+
+    /**
+     * @return list<array{slug: string, priceFrom?: int|null, stay?: array{nights: int, price: int|null, minimumNights: int}|null}>
+     */
+    private function search(string $query): array
+    {
         $this->client->request('GET', '/api/accommodations?'.$query, server: ['HTTP_ACCEPT' => 'application/ld+json']);
 
         self::assertResponseIsSuccessful();
 
-        /** @var array{member: list<array{slug: string}>} $body */
+        /** @var array{member: list<array{slug: string, priceFrom?: int|null, stay?: array{nights: int, price: int|null, minimumNights: int}|null}>} $body */
         $body = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
 
-        return array_column($body['member'], 'slug');
+        return $body['member'];
     }
 
-    private function weeklyRate(Accommodation $accommodation, int $weeklyPrice): void
+    private function weeklyRate(Accommodation $accommodation, int $weeklyPrice, string $start = '2027-06-01', string $end = '2027-09-01', int $minimumNights = 1): void
     {
         $em = self::getContainer()->get(EntityManagerInterface::class);
 
-        $period = new PricePeriod($accommodation, new \DateTimeImmutable('2027-06-01'), new \DateTimeImmutable('2027-09-01'));
+        $period = new PricePeriod($accommodation, new \DateTimeImmutable($start), new \DateTimeImmutable($end));
         $period->setWeeklyPrice($weeklyPrice);
+        $period->setMinimumNights($minimumNights);
 
         $em->persist($period);
         $em->flush();

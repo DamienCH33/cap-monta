@@ -20,6 +20,8 @@ export interface Accommodation {
   terms: StayTerms;
   description: string;
   priceFrom: number | null;
+  /** Le séjour cherché, dans la liste seulement : absent ou null sans dates. */
+  stay?: StayPrice | null;
   availability: AvailabilityWeek[];
   pricePeriods: PricePeriod[];
   /** Photo de couverture : présente sur les cartes comme sur la fiche, null sans photo. */
@@ -28,6 +30,13 @@ export interface Accommodation {
   photos: Photo[];
   /** Le propriétaire a vérifié son calendrier il y a moins de 30 jours. */
   calendarUpToDate: boolean;
+}
+
+export interface StayPrice {
+  nights: number;
+  /** En centimes ; null quand une nuit n'a pas de tarif publié. */
+  price: number | null;
+  minimumNights: number;
 }
 
 export interface Photo {

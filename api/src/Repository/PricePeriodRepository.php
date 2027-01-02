@@ -44,6 +44,40 @@ class PricePeriodRepository extends ServiceEntityRepository
     }
 
     /**
+     * The same for several accommodations at once, to avoid one query per card.
+     *
+     * @param list<string> $slugs
+     *
+     * @return array<string, list<PricePeriod>> indexed by accommodation slug
+     */
+    public function findCoveringStayBySlugs(array $slugs, \DateTimeImmutable $arrival, \DateTimeImmutable $departure): array
+    {
+        if ([] === $slugs) {
+            return [];
+        }
+
+        $qb = $this->createQueryBuilder('p')
+            ->join('p.accommodation', 'a')
+            ->andWhere('a.slug IN (:slugs)')
+            ->orderBy('p.startDate', 'ASC')
+            ->setParameter('slugs', $slugs)
+            ->setParameter('arrival', $arrival)
+            ->setParameter('departure', $departure);
+
+        StayOverlap::apply($qb, 'p');
+
+        /** @var list<PricePeriod> $rows */
+        $rows = $qb->getQuery()->getResult();
+        $bySlug = [];
+
+        foreach ($rows as $period) {
+            $bySlug[$period->getAccommodation()->getSlug()][] = $period;
+        }
+
+        return $bySlug;
+    }
+
+    /**
      * Another period of the accommodation overlapping these dates, the edited one excepted.
      */
     public function hasOverlap(Accommodation $accommodation, \DateTimeImmutable $start, \DateTimeImmutable $end, ?PricePeriod $except = null): bool

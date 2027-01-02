@@ -38,7 +38,7 @@ final class QuoteCalculator
         $maxCapacity = $accommodation->getMaxCapacity();
 
         $periods = $this->pricePeriods->findCoveringStay($accommodation, $arrival, $departure);
-        $minimumNights = $this->minimumNights($periods);
+        $minimumNights = self::minimumNights($periods);
 
         $refusal = match (true) {
             $nights < 1 => BookingRefusalReason::StayTooShort,
@@ -141,7 +141,7 @@ final class QuoteCalculator
      *
      * @param list<PricePeriod> $periods
      */
-    private function minimumNights(array $periods): int
+    public static function minimumNights(array $periods): int
     {
         $minimums = array_map(
             static fn (PricePeriod $period): int => $period->getMinimumNights(),

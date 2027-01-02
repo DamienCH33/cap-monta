@@ -58,9 +58,25 @@
       </p>
     </div>
 
-    @if (accommodation().priceFrom) {
+    @if (accommodation().stay; as searched) {
       <p class="card__price">
-        <b>{{ euros(accommodation().priceFrom!) }}</b>
+        @if (searched.nights < searched.minimumNights) {
+          <span i18n="@@card.minimum-nights">{{ searched.minimumNights }} nuits minimum</span>
+        } @else if (searched.price !== null) {
+          <b>{{ euros(searched.price) }}</b
+          >&ngsp;
+          <span i18n="@@card.for-nights">{searched.nights, plural,
+            =1 {pour 1 nuit}
+            other {pour {{ searched.nights }} nuits}
+          }</span>
+        } @else {
+          <span i18n="@@card.ask">Nous consulter</span>
+        }
+      </p>
+    } @else if (accommodation().priceFrom) {
+      <p class="card__price">
+        <b><span i18n="@@card.price-from">dès</span>&ngsp;{{ euros(accommodation().priceFrom!) }}</b
+        >&ngsp;
         <span i18n="@@card.per-week">/ semaine</span>
       </p>
     } @else {
