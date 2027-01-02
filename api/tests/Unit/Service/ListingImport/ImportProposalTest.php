@@ -27,6 +27,13 @@ final class ImportProposalTest extends TestCase
         self::assertSame([42000, null, 1, true, true], $this->pick($proposal['periods'][1], 'weeklyPrice', 'nightlyPrice', 'minimumNights', 'unitToConfirm', 'selected'));
     }
 
+    public function testAPriceTooLowForAWeekIsProposedAsTheNight(): void
+    {
+        $proposal = $this->build([$this->period('bassa stagione', '2027-05-01', '2027-06-26', [[65, 'unknown']])]);
+
+        self::assertSame([null, 6500, true], $this->pick($proposal['periods'][0], 'weeklyPrice', 'nightlyPrice', 'unitToConfirm'));
+    }
+
     public function testAStayPriceIsSpreadOverItsNightsOnlyWhenTheDatesAreKnown(): void
     {
         $proposal = $this->build([
@@ -83,7 +90,7 @@ final class ImportProposalTest extends TestCase
         self::assertSame('la-lande', $proposal['listing']['district']);
         self::assertSame(['television'], $proposal['listing']['amenities']);
         self::assertSame('not_allowed', $proposal['listing']['petsPolicy']);
-        self::assertSame("Mobil home La Lande, TV, transats.\nAppelez le !", $proposal['listing']['description']);
+        self::assertSame('Mobil home La Lande, TV, transats.', $proposal['listing']['description']);
     }
 
     public function testTheDomainComesFromTheTextAndTickedEquipmentIsNotRepeated(): void

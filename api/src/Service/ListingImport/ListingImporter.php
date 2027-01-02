@@ -89,12 +89,16 @@ final readonly class ListingImporter
             $raw = $result->getContent();
             $usage = $result->getMetadata()->get('token_usage');
             [$data, $dropped] = ExtractionReview::dropInvalid(ExtractionReview::repairDates($this->decode($raw), $publishedAt));
+            $read = ListingExtraction::fromArray($data);
+            $read = $read->withListing($read->listing?->keepingOnlyDistricts($districts));
+            $extraction = ExtractionReview::apply($read, $text, $publishedAt);
+            // Never in silence: a home already let would look free.
+            if (\count($extraction->unavailable) < \count($read->unavailable)) {
+                $dropped = array_values(array_unique([...$dropped, ExtractionReview::UNREAD['dates']]));
+            }
             if ([] !== $dropped) {
                 $this->logger->warning('Import d\'annonce : lignes écartées ({dropped})', ['dropped' => implode(', ', $dropped), 'model' => $model]);
             }
-            $extraction = ListingExtraction::fromArray($data);
-            $extraction = $extraction->withListing($extraction->listing?->keepingOnlyDistricts($districts));
-            $extraction = ExtractionReview::apply($extraction, $text, $publishedAt);
         } catch (PlatformException|HttpException|InvalidExtractionException|\JsonException $e) {
             [$status, $details] = $this->refusal($answer);
             $failure = self::classify($e, $status);

@@ -19,6 +19,12 @@ final class MonthLabel
         'juillet' => 7, 'aout' => 8, 'septembre' => 9, 'octobre' => 10, 'novembre' => 11, 'decembre' => 12,
         // Abbreviations owners write ("Avril/Oct", "Mai/Juin/Sept").
         'janv' => 1, 'fev' => 2, 'fevr' => 2, 'avr' => 4, 'juil' => 7, 'sept' => 9, 'oct' => 10, 'nov' => 11, 'dec' => 12,
+        // English, German and Dutch owners paste their own listing.
+        'january' => 1, 'february' => 2, 'march' => 3, 'april' => 4, 'may' => 5, 'june' => 6,
+        'july' => 7, 'august' => 8, 'september' => 9, 'october' => 10, 'november' => 11, 'december' => 12,
+        'januar' => 1, 'februar' => 2, 'marz' => 3, 'juni' => 6, 'juli' => 7, 'oktober' => 10, 'dezember' => 12,
+        'januari' => 1, 'februari' => 2, 'maart' => 3, 'mei' => 5, 'augustus' => 8,
+        'apr' => 4, 'jun' => 6, 'jul' => 7, 'aug' => 8, 'sep' => 9, 'okt' => 10, 'dez' => 12,
     ];
 
     private const array NAMES = [
@@ -30,7 +36,11 @@ final class MonthLabel
     private const array NOISE = [
         'haute', 'basse', 'moyenne', 'saison', 'tarif', 'tarifs', 'prix', 'mois', 'tout', 'de', 'd', 'en',
         'le', 'la', 'les', 'l', 'et', 'par', 'semaine', 'nuit', 'sem',
+        'and', 'und', 'met', 'in', 'im', 'high', 'low', 'season', 'hauptsaison', 'nebensaison', 'hoogseizoen', 'laagseizoen',
     ];
+
+    /** Between two months, "juin à septembre": everything in between counts. */
+    private const array RANGE = ['a', 'au', 'to', 'until', 'till', 'bis', 'tot'];
 
     /**
      * @param int $defaultYear used when the label does not give one (the publication year)
@@ -72,7 +82,7 @@ final class MonthLabel
         foreach ($matches[0] as $token) {
             if (isset(self::MONTHS[$token])) {
                 $months[] = self::MONTHS[$token];
-            } elseif (\in_array($token, ['a', 'au'], true) && [] !== $months) {
+            } elseif (\in_array($token, self::RANGE, true) && [] !== $months) {
                 $ranges[] = \count($months) - 1; // the next month closes a range opened by this one
             } elseif (1 === preg_match('/^20\d\d$/', $token) && null === $year) {
                 $year = (int) $token;
@@ -150,7 +160,8 @@ final class MonthLabel
 
     public static function fold(string $text): string
     {
-        return mb_strtolower((string) transliterator_transliterate('Any-Latin; Latin-ASCII', $text));
+        // The transliterator leaves "²" alone: "45 m²" and "45 m2" are the same surface.
+        return mb_strtolower((string) transliterator_transliterate('Any-Latin; Latin-ASCII', str_replace('²', '2', $text)));
     }
 
     private static function firstDay(int $absoluteMonth): \DateTimeImmutable

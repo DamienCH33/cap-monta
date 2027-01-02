@@ -525,3 +525,15 @@ C'est le score de référence de l'import, et il reste la référence : deux dé
 - Le pont ne reconnaît pas les refus propres à Cloudflare (modèle retiré, réservé au plan payant, compte inconnu) : `ListingImporter` lit le code HTTP et le motif. Ces cas mettent l'assistant en pause et sont journalisés en erreur, au lieu de passer pour une panne.
 
 **Coût.** Une société américaine reçoit le texte de l'annonce, téléphones et emails masqués : page de confidentialité et registre mis à jour. Cloudflare s'engage à ne pas le garder ni s'en servir pour l'entraînement. Il retire ses modèles de temps en temps : changer `DEFAULT_MODEL` après une évaluation (`app:listing-import:eval`).
+
+### Complément (02/01/2027) : la relecture du code, du texte brut au formulaire
+
+L'IA lit, le code relit (ADR 025). Un essai en production sur trois annonces volontairement difficiles a montré que **la plupart des pertes venaient de la relecture, pas du modèle** : périodes louées écartées sans rien dire (« du 17 au 31 juillet »), surface « 45 m² » et prix « pro Nacht » non reconnus.
+
+- **Rien ne se perd en silence** : une période louée écartée par le code devient une question au propriétaire.
+- **Les quatre langues du site** sont reconnues pour les dates, les unités, la capacité, la surface et les équipements.
+- **Le code complète ce que le modèle oublie**, seulement quand c'est écrit sans ambiguïté (télévision, four, cafetière, place de parking, nombre de chambres). Au moindre doute, la case reste vide : une information fausse coûte plus cher qu'une information à saisir.
+- Un équipement **en option ou à louer** n'est pas coché. « De 350 à 600 € » n'est pas un tarif.
+- Téléphones et emails sont retirés de la description avec la phrase qui les annonce.
+
+Mesuré en rejouant les réponses enregistrées de gemma-4-26b : 40 → **43 tarifs sur 43**, 4 → **14 annonces sans aucune correction sur 14**, sans recul avec aucun des autres modèles essayés. **Ces 14 annonces ont servi au réglage** : elles ne disent pas ce que vaut l'import sur une annonce neuve. Sur 26 autres annonces, seuls les ajouts faits par le code ont été contrôlés (une erreur, corrigée) ; les tarifs restent à mesurer avec le modèle.
