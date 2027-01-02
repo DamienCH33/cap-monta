@@ -537,3 +537,13 @@ L'IA lit, le code relit (ADR 025). Un essai en production sur trois annonces vol
 - Téléphones et emails sont retirés de la description avec la phrase qui les annonce.
 
 Mesuré en rejouant les réponses enregistrées de gemma-4-26b : 40 → **43 tarifs sur 43**, 4 → **14 annonces sans aucune correction sur 14**, sans recul avec aucun des autres modèles essayés. **Ces 14 annonces ont servi au réglage** : elles ne disent pas ce que vaut l'import sur une annonce neuve. Sur 26 autres annonces, seuls les ajouts et les alertes du code ont été contrôlés (deux erreurs, corrigées) ; les tarifs restent à mesurer avec le modèle.
+
+## 042 — L'accueil montre des logements libres, l'invitation survit à la visite (02/01/2027)
+
+**Contexte.** L'accueil complétait ses trois places avec les premières annonces venues, parfois entièrement louées. Le code d'un lien d'invitation (`?parrain=…`) se perdait dès que l'invité visitait le site avant de s'inscrire, ou revenait plus tard : ni lui ni son parrain n'avaient la mise en avant promise.
+
+**Décision.**
+- Les logements mis en avant par un parrainage restent toujours affichés en premier, même complets : c'est leur récompense. Les places restantes vont à ceux qui ont au moins une semaine libre dans la frise de huit semaines, puis, s'il en manque (hors saison), aux autres.
+- Le code est gardé 30 jours dans le navigateur de l'invité (`ReferralMemory`), à partir du clic sur le lien. Le dernier lien ouvert l'emporte ; il est effacé à l'inscription.
+
+**Coût.** Rien ne suit l'invité d'un appareil à l'autre. La page de confidentialité et le registre le disent.

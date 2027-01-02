@@ -16,6 +16,7 @@ import { SitePhotoSlot } from '../../core/models/site-photo';
 import { currentLangOption } from '../../core/i18n/lang';
 import { SeoService } from '../../core/services/seo';
 import { environment } from '../../../environments/environment';
+import { pickHighlights } from './highlights';
 
 const ZONES: readonly { key: DistrictArea; title: string; hint: string }[] = [
   {
@@ -190,12 +191,8 @@ export class Home implements OnInit {
       featured: this.accommodations.featured().pipe(catchError(() => of([] as Accommodation[]))),
       all: this.accommodations.search({}),
     }).subscribe(({ featured, all }) => {
-      const slugs = new Set(featured.map((home) => home.slug));
-
-      this.featured.set(slugs);
-      this.highlights.set(
-        [...featured, ...all.filter((home) => !slugs.has(home.slug))].slice(0, HIGHLIGHTS),
-      );
+      this.featured.set(new Set(featured.map((home) => home.slug)));
+      this.highlights.set(pickHighlights(featured, all, HIGHLIGHTS));
     });
     this.districtApi.list().subscribe((found) => this.districts.set(found));
   }
